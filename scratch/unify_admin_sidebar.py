@@ -38,6 +38,8 @@ PAGES_CONFIG = {
     'admin-student-report.html': 'attendance-student',
     'admin-trainer-reports.html': 'attendance-trainer',
     'admin-trainer-report.html': 'attendance-trainer',
+    'admin-templates.html': 'certificates-templates',
+    'admin-template.html': 'certificates-templates',
 }
 
 SIDEBAR_CSS = """
@@ -484,7 +486,7 @@ def build_sidebar_html(page_key):
           <a href="admin-certificates-overview.html" class="nav-subitem{certs_overview_active}">Overview</a>
           <a href="admin-certificates.html" class="nav-subitem{certs_all_active}">Certificates</a>
           <a href="javascript:void(0)" onclick="showToast('Letter of Recommendation (LOR) Desk')" class="nav-subitem{certs_lor_active}">LOR</a>
-          <a href="javascript:void(0)" onclick="if(typeof openTemplatesModal==='function')openTemplatesModal();else showToast('Templates library')" class="nav-subitem{certs_templates_active}">Templates</a>
+          <a href="admin-templates.html" class="nav-subitem{certs_templates_active}">Templates</a>
           <a href="javascript:void(0)" onclick="showToast('Pending Certificate Requests: 34')" class="nav-subitem{certs_requests_active}">Requests</a>
           <a href="javascript:void(0)" onclick="if(typeof openVerificationModal==='function')openVerificationModal();else showToast('Verification portal')" class="nav-subitem{certs_verification_active}">Verification</a>
           <a href="javascript:void(0)" onclick="showToast('Certificates Configuration & Signatures')" class="nav-subitem{certs_settings_active}">Settings</a>

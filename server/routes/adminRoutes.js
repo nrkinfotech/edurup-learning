@@ -25,6 +25,7 @@ const Certificate = require('../models/Certificate');
 const CourseReport = require('../models/CourseReport');
 const StudentReport = require('../models/StudentReport');
 const TrainerReport = require('../models/TrainerReport');
+const Template = require('../models/Template');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -5614,6 +5615,164 @@ router.delete('/reports/trainers/:id', async (req, res) => {
     return res.json({ success: true, message: 'Trainer report deleted successfully' });
   } catch (err) {
     console.error('Delete Trainer Report Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==========================================
+// TEMPLATES ROUTES (Certificates & LOR)
+// ==========================================
+
+// @route   GET /api/admin/templates
+// @desc    Get all Certificate & LOR Templates
+router.get('/templates', async (req, res) => {
+  try {
+    const { type, status, search } = req.query;
+    let query = {};
+    if (type && type !== 'All' && type !== 'All Types' && type !== 'All Templates') {
+      if (type === 'Internship') {
+        query.$or = [{ templateType: 'Internship' }, { templateType: 'Experience' }];
+      } else {
+        query.templateType = type;
+      }
+    }
+    if (status && status !== 'All' && status !== 'All Statuses') {
+      query.status = status;
+    }
+    if (search) {
+      const reg = new RegExp(search, 'i');
+      query.$or = [{ templateName: reg }, { templateType: reg }, { theme: reg }, { title: reg }];
+    }
+
+    const templates = await Template.find(query).sort({ order: 1 });
+
+    const allTemplates = await Template.find();
+    const certCount = allTemplates.filter(t => t.templateType === 'Certificate' && t.status === 'Active').length;
+    const lorCount = allTemplates.filter(t => t.templateType === 'LOR').length;
+    const internCount = 2; // Internship Completion + Internship Experience
+    const expCount = allTemplates.filter(t => t.templateType === 'Experience').length;
+
+    const kpis = {
+      totalTemplates: allTemplates.length || 8,
+      certificateTemplates: certCount || 3,
+      lorTemplates: lorCount || 2,
+      internshipTemplates: internCount || 2,
+      experienceTemplates: expCount || 1
+    };
+
+    return res.json({
+      success: true,
+      kpis,
+      templates
+    });
+  } catch (err) {
+    console.error('Get Templates Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   GET /api/admin/templates/:id
+// @desc    Get single template by ID
+router.get('/templates/:id', async (req, res) => {
+  try {
+    const template = await Template.findById(req.params.id);
+    if (!template) {
+      return res.status(404).json({ success: false, message: 'Template not found' });
+    }
+    return res.json({ success: true, template });
+  } catch (err) {
+    console.error('Get Single Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/templates
+// @desc    Create a new template
+router.post('/templates', async (req, res) => {
+  try {
+    const count = await Template.countDocuments();
+    const newTemplate = new Template({
+      ...req.body,
+      order: count + 1,
+      lastUpdated: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+    });
+    await newTemplate.save();
+    return res.status(201).json({ success: true, template: newTemplate, message: 'Template created successfully' });
+  } catch (err) {
+    console.error('Create Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/templates/:id
+// @desc    Update an existing template
+router.put('/templates/:id', async (req, res) => {
+  try {
+    const template = await Template.findById(req.params.id);
+    if (!template) {
+      return res.status(404).json({ success: false, message: 'Template not found' });
+    }
+    const updatable = ['templateName', 'templateType', 'status', 'theme', 'title', 'sampleStudent', 'sampleCourse', 'sampleText', 'sampleSubtext', 'sampleDuration', 'directorName', 'directorTitle', 'signatoryName', 'signatoryTitle'];
+    updatable.forEach(f => {
+      if (req.body[f] !== undefined) template[f] = req.body[f];
+    });
+    template.lastUpdated = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    await template.save();
+    return res.json({ success: true, template, message: 'Template updated successfully' });
+  } catch (err) {
+    console.error('Update Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/templates/:id/duplicate
+// @desc    Duplicate an existing template
+router.post('/templates/:id/duplicate', async (req, res) => {
+  try {
+    const original = await Template.findById(req.params.id);
+    if (!original) {
+      return res.status(404).json({ success: false, message: 'Template not found' });
+    }
+    const count = await Template.countDocuments();
+    const duplicated = new Template({
+      order: count + 1,
+      templateName: `${original.templateName} (Copy)`,
+      templateType: original.templateType,
+      status: 'Draft',
+      icon: original.icon,
+      iconColor: original.iconColor,
+      theme: original.theme,
+      title: original.title,
+      sampleStudent: original.sampleStudent,
+      sampleCourse: original.sampleCourse,
+      sampleText: original.sampleText,
+      sampleSubtext: original.sampleSubtext,
+      sampleDuration: original.sampleDuration,
+      directorName: original.directorName,
+      directorTitle: original.directorTitle,
+      signatoryName: original.signatoryName,
+      signatoryTitle: original.signatoryTitle,
+      lastUpdated: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+    });
+    await duplicated.save();
+    return res.status(201).json({ success: true, template: duplicated, message: 'Template duplicated successfully' });
+  } catch (err) {
+    console.error('Duplicate Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/templates/:id
+// @desc    Delete a template
+router.delete('/templates/:id', async (req, res) => {
+  try {
+    const template = await Template.findByIdAndDelete(req.params.id);
+    if (!template) {
+      return res.status(404).json({ success: false, message: 'Template not found' });
+    }
+    return res.json({ success: true, message: 'Template deleted successfully' });
+  } catch (err) {
+    console.error('Delete Template Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
