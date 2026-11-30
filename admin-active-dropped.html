@@ -1505,6 +1505,7 @@
     <!-- ================= SIDEBAR ================= -->
     <!-- ================= SIDEBAR ================= -->
     <!-- ================= SIDEBAR ================= -->
+    <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="adminSidebar">
     <div class="sidebar-header">
       <div class="brand-logo-badge">E</div>
@@ -1663,14 +1664,20 @@
       <div class="nav-group" id="navGroupReports">
         <button type="button" class="nav-item-btn" onclick="toggleNavGroup('navGroupReports')">
           <div class="nav-item-left">
-            <i class="fa-solid fa-chart-pie"></i>
+            <i class="fa-solid fa-chart-line"></i>
             <span>Reports & Analytics</span>
           </div>
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Exporting system reports...')" class="nav-subitem">Export Excel / PDF</a>
-          <a href="javascript:void(0)" onclick="showToast('Placement Metrics: 71% placement success rate')" class="nav-subitem">Placement Metrics</a>
+          <a href="admin-reports.html" class="nav-subitem"><i class="fa-solid fa-chart-pie" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
+          <a href="admin-student-reports.html" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Student Reports</a>
+          <a href="admin-course-reports.html" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Course Reports</a>
+          <a href="javascript:void(0)" onclick="showToast('Internship Reports dataset loaded')" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Internship Reports</a>
+          <a href="javascript:void(0)" onclick="showToast('Placement Reports: 70% placement success rate')" class="nav-subitem"><i class="fa-solid fa-graduation-cap" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Placement Reports</a>
+          <a href="admin-certificates-overview.html" class="nav-subitem"><i class="fa-solid fa-award" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Certificate & LOR Reports</a>
+          <a href="javascript:void(0)" onclick="showToast('Performance Analytics Dashboard')" class="nav-subitem"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Performance Analytics</a>
+          <a href="javascript:void(0)" onclick="showToast('Custom Reports Generator')" class="nav-subitem"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Custom Reports</a>
         </div>
       </div>
 

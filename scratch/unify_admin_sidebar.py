@@ -49,6 +49,10 @@ PAGES_CONFIG = {
     'admin-certificates-settings.html': 'certificates-settings',
     'admin-certificate-settings.html': 'certificates-settings',
     'admin-settings.html': 'certificates-settings',
+    'admin-reports.html': 'reports-overview',
+    'admin-reports-overview.html': 'reports-overview',
+    'admin-analytics.html': 'reports-overview',
+    'admin-analytics-overview.html': 'reports-overview',
 }
 
 SIDEBAR_CSS = """
@@ -347,6 +351,19 @@ def build_sidebar_html(page_key):
     attendance_student_active = ' active-subitem' if page_key == 'attendance-student' else ''
     attendance_course_active = ' active-subitem' if page_key == 'attendance-course-reports' else ''
 
+    # Reports & Analytics classes
+    is_reports = page_key.startswith('reports-')
+    reports_open = ' open' if is_reports else ''
+    reports_cat_active = ' active-category' if is_reports else ''
+    reports_overview_active = ' active-subitem' if page_key == 'reports-overview' else ''
+    reports_students_active = ' active-subitem' if page_key == 'reports-students' else ''
+    reports_courses_active = ' active-subitem' if page_key == 'reports-courses' else ''
+    reports_internships_active = ' active-subitem' if page_key == 'reports-internships' else ''
+    reports_placements_active = ' active-subitem' if page_key == 'reports-placements' else ''
+    reports_certificates_active = ' active-subitem' if page_key == 'reports-certificates' else ''
+    reports_performance_active = ' active-subitem' if page_key == 'reports-performance' else ''
+    reports_custom_active = ' active-subitem' if page_key == 'reports-custom' else ''
+
     return f"""  <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="adminSidebar">
     <div class="sidebar-header">
@@ -503,17 +520,23 @@ def build_sidebar_html(page_key):
       </div>
 
       <!-- Reports & Analytics -->
-      <div class="nav-group" id="navGroupReports">
-        <button type="button" class="nav-item-btn" onclick="toggleNavGroup('navGroupReports')">
+      <div class="nav-group{reports_open}" id="navGroupReports">
+        <button type="button" class="nav-item-btn{reports_cat_active}" onclick="toggleNavGroup('navGroupReports')">
           <div class="nav-item-left">
-            <i class="fa-solid fa-chart-pie"></i>
+            <i class="fa-solid fa-chart-line"></i>
             <span>Reports & Analytics</span>
           </div>
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Exporting system reports...')" class="nav-subitem">Export Excel / PDF</a>
-          <a href="javascript:void(0)" onclick="showToast('Placement Metrics: 71% placement success rate')" class="nav-subitem">Placement Metrics</a>
+          <a href="admin-reports.html" class="nav-subitem{reports_overview_active}"><i class="fa-solid fa-chart-pie" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
+          <a href="admin-student-reports.html" class="nav-subitem{reports_students_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Student Reports</a>
+          <a href="admin-course-reports.html" class="nav-subitem{reports_courses_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Course Reports</a>
+          <a href="javascript:void(0)" onclick="showToast('Internship Reports dataset loaded')" class="nav-subitem{reports_internships_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Internship Reports</a>
+          <a href="javascript:void(0)" onclick="showToast('Placement Reports: 70% placement success rate')" class="nav-subitem{reports_placements_active}"><i class="fa-solid fa-graduation-cap" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Placement Reports</a>
+          <a href="admin-certificates-overview.html" class="nav-subitem{reports_certificates_active}"><i class="fa-solid fa-award" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Certificate & LOR Reports</a>
+          <a href="javascript:void(0)" onclick="showToast('Performance Analytics Dashboard')" class="nav-subitem{reports_performance_active}"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Performance Analytics</a>
+          <a href="javascript:void(0)" onclick="showToast('Custom Reports Generator')" class="nav-subitem{reports_custom_active}"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Custom Reports</a>
         </div>
       </div>
 
