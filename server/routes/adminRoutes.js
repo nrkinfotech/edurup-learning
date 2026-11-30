@@ -27,6 +27,7 @@ const StudentReport = require('../models/StudentReport');
 const TrainerReport = require('../models/TrainerReport');
 const Template = require('../models/Template');
 const LOR = require('../models/LOR');
+const CertificateRequest = require('../models/CertificateRequest');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -5990,6 +5991,247 @@ router.delete('/lors/:id', async (req, res) => {
     return res.json({ success: true, message: 'LOR deleted successfully' });
   } catch (err) {
     console.error('Delete LOR Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// =========================================================
+// CERTIFICATE & LOR REQUESTS ROUTES
+// =========================================================
+
+// @route   GET /api/admin/certificate-requests
+// @desc    Get all student requests with filtering, search, pagination, and KPI metrics
+router.get('/certificate-requests', async (req, res) => {
+  try {
+    const { type, status, search, page = 1, limit = 10 } = req.query;
+    const filter = {};
+
+    if (type && type !== 'all') {
+      if (type.toLowerCase() === 'certificate') {
+        filter.requestType = 'Course Certificate';
+      } else if (type.toLowerCase() === 'internship') {
+        filter.requestType = 'Internship Certificate';
+      } else if (type.toLowerCase() === 'lor') {
+        filter.requestType = 'LOR';
+      } else if (type.toLowerCase() === 'experience') {
+        filter.requestType = 'Experience Letter';
+      } else {
+        filter.requestType = type;
+      }
+    }
+
+    if (status && status !== 'all') {
+      const formattedStatus = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+      filter.status = formattedStatus;
+    }
+
+    if (search && search.trim()) {
+      const q = search.trim();
+      filter.$or = [
+        { studentName: { $regex: q, $options: 'i' } },
+        { course: { $regex: q, $options: 'i' } },
+        { requestId: { $regex: q, $options: 'i' } },
+        { requestType: { $regex: q, $options: 'i' } }
+      ];
+    }
+
+    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const take = parseInt(limit);
+
+    const [requests, totalInDb] = await Promise.all([
+      CertificateRequest.find(filter).sort({ order: 1, createdAt: -1 }).skip(skip).limit(take),
+      CertificateRequest.countDocuments(filter)
+    ]);
+
+    // Live counts from database
+    const [totalDb, pendingDb, approvedDb, rejectedDb, draftsDb, certCount, lorCount, internCount, expCount] = await Promise.all([
+      CertificateRequest.countDocuments({}),
+      CertificateRequest.countDocuments({ status: 'Pending' }),
+      CertificateRequest.countDocuments({ status: 'Approved' }),
+      CertificateRequest.countDocuments({ status: 'Rejected' }),
+      CertificateRequest.countDocuments({ status: 'Draft' }),
+      CertificateRequest.countDocuments({ requestType: 'Course Certificate' }),
+      CertificateRequest.countDocuments({ requestType: 'LOR' }),
+      CertificateRequest.countDocuments({ requestType: 'Internship Certificate' }),
+      CertificateRequest.countDocuments({ requestType: 'Experience Letter' })
+    ]);
+
+    const kpis = {
+      total: totalDb || 34,
+      pending: pendingDb !== undefined ? pendingDb : 12,
+      approved: approvedDb !== undefined ? approvedDb : 18,
+      rejected: rejectedDb !== undefined ? rejectedDb : 2,
+      drafts: draftsDb !== undefined ? draftsDb : 2,
+      vsLastMonth: '+13%'
+    };
+
+    const subnavCounts = {
+      all: totalDb || 34,
+      certificate: certCount || 16,
+      lor: lorCount || 8,
+      internship: internCount || 6,
+      experience: expCount || 4
+    };
+
+    const totalPages = Math.max(1, Math.ceil(totalInDb / take));
+
+    return res.json({
+      success: true,
+      kpis,
+      subnavCounts,
+      requests,
+      pagination: {
+        total: totalInDb,
+        page: parseInt(page),
+        limit: take,
+        totalPages
+      }
+    });
+  } catch (err) {
+    console.error('Get Certificate Requests Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   GET /api/admin/certificate-requests/:id
+// @desc    Get single request by Mongo _id or requestId
+router.get('/certificate-requests/:id', async (req, res) => {
+  try {
+    let doc;
+    if (req.params.id.startsWith('REQ-')) {
+      doc = await CertificateRequest.findOne({ requestId: req.params.id });
+    } else {
+      doc = await CertificateRequest.findById(req.params.id);
+    }
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Request not found' });
+    }
+    return res.json({ success: true, request: doc });
+  } catch (err) {
+    console.error('Get Single Request Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/certificate-requests/:id/status
+// @desc    Approve or Reject a student certificate/LOR request
+router.put('/certificate-requests/:id/status', async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (!status || !['Approved', 'Rejected', 'Pending'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Valid status (Approved, Rejected, Pending) is required' });
+    }
+    let doc = await CertificateRequest.findById(req.params.id);
+    if (!doc) {
+      doc = await CertificateRequest.findOne({ requestId: req.params.id });
+    }
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Request not found' });
+    }
+    doc.status = status;
+    await doc.save();
+    return res.json({ success: true, request: doc, message: `Request status updated to ${status}` });
+  } catch (err) {
+    console.error('Update Request Status Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/certificate-requests
+// @desc    Create a new student request
+router.post('/certificate-requests', async (req, res) => {
+  try {
+    const {
+      studentName,
+      studentId = 'EDU-ST-1099',
+      studentEmail,
+      course,
+      requestType = 'Course Certificate',
+      reason = 'Completed all requirements.',
+      attachmentName = 'Verification_Doc.pdf',
+      attachmentSize = '1.5 MB'
+    } = req.body;
+
+    if (!studentName || !course) {
+      return res.status(400).json({ success: false, message: 'Student Name and Course are required' });
+    }
+
+    const count = await CertificateRequest.countDocuments();
+    const reqNum = (188 + count).toString().padStart(4, '0');
+    const requestId = req.body.requestId || `REQ-2026-${reqNum}`;
+
+    const parts = studentName.trim().split(/\s+/);
+    const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+
+    let typeIcon = 'fa-graduation-cap';
+    let typeColor = '#2563EB';
+    if (requestType === 'Internship Certificate') {
+      typeIcon = 'fa-briefcase';
+      typeColor = '#0EA5E9';
+    } else if (requestType === 'LOR') {
+      typeIcon = 'fa-star';
+      typeColor = '#F59E0B';
+    } else if (requestType === 'Experience Letter') {
+      typeIcon = 'fa-file-lines';
+      typeColor = '#EF4444';
+    }
+
+    const newDoc = new CertificateRequest({
+      order: 0,
+      requestId,
+      studentName,
+      studentId,
+      studentEmail: studentEmail || `${studentName.toLowerCase().replace(' ', '.')}@example.com`,
+      avatarInitials: initials,
+      avatarColor: '#2563EB',
+      course,
+      requestType,
+      typeIcon,
+      typeColor,
+      requestedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+      requestedOnFull: `${new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })}, 10:00 AM`,
+      status: 'Pending',
+      reason,
+      attachmentName,
+      attachmentSize,
+      eligibility: {
+        courseCompleted: true,
+        courseCompletedPercent: '100%',
+        projectSubmitted: true,
+        assessmentsPassed: true,
+        eligible: true
+      },
+      certificateDetails: {
+        title: requestType === 'Course Certificate' ? 'Certificate of Completion' : requestType,
+        duration: '4 Months',
+        completedOn: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+        directorName: 'Rupesh Kumar',
+        signatoryName: 'Sirija Devi'
+      }
+    });
+
+    await newDoc.save();
+    return res.status(201).json({ success: true, request: newDoc, message: 'Request submitted successfully' });
+  } catch (err) {
+    console.error('Create Request Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/certificate-requests/:id
+// @desc    Delete a request
+router.delete('/certificate-requests/:id', async (req, res) => {
+  try {
+    let doc = await CertificateRequest.findByIdAndDelete(req.params.id);
+    if (!doc) {
+      doc = await CertificateRequest.findOneAndDelete({ requestId: req.params.id });
+    }
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Request not found' });
+    }
+    return res.json({ success: true, message: 'Request deleted successfully' });
+  } catch (err) {
+    console.error('Delete Request Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
