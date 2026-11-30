@@ -44,6 +44,8 @@ PAGES_CONFIG = {
     'admin-lors.html': 'certificates-lor',
     'admin-certificate-requests.html': 'certificates-requests',
     'admin-requests.html': 'certificates-requests',
+    'admin-verification.html': 'certificates-verification',
+    'admin-verify.html': 'certificates-verification',
 }
 
 SIDEBAR_CSS = """
@@ -492,7 +494,7 @@ def build_sidebar_html(page_key):
           <a href="admin-lor.html" class="nav-subitem{certs_lor_active}">LOR</a>
           <a href="admin-templates.html" class="nav-subitem{certs_templates_active}">Templates</a>
           <a href="admin-certificate-requests.html" class="nav-subitem{certs_requests_active}">Requests</a>
-          <a href="javascript:void(0)" onclick="if(typeof openVerificationModal==='function')openVerificationModal();else showToast('Verification portal')" class="nav-subitem{certs_verification_active}">Verification</a>
+          <a href="admin-verification.html" class="nav-subitem{certs_verification_active}">Verification</a>
           <a href="javascript:void(0)" onclick="showToast('Certificates Configuration & Signatures')" class="nav-subitem{certs_settings_active}">Settings</a>
         </div>
       </div>
