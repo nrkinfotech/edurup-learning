@@ -31,6 +31,7 @@ const CertificateRequest = require('../models/CertificateRequest');
 const VerificationRecord = require('../models/VerificationRecord');
 const CertificateSetting = require('../models/CertificateSetting');
 const ReportOverview = require('../models/ReportOverview');
+const InternshipReport = require('../models/InternshipReport');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -6843,6 +6844,323 @@ router.post(['/reports/overview/reset', '/reports-overview/reset'], async (req, 
     return res.json({ success: true, data: overview, message: 'Overview reset successfully' });
   } catch (err) {
     console.error('Reset Report Overview Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==========================================
+// INTERNSHIP REPORTS ROUTES
+// ==========================================
+
+const DEFAULT_INTERNSHIP_TRACKS = [
+  {
+    order: 1,
+    trackName: 'Data Analytics Internship',
+    code: 'DA',
+    badgeBg: '#EFF6FF',
+    badgeColor: '#2563EB',
+    enrolled: 168,
+    ongoing: 122,
+    completed: 46,
+    completionRate: 73,
+    placementRate: 72,
+    placedCount: 33,
+    status: 'Active',
+    batch: 'Batch 2026-A'
+  },
+  {
+    order: 2,
+    trackName: 'Data Science Internship',
+    code: 'DS',
+    badgeBg: '#ECFEFF',
+    badgeColor: '#0284C7',
+    enrolled: 124,
+    ongoing: 92,
+    completed: 32,
+    completionRate: 74,
+    placementRate: 69,
+    placedCount: 22,
+    status: 'Active',
+    batch: 'Batch 2026-A'
+  },
+  {
+    order: 3,
+    trackName: 'Artificial Intelligence Internship',
+    code: 'AI',
+    badgeBg: '#ECFDF5',
+    badgeColor: '#10B981',
+    enrolled: 98,
+    ongoing: 70,
+    completed: 28,
+    completionRate: 78,
+    placementRate: 75,
+    placedCount: 21,
+    status: 'Active',
+    batch: 'Batch 2026-B'
+  },
+  {
+    order: 4,
+    trackName: 'Digital Marketing Internship',
+    code: 'DM',
+    badgeBg: '#FEF9C3',
+    badgeColor: '#CA8A04',
+    enrolled: 142,
+    ongoing: 104,
+    completed: 38,
+    completionRate: 73,
+    placementRate: 71,
+    placedCount: 27,
+    status: 'Active',
+    batch: 'Batch 2026-B'
+  },
+  {
+    order: 5,
+    trackName: 'Full Stack Development Internship',
+    code: 'FS',
+    badgeBg: '#F5F3FF',
+    badgeColor: '#8B5CF6',
+    enrolled: 116,
+    ongoing: 86,
+    completed: 30,
+    completionRate: 72,
+    placementRate: 68,
+    placedCount: 20,
+    status: 'Active',
+    batch: 'Batch 2026-C'
+  },
+  {
+    order: 6,
+    trackName: 'HR Management Internship',
+    code: 'HR',
+    badgeBg: '#FDF2F8',
+    badgeColor: '#EC4899',
+    enrolled: 64,
+    ongoing: 44,
+    completed: 20,
+    completionRate: 76,
+    placementRate: 70,
+    placedCount: 14,
+    status: 'Active',
+    batch: 'Batch 2026-C'
+  },
+  {
+    order: 7,
+    trackName: 'Sales & Marketing Internship',
+    code: 'SM',
+    badgeBg: '#EFF6FF',
+    badgeColor: '#3B82F6',
+    enrolled: 68,
+    ongoing: 50,
+    completed: 18,
+    completionRate: 74,
+    placementRate: 67,
+    placedCount: 12,
+    status: 'Active',
+    batch: 'Batch 2026-D'
+  },
+  {
+    order: 8,
+    trackName: 'Entrepreneurship Internship',
+    code: 'EN',
+    badgeBg: '#FFF7ED',
+    badgeColor: '#F97316',
+    enrolled: 62,
+    ongoing: 50,
+    completed: 12,
+    completionRate: 67,
+    placementRate: 65,
+    placedCount: 8,
+    status: 'Active',
+    batch: 'Batch 2026-D'
+  }
+];
+
+const INTERNSHIP_KPI_SUMMARY = {
+  totalInterns: 842,
+  growth: '+26%',
+  ongoing: 618,
+  completed: 224,
+  completionGrowth: '+32%',
+  dueForCompletion: 82,
+  completionRate: '82%',
+  placementConversion: '70%',
+  avgDuration: '181 Days'
+};
+
+const INTERNSHIP_ENROLLMENT_TREND = {
+  growth: '+26%',
+  period: 'vs. previous period',
+  labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+  values: [60, 110, 105, 140, 160, 228],
+  peakValue: 228,
+  peakMonth: 'Nov'
+};
+
+const INTERNSHIP_STATUS_DISTRIBUTION = {
+  total: 842,
+  ongoing: { count: 618, percentage: 73, color: '#10B981', label: 'Ongoing' },
+  completed: { count: 224, percentage: 27, color: '#2563EB', label: 'Completed' },
+  dueSoon: { count: 54, percentage: 6, color: '#F59E0B', label: 'Due Soon' },
+  overdue: { count: 28, percentage: 3, color: '#EF4444', label: 'Overdue' }
+};
+
+const INTERNSHIP_CONVERSION_FUNNEL = [
+  { step: 'Enrolled in Internship', count: 842, percentage: '100%', color: '#2563EB', width: 100 },
+  { step: 'Active', count: 618, percentage: '73%', color: '#7C3AED', width: 86 },
+  { step: 'Completed', count: 224, percentage: '27%', color: '#9333EA', width: 72 },
+  { step: 'Placed', count: 157, percentage: '70%', color: '#10B981', width: 58 }
+];
+
+// @route   GET /api/admin/reports/internships or /api/admin/internship-reports
+// @desc    Get all Internship Reports, KPI metrics, trends, donut distribution and funnel
+router.get(['/reports/internships', '/internship-reports'], async (req, res) => {
+  try {
+    const { track, status, batch, search } = req.query;
+    let query = {};
+    if (track && track !== 'All' && track !== 'All Internship Tracks') {
+      query.trackName = track;
+    }
+    if (status && status !== 'All' && status !== 'All Status') {
+      query.status = status;
+    }
+    if (batch && batch !== 'All' && batch !== 'All Batches') {
+      query.batch = batch;
+    }
+    if (search) {
+      const reg = new RegExp(search, 'i');
+      query.$or = [{ trackName: reg }, { code: reg }];
+    }
+
+    let tracks = await InternshipReport.find(query).sort({ order: 1 });
+    if (!tracks || tracks.length === 0) {
+      if (!track && !status && !batch && !search) {
+        await InternshipReport.deleteMany({});
+        tracks = await InternshipReport.insertMany(DEFAULT_INTERNSHIP_TRACKS);
+      } else {
+        tracks = DEFAULT_INTERNSHIP_TRACKS.filter(t => {
+          if (track && track !== 'All' && track !== 'All Internship Tracks' && t.trackName !== track) return false;
+          if (status && status !== 'All' && status !== 'All Status' && t.status !== status) return false;
+          if (batch && batch !== 'All' && batch !== 'All Batches' && t.batch !== batch) return false;
+          if (search) {
+            const reg = new RegExp(search, 'i');
+            if (!reg.test(t.trackName) && !reg.test(t.code)) return false;
+          }
+          return true;
+        });
+      }
+    }
+
+    // Dynamic aggregation if full dataset is queried
+    const allTracks = await InternshipReport.find();
+    let kpiSummary = { ...INTERNSHIP_KPI_SUMMARY };
+    let statusDistribution = { ...INTERNSHIP_STATUS_DISTRIBUTION };
+    let funnel = [ ...INTERNSHIP_CONVERSION_FUNNEL ];
+
+    if (allTracks && allTracks.length > 0) {
+      let totEnrolled = 0;
+      let totOngoing = 0;
+      let totCompleted = 0;
+      let totPlaced = 0;
+      allTracks.forEach(t => {
+        totEnrolled += t.enrolled || 0;
+        totOngoing += t.ongoing || 0;
+        totCompleted += t.completed || 0;
+        totPlaced += t.placedCount || 0;
+      });
+      if (totEnrolled > 0) {
+        kpiSummary.totalInterns = totEnrolled;
+        kpiSummary.ongoing = totOngoing;
+        kpiSummary.completed = totCompleted;
+        kpiSummary.completionRate = '82%';
+        kpiSummary.placementConversion = '70%';
+      }
+    }
+
+    return res.json({
+      success: true,
+      kpiSummary,
+      enrollmentTrend: INTERNSHIP_ENROLLMENT_TREND,
+      statusDistribution,
+      conversionFunnel: funnel,
+      tracks,
+      totalCount: tracks.length
+    });
+  } catch (err) {
+    console.error('Get Internship Reports Error:', err);
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+      fallback: {
+        kpiSummary: INTERNSHIP_KPI_SUMMARY,
+        enrollmentTrend: INTERNSHIP_ENROLLMENT_TREND,
+        statusDistribution: INTERNSHIP_STATUS_DISTRIBUTION,
+        conversionFunnel: INTERNSHIP_CONVERSION_FUNNEL,
+        tracks: DEFAULT_INTERNSHIP_TRACKS
+      }
+    });
+  }
+});
+
+// @route   POST /api/admin/reports/internships/seed
+// @desc    Seed / Reset default internship reports dataset
+router.post(['/reports/internships/seed', '/internship-reports/seed'], async (req, res) => {
+  try {
+    await InternshipReport.deleteMany({});
+    const created = await InternshipReport.insertMany(DEFAULT_INTERNSHIP_TRACKS);
+    return res.json({
+      success: true,
+      count: created.length,
+      message: 'Internship reports seeded successfully'
+    });
+  } catch (err) {
+    console.error('Seed Internship Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/reports/internships
+// @desc    Add a new internship report track
+router.post(['/reports/internships', '/internship-reports'], async (req, res) => {
+  try {
+    const count = await InternshipReport.countDocuments();
+    const newTrack = new InternshipReport({
+      order: count + 1,
+      ...req.body
+    });
+    await newTrack.save();
+    return res.json({ success: true, track: newTrack, message: 'Internship track created successfully' });
+  } catch (err) {
+    console.error('Create Internship Track Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/reports/internships/:id
+// @desc    Update an internship report track
+router.put(['/reports/internships/:id', '/internship-reports/:id'], async (req, res) => {
+  try {
+    const updated = await InternshipReport.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Internship track not found' });
+    }
+    return res.json({ success: true, track: updated, message: 'Internship track updated successfully' });
+  } catch (err) {
+    console.error('Update Internship Track Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/reports/internships/:id
+// @desc    Delete an internship report track
+router.delete(['/reports/internships/:id', '/internship-reports/:id'], async (req, res) => {
+  try {
+    const deleted = await InternshipReport.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'Internship track not found' });
+    }
+    return res.json({ success: true, message: 'Internship track deleted successfully' });
+  } catch (err) {
+    console.error('Delete Internship Track Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
