@@ -34,6 +34,7 @@ const ReportOverview = require('../models/ReportOverview');
 const InternshipReport = require('../models/InternshipReport');
 const PlacementReport = require('../models/PlacementReport');
 const CertificateReport = require('../models/CertificateReport');
+const CustomReport = require('../models/CustomReport');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -7769,6 +7770,164 @@ router.delete(['/reports/certificates/:id', '/certificate-reports/:id'], async (
     return res.json({ success: true, message: 'Certificate issuance record deleted successfully' });
   } catch (err) {
     console.error('Delete Certificate Record Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==========================================
+// CUSTOM REPORTS ROUTES
+// ==========================================
+
+const DEFAULT_CUSTOM_REPORT = {
+  reportName: 'Data Analytics - Oct 2026 Performance Report',
+  reportType: 'Student Report',
+  filters: {
+    course: 'Data Analytics',
+    subscriptionMonth: 'All Months',
+    enrollmentDateRange: '01 Jun 2026 - 30 Nov 2026',
+    studentStatus: 'All Status',
+    internshipStatus: 'All Status',
+    placementStatus: 'All Status'
+  },
+  selectedFields: [
+    'Student ID',
+    'Student Name',
+    'Course',
+    'Enrollment Date',
+    'Progress (%)',
+    'Attendance (%)',
+    'Assessment Score',
+    'Project Status',
+    'Internship Status',
+    'Placement Status'
+  ],
+  dateRange: 'Last 6 Months',
+  saveForFuture: true,
+  scheduleReport: true,
+  shareWithTeam: false,
+  status: 'Generated',
+  previewMetrics: {
+    students: 780,
+    completion: 83,
+    avgScore: 84,
+    placement: 72
+  },
+  previewData: [
+    { order: 1, studentName: 'Ananya Kumar', progress: '100%', attendance: '96%', assessment: '92%', placement: 'Placed' },
+    { order: 2, studentName: 'Rahul Sharma', progress: '92%', attendance: '88%', assessment: '86%', placement: 'Placed' },
+    { order: 3, studentName: 'Priya Verma', progress: '85%', attendance: '90%', assessment: '84%', placement: 'In Process' },
+    { order: 4, studentName: 'Vikram Kumar', progress: '78%', attendance: '82%', assessment: '80%', placement: 'Eligible' },
+    { order: 5, studentName: 'Sneha Murthy', progress: '72%', attendance: '80%', assessment: '76%', placement: 'Eligible' }
+  ]
+};
+
+// @route   GET /api/admin/reports/custom or /api/admin/custom-reports
+// @desc    Get active custom report builder configuration and preview dataset
+router.get(['/reports/custom', '/custom-reports'], async (req, res) => {
+  try {
+    let report = await CustomReport.findOne().sort({ createdAt: -1 });
+    if (!report) {
+      report = await CustomReport.create(DEFAULT_CUSTOM_REPORT);
+    }
+    return res.json({
+      success: true,
+      report,
+      reportTypes: [
+        { id: 'student', name: 'Student Report', desc: 'Student performance, progress', icon: 'fa-users', color: '#2563EB', bg: '#EFF6FF' },
+        { id: 'course', name: 'Course Report', desc: 'Enrollments, completion, outcomes', icon: 'fa-graduation-cap', color: '#8B5CF6', bg: '#F5F3FF' },
+        { id: 'internship', name: 'Internship Report', desc: 'Internship progress, completion', icon: 'fa-briefcase', color: '#F97316', bg: '#FFF7ED' },
+        { id: 'placement', name: 'Placement Report', desc: 'Offers, hiring, packages', icon: 'fa-trophy', color: '#EC4899', bg: '#FDF2F8' },
+        { id: 'certificate', name: 'Certificate & LOR Report', desc: 'Issued documents, verification', icon: 'fa-award', color: '#8B5CF6', bg: '#F5F3FF' },
+        { id: 'performance', name: 'Performance Report', desc: 'Learning, assessment, project', icon: 'fa-chart-simple', color: '#2563EB', bg: '#EFF6FF' },
+        { id: 'consolidated', name: 'Consolidated Report', desc: 'Multi-module summary', icon: 'fa-layer-group', color: '#06B6D4', bg: '#ECFEFF' },
+        { id: 'custom', name: 'Custom (Advanced)', desc: 'Build with any data fields', icon: 'fa-gear', color: '#8B5CF6', bg: '#F5F3FF' }
+      ]
+    });
+  } catch (err) {
+    console.error('Get Custom Report Error:', err);
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+      fallback: { report: DEFAULT_CUSTOM_REPORT }
+    });
+  }
+});
+
+// @route   POST /api/admin/reports/custom/generate
+// @desc    Generate a custom report with provided filters and columns
+router.post(['/reports/custom/generate', '/custom-reports/generate'], async (req, res) => {
+  try {
+    const { reportName, reportType, filters, selectedFields, dateRange, saveForFuture, scheduleReport, shareWithTeam } = req.body;
+
+    const course = (filters && filters.course) || 'Data Analytics';
+    let students = 780;
+    let completion = 83;
+    let avgScore = 84;
+    let placement = 72;
+
+    if (course === 'Data Science') {
+      students = 584; completion = 81; avgScore = 82; placement = 69;
+    } else if (course === 'Full Stack Developer') {
+      students = 650; completion = 85; avgScore = 83; placement = 70;
+    } else if (course === 'Digital Marketing') {
+      students = 552; completion = 79; avgScore = 80; placement = 71;
+    }
+
+    const previewData = [
+      { order: 1, studentName: 'Ananya Kumar', progress: '100%', attendance: '96%', assessment: '92%', placement: 'Placed' },
+      { order: 2, studentName: 'Rahul Sharma', progress: '92%', attendance: '88%', assessment: '86%', placement: 'Placed' },
+      { order: 3, studentName: 'Priya Verma', progress: '85%', attendance: '90%', assessment: '84%', placement: 'In Process' },
+      { order: 4, studentName: 'Vikram Kumar', progress: '78%', attendance: '82%', assessment: '80%', placement: 'Eligible' },
+      { order: 5, studentName: 'Sneha Murthy', progress: '72%', attendance: '80%', assessment: '76%', placement: 'Eligible' }
+    ];
+
+    const generated = new CustomReport({
+      reportName: reportName || 'Custom Performance Report',
+      reportType: reportType || 'Student Report',
+      filters: filters || DEFAULT_CUSTOM_REPORT.filters,
+      selectedFields: selectedFields || DEFAULT_CUSTOM_REPORT.selectedFields,
+      dateRange: dateRange || 'Last 6 Months',
+      saveForFuture: saveForFuture !== undefined ? saveForFuture : true,
+      scheduleReport: scheduleReport !== undefined ? scheduleReport : true,
+      shareWithTeam: shareWithTeam !== undefined ? shareWithTeam : false,
+      previewMetrics: { students, completion, avgScore, placement },
+      previewData
+    });
+
+    await generated.save();
+
+    return res.json({
+      success: true,
+      message: 'Custom report generated successfully',
+      report: generated
+    });
+  } catch (err) {
+    console.error('Generate Custom Report Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   GET /api/admin/reports/custom/saved
+// @desc    Get all saved custom reports
+router.get(['/reports/custom/saved', '/custom-reports/saved'], async (req, res) => {
+  try {
+    const saved = await CustomReport.find().sort({ createdAt: -1 });
+    return res.json({ success: true, count: saved.length, reports: saved });
+  } catch (err) {
+    console.error('Get Saved Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/reports/custom/seed
+// @desc    Reset and reseed default custom report configuration
+router.post(['/reports/custom/seed', '/custom-reports/seed'], async (req, res) => {
+  try {
+    await CustomReport.deleteMany({});
+    const created = await CustomReport.create(DEFAULT_CUSTOM_REPORT);
+    return res.json({ success: true, report: created, message: 'Custom report reseeded successfully' });
+  } catch (err) {
+    console.error('Seed Custom Report Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
