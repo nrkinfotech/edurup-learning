@@ -61,6 +61,10 @@ PAGES_CONFIG = {
     'admin-internship-report.html': 'reports-internships',
     'admin-reports-internships.html': 'reports-internships',
     'internship-reports.html': 'reports-internships',
+    'admin-placement-reports.html': 'reports-placements',
+    'admin-placement-report.html': 'reports-placements',
+    'admin-reports-placements.html': 'reports-placements',
+    'placement-reports.html': 'reports-placements',
 }
 
 SIDEBAR_CSS = """
@@ -541,7 +545,7 @@ def build_sidebar_html(page_key):
           <a href="admin-student-reports.html" class="nav-subitem{reports_students_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Student Reports</a>
           <a href="admin-course-reports.html" class="nav-subitem{reports_courses_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Course Reports</a>
           <a href="admin-internship-reports.html" class="nav-subitem{reports_internships_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Internship Reports</a>
-          <a href="javascript:void(0)" onclick="showToast('Placement Reports: 70% placement success rate')" class="nav-subitem{reports_placements_active}"><i class="fa-solid fa-graduation-cap" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Placement Reports</a>
+          <a href="admin-placement-reports.html" class="nav-subitem{reports_placements_active}"><i class="fa-solid fa-graduation-cap" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Placement Reports</a>
           <a href="admin-certificates-overview.html" class="nav-subitem{reports_certificates_active}"><i class="fa-solid fa-award" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Certificate & LOR Reports</a>
           <a href="javascript:void(0)" onclick="showToast('Performance Analytics Dashboard')" class="nav-subitem{reports_performance_active}"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Performance Analytics</a>
           <a href="javascript:void(0)" onclick="showToast('Custom Reports Generator')" class="nav-subitem{reports_custom_active}"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Custom Reports</a>
