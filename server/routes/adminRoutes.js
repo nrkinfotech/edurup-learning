@@ -29,6 +29,7 @@ const Template = require('../models/Template');
 const LOR = require('../models/LOR');
 const CertificateRequest = require('../models/CertificateRequest');
 const VerificationRecord = require('../models/VerificationRecord');
+const CertificateSetting = require('../models/CertificateSetting');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -6390,6 +6391,108 @@ router.get('/verifications/:id', async (req, res) => {
     return res.json({ success: true, document: doc });
   } catch (err) {
     console.error('Get Single Verification Document Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// =========================================================
+// CERTIFICATES & LOR SETTINGS ROUTES
+// =========================================================
+
+const DEFAULT_CERT_SETTINGS = {
+  organization: {
+    instituteName: 'Edurup Learning',
+    shortName: 'Edurup',
+    website: 'https://www.eduruplearning.com',
+    email: 'info@eduruplearning.com',
+    phone: '+91 99000 12345',
+    address: '3rd Floor, Mfar, Silver Line Tech Park, EPIP Zone, Whitefield, Bengaluru - 560066',
+    logoUrl: 'assets/logo.png'
+  },
+  documentConfiguration: {
+    enableCourseCertificates: true,
+    enableInternshipCertificates: true,
+    enableExperienceLetters: true,
+    enableLOR: true,
+    autoGenerateCertificateId: true
+  },
+  numberingFormat: {
+    certificateIdFormat: 'EDU-CC-{YEAR}-{SEQ}',
+    internshipIdFormat: 'EDU-IC-{YEAR}-{SEQ}',
+    experienceLetterIdFormat: 'EDU-EL-{YEAR}-{SEQ}',
+    lorIdFormat: 'EDU-LOR-{YEAR}-{SEQ}'
+  },
+  approvalWorkflow: {
+    courseCertificate: 'Auto (on completion)',
+    internshipCertificate: 'Trainer Review → Admin Approval',
+    experienceLetter: 'Admin Approval',
+    lor: 'Trainer Recommendation → Admin Approval'
+  },
+  verificationSettings: {
+    enablePublicVerificationPortal: true,
+    showQrCodeOnDocuments: true,
+    verificationUrl: 'https://verify.eduruplearning.com',
+    allowDownloadFromVerificationPage: true
+  }
+};
+
+// @route   GET /api/admin/certificate-settings
+// @desc    Get current Certificates & LOR configuration
+router.get('/certificate-settings', async (req, res) => {
+  try {
+    let settings = await CertificateSetting.findOne();
+    if (!settings) {
+      settings = await CertificateSetting.create(DEFAULT_CERT_SETTINGS);
+    }
+    return res.json({ success: true, settings });
+  } catch (err) {
+    console.error('Get Certificate Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/certificate-settings
+// @desc    Update Certificates & LOR configuration
+router.put('/certificate-settings', async (req, res) => {
+  try {
+    let settings = await CertificateSetting.findOne();
+    if (!settings) {
+      settings = new CertificateSetting(DEFAULT_CERT_SETTINGS);
+    }
+
+    if (req.body.organization) {
+      settings.organization = { ...settings.organization.toObject(), ...req.body.organization };
+    }
+    if (req.body.documentConfiguration) {
+      settings.documentConfiguration = { ...settings.documentConfiguration.toObject(), ...req.body.documentConfiguration };
+    }
+    if (req.body.numberingFormat) {
+      settings.numberingFormat = { ...settings.numberingFormat.toObject(), ...req.body.numberingFormat };
+    }
+    if (req.body.approvalWorkflow) {
+      settings.approvalWorkflow = { ...settings.approvalWorkflow.toObject(), ...req.body.approvalWorkflow };
+    }
+    if (req.body.verificationSettings) {
+      settings.verificationSettings = { ...settings.verificationSettings.toObject(), ...req.body.verificationSettings };
+    }
+
+    await settings.save();
+    return res.json({ success: true, settings, message: 'Settings saved successfully!' });
+  } catch (err) {
+    console.error('Update Certificate Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/certificate-settings/reset
+// @desc    Reset settings to default screenshot configuration
+router.post('/certificate-settings/reset', async (req, res) => {
+  try {
+    await CertificateSetting.deleteMany({});
+    const settings = await CertificateSetting.create(DEFAULT_CERT_SETTINGS);
+    return res.json({ success: true, settings, message: 'Settings reset to default successfully!' });
+  } catch (err) {
+    console.error('Reset Certificate Settings Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

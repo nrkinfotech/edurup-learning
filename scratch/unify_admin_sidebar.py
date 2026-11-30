@@ -46,6 +46,9 @@ PAGES_CONFIG = {
     'admin-requests.html': 'certificates-requests',
     'admin-verification.html': 'certificates-verification',
     'admin-verify.html': 'certificates-verification',
+    'admin-certificates-settings.html': 'certificates-settings',
+    'admin-certificate-settings.html': 'certificates-settings',
+    'admin-settings.html': 'certificates-settings',
 }
 
 SIDEBAR_CSS = """
@@ -495,7 +498,7 @@ def build_sidebar_html(page_key):
           <a href="admin-templates.html" class="nav-subitem{certs_templates_active}">Templates</a>
           <a href="admin-certificate-requests.html" class="nav-subitem{certs_requests_active}">Requests</a>
           <a href="admin-verification.html" class="nav-subitem{certs_verification_active}">Verification</a>
-          <a href="javascript:void(0)" onclick="showToast('Certificates Configuration & Signatures')" class="nav-subitem{certs_settings_active}">Settings</a>
+          <a href="admin-certificates-settings.html" class="nav-subitem{certs_settings_active}">Settings</a>
         </div>
       </div>
 
