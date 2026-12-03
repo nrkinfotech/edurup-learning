@@ -82,6 +82,10 @@ PAGES_CONFIG = {
     'admin-finance-payments.html': 'finance-payments',
     'admin-payments.html': 'finance-payments',
     'fees-payments.html': 'finance-payments',
+    'admin-invoices.html': 'finance-invoices',
+    'admin-finance-invoices.html': 'finance-invoices',
+    'admin-invoice.html': 'finance-invoices',
+    'invoices.html': 'finance-invoices',
 }
 
 SIDEBAR_CSS = """
@@ -594,7 +598,7 @@ def build_sidebar_html(page_key):
         <div class="nav-sublist">
           <a href="admin-finance.html" class="nav-subitem{finance_overview_active}"><i class="fa-regular fa-credit-card" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
           <a href="admin-fees-payments.html" class="nav-subitem{finance_payments_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Fees & Payments</a>
-          <a href="javascript:void(0)" onclick="showToast('Invoices module opening soon')" class="nav-subitem{finance_invoices_active}"><i class="fa-solid fa-clock-rotate-left" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Invoices</a>
+          <a href="admin-invoices.html" class="nav-subitem{finance_invoices_active}"><i class="fa-solid fa-file-invoice" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Invoices</a>
           <a href="javascript:void(0)" onclick="showToast('Refunds management opening soon')" class="nav-subitem{finance_refunds_active}"><i class="fa-solid fa-circle-half-stroke" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Refunds</a>
           <a href="javascript:void(0)" onclick="showToast('Expenses tracking opening soon')" class="nav-subitem{finance_expenses_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Expenses</a>
           <a href="javascript:void(0)" onclick="showToast('Profit & Loss statement opening soon')" class="nav-subitem{finance_pnl_active}"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Profit & Loss</a>

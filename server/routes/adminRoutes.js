@@ -37,6 +37,7 @@ const CertificateReport = require('../models/CertificateReport');
 const CustomReport = require('../models/CustomReport');
 const FinanceOverview = require('../models/FinanceOverview');
 const StudentFeePayment = require('../models/StudentFeePayment');
+const StudentInvoice = require('../models/StudentInvoice');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -8493,6 +8494,362 @@ router.post('/finance/fees-payments/seed', async (req, res) => {
     return res.json({ success: true, message: 'Student fees & payments reseeded', records });
   } catch (err) {
     console.error('Seed Fees Payments Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== FINANCE: INVOICES ====================
+
+const DEFAULT_INVOICES = [
+  {
+    order: 1,
+    invoiceNo: 'INV-2026-0348',
+    studentId: 'EDU-S-10432',
+    studentName: 'Ananya Kumar',
+    email: 'ananya.kumar@gmail.com',
+    phone: '+91 98765 43211',
+    initials: 'AK',
+    avatarBg: '#DBEAFE',
+    avatarColor: '#2563EB',
+    course: 'Data Analytics',
+    courseBg: '#DBEAFE',
+    courseColor: '#1D4ED8',
+    amount: 40000,
+    paidAmount: 40000,
+    dueAmount: 0,
+    issueDate: 'Nov 23, 2026',
+    subscriptionMonth: 'Nov 2026',
+    paymentPlan: '2 Installments',
+    particulars: 'Data Analytics Course - Training + Internship',
+    status: 'Paid',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, dateNote: 'Paid on Sep 15, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, dateNote: 'Paid on Nov 23, 2026', status: 'Paid' }
+    ]
+  },
+  {
+    order: 2,
+    invoiceNo: 'INV-2026-0347',
+    studentId: 'EDU-S-10433',
+    studentName: 'Rahul Sharma',
+    email: 'rahul.sharma@gmail.com',
+    phone: '+91 98765 43210',
+    initials: 'RS',
+    avatarBg: '#EDE9FE',
+    avatarColor: '#6D28D9',
+    course: 'Data Science',
+    courseBg: '#EDE9FE',
+    courseColor: '#6D28D9',
+    amount: 40000,
+    paidAmount: 20000,
+    dueAmount: 20000,
+    issueDate: 'Nov 22, 2026',
+    subscriptionMonth: 'Nov 2026',
+    paymentPlan: '2 Installments',
+    particulars: 'Data Science Course - Training + Internship',
+    status: 'Pending',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, dateNote: 'Paid on Nov 22, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, dateNote: 'Due on Dec 22, 2026', status: 'Pending' }
+    ]
+  },
+  {
+    order: 3,
+    invoiceNo: 'INV-2026-0346',
+    studentId: 'EDU-S-10434',
+    studentName: 'Priya Verma',
+    email: 'priya.verma@gmail.com',
+    phone: '+91 98765 43212',
+    initials: 'PV',
+    avatarBg: '#FCE7F3',
+    avatarColor: '#BE185D',
+    course: 'Full Stack Developer',
+    courseBg: '#FCE7F3',
+    courseColor: '#BE185D',
+    amount: 40000,
+    paidAmount: 20000,
+    dueAmount: 20000,
+    issueDate: 'Nov 22, 2026',
+    subscriptionMonth: 'Nov 2026',
+    paymentPlan: '2 Installments',
+    particulars: 'Full Stack Developer Course - Training + Internship',
+    status: 'Pending',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, dateNote: 'Paid on Nov 22, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, dateNote: 'Due on Dec 22, 2026', status: 'Pending' }
+    ]
+  },
+  {
+    order: 4,
+    invoiceNo: 'INV-2026-0345',
+    studentId: 'EDU-S-10435',
+    studentName: 'Vikram Kumar',
+    email: 'vikram.kumar@gmail.com',
+    phone: '+91 98765 43213',
+    initials: 'VK',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    course: 'Digital Marketing',
+    courseBg: '#DCFCE7',
+    courseColor: '#15803D',
+    amount: 40000,
+    paidAmount: 40000,
+    dueAmount: 0,
+    issueDate: 'Nov 21, 2026',
+    subscriptionMonth: 'Nov 2026',
+    paymentPlan: '2 Installments',
+    particulars: 'Digital Marketing Course - Training + Internship',
+    status: 'Paid',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, dateNote: 'Paid on Aug 10, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, dateNote: 'Paid on Nov 21, 2026', status: 'Paid' }
+    ]
+  },
+  {
+    order: 5,
+    invoiceNo: 'INV-2026-0344',
+    studentId: 'EDU-S-10436',
+    studentName: 'Sneha Murthy',
+    email: 'sneha.murthy@gmail.com',
+    phone: '+91 98765 43214',
+    initials: 'SM',
+    avatarBg: '#E0F2FE',
+    avatarColor: '#0284C7',
+    course: 'Python Full Stack',
+    courseBg: '#E0F2FE',
+    courseColor: '#0284C7',
+    amount: 40000,
+    paidAmount: 0,
+    dueAmount: 40000,
+    issueDate: 'Nov 21, 2026',
+    subscriptionMonth: 'Nov 2026',
+    paymentPlan: '2 Installments',
+    particulars: 'Python Full Stack Course - Training + Internship',
+    status: 'Overdue',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, dateNote: 'Overdue Nov 21, 2026', status: 'Due' },
+      { number: 2, label: '2nd Installment', amount: 20000, dateNote: 'Due on Dec 21, 2026', status: 'Pending' }
+    ]
+  },
+  {
+    order: 6,
+    invoiceNo: 'INV-2026-0343',
+    studentId: 'EDU-S-10437',
+    studentName: 'Kiran Reddy',
+    email: 'kiran.reddy@gmail.com',
+    phone: '+91 98765 43215',
+    initials: 'KR',
+    avatarBg: '#FEF3C7',
+    avatarColor: '#B45309',
+    course: 'Java Full Stack',
+    courseBg: '#FEF3C7',
+    courseColor: '#B45309',
+    amount: 40000,
+    paidAmount: 20000,
+    dueAmount: 20000,
+    issueDate: 'Nov 20, 2026',
+    subscriptionMonth: 'Nov 2026',
+    paymentPlan: '2 Installments',
+    particulars: 'Java Full Stack Course - Training + Internship',
+    status: 'Pending',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, dateNote: 'Paid on Nov 20, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, dateNote: 'Due on Dec 20, 2026', status: 'Pending' }
+    ]
+  },
+  {
+    order: 7,
+    invoiceNo: 'INV-2026-0342',
+    studentId: 'EDU-S-10438',
+    studentName: 'Meera Nair',
+    email: 'meera.nair@gmail.com',
+    phone: '+91 98765 43216',
+    initials: 'MN',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    course: 'Data Science',
+    courseBg: '#EDE9FE',
+    courseColor: '#6D28D9',
+    amount: 40000,
+    paidAmount: 40000,
+    dueAmount: 0,
+    issueDate: 'Nov 19, 2026',
+    subscriptionMonth: 'Oct 2026',
+    paymentPlan: '2 Installments',
+    particulars: 'Data Science Course - Training + Internship',
+    status: 'Paid',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, dateNote: 'Paid on Sep 19, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, dateNote: 'Paid on Nov 19, 2026', status: 'Paid' }
+    ]
+  },
+  {
+    order: 8,
+    invoiceNo: 'INV-2026-0341',
+    studentId: 'EDU-S-10439',
+    studentName: 'Arjun Patel',
+    email: 'arjun.patel@gmail.com',
+    phone: '+91 98765 43217',
+    initials: 'AP',
+    avatarBg: '#FEF3C7',
+    avatarColor: '#B45309',
+    course: 'Cloud (AWS & Azure)',
+    courseBg: '#CFFAFE',
+    courseColor: '#0891B2',
+    amount: 40000,
+    paidAmount: 20000,
+    dueAmount: 20000,
+    issueDate: 'Nov 18, 2026',
+    subscriptionMonth: 'Oct 2026',
+    paymentPlan: '2 Installments',
+    particulars: 'Cloud (AWS & Azure) Course - Training + Internship',
+    status: 'Pending',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, dateNote: 'Paid on Nov 18, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, dateNote: 'Due on Dec 18, 2026', status: 'Pending' }
+    ]
+  }
+];
+
+// @route   GET /api/admin/finance/invoices
+// @desc    Get Invoice KPIs and invoice list
+router.get('/finance/invoices', async (req, res) => {
+  try {
+    const count = await StudentInvoice.countDocuments();
+    if (count === 0) {
+      await StudentInvoice.insertMany(DEFAULT_INVOICES);
+    }
+
+    const { course, month, status, search } = req.query;
+    const filter = {};
+    if (course && course !== 'All Courses') filter.course = course;
+    if (month && month !== 'All Months') filter.subscriptionMonth = month;
+    if (status && status !== 'All Status') filter.status = status;
+    if (search) {
+      filter.$or = [
+        { invoiceNo: { $regex: search, $options: 'i' } },
+        { studentName: { $regex: search, $options: 'i' } },
+        { studentId: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const invoices = await StudentInvoice.find(filter).sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalInvoices: 3248,
+        paidInvoices: 2862,
+        paidPct: '(88%)',
+        pendingInvoices: 386,
+        pendingPct: '(12%)',
+        invoiceValue: '₹1,36,00,000',
+        paidAmount: '₹1,08,00,000',
+        paidAmtPct: '(79%)',
+        outstandingAmount: '₹28,00,000',
+        outstandingPct: '(21%)'
+      },
+      invoices
+    });
+  } catch (err) {
+    console.error('Get Invoices Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_INVOICES });
+  }
+});
+
+// @route   POST /api/admin/finance/invoices/create
+// @desc    Create a new student invoice
+router.post('/finance/invoices/create', async (req, res) => {
+  try {
+    const { studentName, email, phone, course, amount, paidAmount, status } = req.body;
+    const total = Number(amount) || 40000;
+    const paid = Number(paidAmount) || 0;
+    const due = Math.max(0, total - paid);
+    const totalCount = await StudentInvoice.countDocuments();
+    const nextNum = 349 + totalCount;
+    const invoiceNo = `INV-2026-0${nextNum}`;
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const nameStr = (studentName || 'New Student').trim();
+    const initials = nameStr.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+    const colors = COURSE_COLORS[course] || { bg: '#DBEAFE', color: '#1D4ED8' };
+
+    const created = await StudentInvoice.create({
+      order: 1,
+      invoiceNo,
+      studentId: `EDU-S-${10440 + totalCount}`,
+      studentName: nameStr,
+      email: email || `${nameStr.toLowerCase().replace(/\\s+/g, '.')}@gmail.com`,
+      phone: phone || '+91 98765 43210',
+      initials,
+      avatarBg: colors.bg,
+      avatarColor: colors.color,
+      course: course || 'Data Science',
+      courseBg: colors.bg,
+      courseColor: colors.color,
+      amount: total,
+      paidAmount: paid,
+      dueAmount: due,
+      issueDate: todayStr,
+      subscriptionMonth: 'Nov 2026',
+      paymentPlan: '2 Installments',
+      particulars: `${course || 'Data Science'} Course - Training + Internship`,
+      status: status || (due === 0 ? 'Paid' : 'Pending'),
+      installments: [
+        { number: 1, label: '1st Installment', amount: Math.round(total / 2), dateNote: paid >= total / 2 ? `Paid on ${todayStr}` : `Due on ${todayStr}`, status: paid >= total / 2 ? 'Paid' : 'Pending' },
+        { number: 2, label: '2nd Installment', amount: Math.round(total / 2), dateNote: paid >= total ? `Paid on ${todayStr}` : 'Due in 30 days', status: paid >= total ? 'Paid' : 'Pending' }
+      ]
+    });
+
+    // Re-number orders
+    const all = await StudentInvoice.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const invoices = await StudentInvoice.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Invoice ${invoiceNo} created`, invoice: created, invoices });
+  } catch (err) {
+    console.error('Create Invoice Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/invoices/mark-paid
+// @desc    Mark an invoice as paid
+router.post('/finance/invoices/mark-paid', async (req, res) => {
+  try {
+    const { invoiceNo } = req.body;
+    const inv = await StudentInvoice.findOne({ invoiceNo });
+    if (!inv) return res.status(404).json({ success: false, message: 'Invoice not found' });
+
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    inv.paidAmount = inv.amount;
+    inv.dueAmount = 0;
+    inv.status = 'Paid';
+    inv.installments = inv.installments.map(i => ({
+      ...(i.toObject ? i.toObject() : i),
+      status: 'Paid',
+      dateNote: `Paid on ${todayStr}`
+    }));
+    await inv.save();
+
+    const invoices = await StudentInvoice.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Invoice ${invoiceNo} marked Paid`, invoice: inv, invoices });
+  } catch (err) {
+    console.error('Mark Invoice Paid Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/invoices/seed
+// @desc    Reset and reseed default invoices
+router.post('/finance/invoices/seed', async (req, res) => {
+  try {
+    await StudentInvoice.deleteMany({});
+    const invoices = await StudentInvoice.insertMany(DEFAULT_INVOICES);
+    return res.json({ success: true, message: 'Invoices reseeded', invoices });
+  } catch (err) {
+    console.error('Seed Invoices Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

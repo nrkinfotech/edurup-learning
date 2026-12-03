@@ -1169,7 +1169,7 @@ HTML_CONTENT = """<!DOCTYPE html>
         <button class="subnav-tab" onclick="window.location.href='admin-fees-payments.html'">
           <i class="fa-regular fa-credit-card"></i> Fees & Payments
         </button>
-        <button class="subnav-tab" onclick="openModal('modalInvoice')">
+        <button class="subnav-tab" onclick="window.location.href='admin-invoices.html'">
           <i class="fa-regular fa-file-lines"></i> Invoices
         </button>
         <button class="subnav-tab" onclick="openModal('modalAddExpense')">
