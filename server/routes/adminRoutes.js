@@ -35,6 +35,7 @@ const InternshipReport = require('../models/InternshipReport');
 const PlacementReport = require('../models/PlacementReport');
 const CertificateReport = require('../models/CertificateReport');
 const CustomReport = require('../models/CustomReport');
+const FinanceOverview = require('../models/FinanceOverview');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -7928,6 +7929,209 @@ router.post(['/reports/custom/seed', '/custom-reports/seed'], async (req, res) =
     return res.json({ success: true, report: created, message: 'Custom report reseeded successfully' });
   } catch (err) {
     console.error('Seed Custom Report Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== FINANCE OVERVIEW ====================
+
+function formatINR(num) {
+  return '₹' + Number(num || 0).toLocaleString('en-IN');
+}
+
+const DEFAULT_FINANCE_OVERVIEW = {
+  period: 'Last 6 Months',
+  kpis: {
+    totalRevenue: { amount: 13600000, formatted: '₹1,36,00,000', growth: '+28%' },
+    feesCollected: { amount: 10800000, formatted: '₹1,08,00,000', growth: '+25%' },
+    outstandingDues: { amount: 2800000, formatted: '₹28,00,000', growth: '-12%' },
+    totalEnrollments: { value: 3248, growth: '+18%' },
+    fullyPaidStudents: { value: 2862, percentage: '88%' },
+    pendingPayments: { value: 386, percentage: '12%' }
+  },
+  revenueTrend: {
+    growth: '+28%',
+    periodLabel: 'vs previous 6 months',
+    peakValue: '₹26.0L',
+    peakMonth: 'Nov',
+    labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+    values: [7.5, 13.0, 14.5, 17.0, 20.5, 26.0]
+  },
+  feeCollectionStatus: {
+    totalShort: '₹1.36Cr',
+    collectedAmount: '₹1,08,00,000',
+    collectedPercentage: 79,
+    outstandingAmount: '₹28,00,000',
+    outstandingPercentage: 21,
+    collectionRate: 79
+  },
+  outstandingDuesByCourse: [
+    { course: 'Data Analytics', amount: 750000, formatted: '₹7,50,000', percentage: 27 },
+    { course: 'Data Science', amount: 600000, formatted: '₹6,00,000', percentage: 21 },
+    { course: 'Full Stack Developer', amount: 580000, formatted: '₹5,80,000', percentage: 21 },
+    { course: 'Digital Marketing', amount: 420000, formatted: '₹4,20,000', percentage: 15 },
+    { course: 'Other Courses', amount: 450000, formatted: '₹4,50,000', percentage: 16 }
+  ],
+  recentTransactions: [
+    { order: 1, studentName: 'Ananya Kumar', course: 'Data Analytics', courseBg: '#DBEAFE', courseColor: '#1D4ED8', amount: 40000, formattedAmount: '₹40,000', type: 'Payment', paymentMode: 'UPI', status: 'Success', date: 'Nov 23, 2026' },
+    { order: 2, studentName: 'Rahul Sharma', course: 'Data Science', courseBg: '#EDE9FE', courseColor: '#6D28D9', amount: 20000, formattedAmount: '₹20,000', type: 'Payment', paymentMode: 'Net Banking', status: 'Success', date: 'Nov 22, 2026' },
+    { order: 3, studentName: 'Priya Verma', course: 'Full Stack Developer', courseBg: '#FCE7F3', courseColor: '#BE18D9', amount: 20000, formattedAmount: '₹20,000', type: 'Payment', paymentMode: 'Card', status: 'Success', date: 'Nov 22, 2026' },
+    { order: 4, studentName: 'Vikram Kumar', course: 'Digital Marketing', courseBg: '#FEF3C7', courseColor: '#B45309', amount: 40000, formattedAmount: '₹40,000', type: 'Payment', paymentMode: 'UPI', status: 'Success', date: 'Nov 21, 2026' },
+    { order: 5, studentName: 'Sneha Murthy', course: 'Data Analytics', courseBg: '#DBEAFE', courseColor: '#1D4ED8', amount: 20000, formattedAmount: '₹20,000', type: 'Payment', paymentMode: 'UPI', status: 'Success', date: 'Nov 21, 2026' }
+  ],
+  financialSummary: {
+    totalRevenue: '₹1,36,00,000',
+    totalCollections: '₹1,08,00,000',
+    totalDues: '₹28,00,000',
+    totalExpenses: '₹19,50,000',
+    netProfit: '₹88,50,000',
+    totalExpensesAmount: 1950000,
+    netProfitAmount: 8850000
+  },
+  courseWiseRevenue: [
+    { course: 'Data Analytics', amount: 3600000, formatted: '₹36,00,000', percentage: 26 },
+    { course: 'Data Science', amount: 2800000, formatted: '₹28,00,000', percentage: 21 },
+    { course: 'Full Stack Developer', amount: 2600000, formatted: '₹26,00,000', percentage: 19 },
+    { course: 'Digital Marketing', amount: 2400000, formatted: '₹24,00,000', percentage: 18 },
+    { course: 'Other Courses', amount: 2200000, formatted: '₹22,00,000', percentage: 16 }
+  ]
+};
+
+const COURSE_COLORS = {
+  'Data Analytics': { bg: '#DBEAFE', color: '#1D4ED8' },
+  'Data Science': { bg: '#EDE9FE', color: '#6D28D9' },
+  'Full Stack Developer': { bg: '#FCE7F3', color: '#BE185D' },
+  'Digital Marketing': { bg: '#FEF3C7', color: '#B45309' },
+  'Other Courses': { bg: '#F1F5F9', color: '#334155' }
+};
+
+// @route   GET /api/admin/finance/overview
+// @desc    Get Finance Overview metrics, charts, transactions and summary
+router.get(['/finance/overview', '/finance'], async (req, res) => {
+  try {
+    const period = req.query.period || 'Last 6 Months';
+    let data = await FinanceOverview.findOne().sort({ updatedAt: -1 });
+    if (!data) {
+      data = await FinanceOverview.create(DEFAULT_FINANCE_OVERVIEW);
+    }
+
+    const payload = data.toObject();
+    if (period === 'Last 30 Days') {
+      payload.period = 'Last 30 Days';
+      payload.revenueTrend = {
+        ...payload.revenueTrend,
+        periodLabel: 'vs previous 30 days',
+        labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'],
+        values: [5.4, 6.2, 6.8, 7.6],
+        peakValue: '₹7.6L',
+        peakMonth: 'Wk 4'
+      };
+    } else if (period === 'Last 1 Year') {
+      payload.period = 'Last 1 Year';
+      payload.revenueTrend = {
+        ...payload.revenueTrend,
+        periodLabel: 'vs previous 12 months',
+        labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'],
+        values: [14.2, 16.5, 18.0, 20.5, 22.8, 26.0],
+        peakValue: '₹26.0L',
+        peakMonth: 'Nov'
+      };
+    }
+
+    return res.json({ success: true, finance: payload });
+  } catch (err) {
+    console.error('Get Finance Overview Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_FINANCE_OVERVIEW });
+  }
+});
+
+// @route   POST /api/admin/finance/payment
+// @desc    Record a new student payment and update finance overview metrics
+router.post('/finance/payment', async (req, res) => {
+  try {
+    const { studentName, course, amount, paymentMode, type } = req.body;
+    const numericAmount = Number(amount) || 20000;
+    const courseKey = course || 'Data Analytics';
+    const colors = COURSE_COLORS[courseKey] || COURSE_COLORS['Other Courses'];
+
+    let finance = await FinanceOverview.findOne().sort({ updatedAt: -1 });
+    if (!finance) {
+      finance = await FinanceOverview.create(DEFAULT_FINANCE_OVERVIEW);
+    }
+
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const newTx = {
+      order: 1,
+      studentName: studentName || 'New Student',
+      course: courseKey,
+      courseBg: colors.bg,
+      courseColor: colors.color,
+      amount: numericAmount,
+      formattedAmount: formatINR(numericAmount),
+      type: type || 'Payment',
+      paymentMode: paymentMode || 'UPI',
+      status: 'Success',
+      date: todayStr
+    };
+
+    const updatedTxs = [newTx, ...finance.recentTransactions].map((tx, idx) => ({
+      ...(tx.toObject ? tx.toObject() : tx),
+      order: idx + 1
+    }));
+    finance.recentTransactions = updatedTxs;
+
+    finance.kpis.feesCollected.amount += numericAmount;
+    finance.kpis.feesCollected.formatted = formatINR(finance.kpis.feesCollected.amount);
+    finance.kpis.totalRevenue.amount += numericAmount;
+    finance.kpis.totalRevenue.formatted = formatINR(finance.kpis.totalRevenue.amount);
+    finance.financialSummary.totalCollections = finance.kpis.feesCollected.formatted;
+    finance.financialSummary.totalRevenue = finance.kpis.totalRevenue.formatted;
+    finance.financialSummary.netProfitAmount = finance.kpis.feesCollected.amount - finance.financialSummary.totalExpensesAmount;
+    finance.financialSummary.netProfit = formatINR(finance.financialSummary.netProfitAmount);
+    finance.feeCollectionStatus.collectedAmount = finance.kpis.feesCollected.formatted;
+
+    await finance.save();
+    return res.json({ success: true, message: 'Payment recorded successfully', finance });
+  } catch (err) {
+    console.error('Record Payment Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/expense
+// @desc    Add an expense and update financial summary
+router.post('/finance/expense', async (req, res) => {
+  try {
+    const { amount } = req.body;
+    const numericAmount = Number(amount) || 50000;
+
+    let finance = await FinanceOverview.findOne().sort({ updatedAt: -1 });
+    if (!finance) {
+      finance = await FinanceOverview.create(DEFAULT_FINANCE_OVERVIEW);
+    }
+
+    finance.financialSummary.totalExpensesAmount += numericAmount;
+    finance.financialSummary.totalExpenses = formatINR(finance.financialSummary.totalExpensesAmount);
+    finance.financialSummary.netProfitAmount = finance.kpis.feesCollected.amount - finance.financialSummary.totalExpensesAmount;
+    finance.financialSummary.netProfit = formatINR(finance.financialSummary.netProfitAmount);
+
+    await finance.save();
+    return res.json({ success: true, message: 'Expense added successfully', finance });
+  } catch (err) {
+    console.error('Add Expense Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/seed
+// @desc    Reset and reseed default Finance Overview metrics
+router.post('/finance/seed', async (req, res) => {
+  try {
+    await FinanceOverview.deleteMany({});
+    const created = await FinanceOverview.create(DEFAULT_FINANCE_OVERVIEW);
+    return res.json({ success: true, finance: created, message: 'Finance overview reseeded successfully' });
+  } catch (err) {
+    console.error('Seed Finance Overview Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

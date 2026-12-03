@@ -74,6 +74,10 @@ PAGES_CONFIG = {
     'admin-custom-report.html': 'reports-custom',
     'admin-reports-custom.html': 'reports-custom',
     'custom-reports.html': 'reports-custom',
+    'admin-finance.html': 'finance-overview',
+    'admin-finance-overview.html': 'finance-overview',
+    'finance-overview.html': 'finance-overview',
+    'admin-finance-dashboard.html': 'finance-overview',
 }
 
 SIDEBAR_CSS = """
@@ -385,6 +389,19 @@ def build_sidebar_html(page_key):
     reports_performance_active = ' active-subitem' if page_key == 'reports-performance' else ''
     reports_custom_active = ' active-subitem' if page_key == 'reports-custom' else ''
 
+    # Finance classes
+    is_finance = page_key.startswith('finance-')
+    finance_open = ' open' if is_finance else ''
+    finance_cat_active = ' active-category' if is_finance else ''
+    finance_overview_active = ' active-subitem' if page_key == 'finance-overview' else ''
+    finance_payments_active = ' active-subitem' if page_key == 'finance-payments' else ''
+    finance_invoices_active = ' active-subitem' if page_key == 'finance-invoices' else ''
+    finance_refunds_active = ' active-subitem' if page_key == 'finance-refunds' else ''
+    finance_expenses_active = ' active-subitem' if page_key == 'finance-expenses' else ''
+    finance_pnl_active = ' active-subitem' if page_key == 'finance-pnl' else ''
+    finance_reports_active = ' active-subitem' if page_key == 'finance-reports' else ''
+    finance_settings_active = ' active-subitem' if page_key == 'finance-settings' else ''
+
     return f"""  <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="adminSidebar">
     <div class="sidebar-header">
@@ -562,8 +579,8 @@ def build_sidebar_html(page_key):
       </div>
 
       <!-- Finance -->
-      <div class="nav-group" id="navGroupFinance">
-        <button type="button" class="nav-item-btn" onclick="toggleNavGroup('navGroupFinance')">
+      <div class="nav-group{finance_open}" id="navGroupFinance">
+        <button type="button" class="nav-item-btn{finance_cat_active}" onclick="toggleNavGroup('navGroupFinance')">
           <div class="nav-item-left">
             <i class="fa-solid fa-wallet"></i>
             <span>Finance</span>
@@ -571,9 +588,14 @@ def build_sidebar_html(page_key):
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Total Revenue: ₹12,40,000 recorded')" class="nav-subitem">Payments</a>
-          <a href="javascript:void(0)" onclick="showToast('Refund Requests: 0 active')" class="nav-subitem">Refunds</a>
-          <a href="javascript:void(0)" onclick="showToast('Revenue statement ready for download')" class="nav-subitem">Revenue Reports</a>
+          <a href="admin-finance.html" class="nav-subitem{finance_overview_active}"><i class="fa-regular fa-credit-card" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
+          <a href="javascript:void(0)" onclick="showToast('Fees & Payments module opening soon')" class="nav-subitem{finance_payments_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Fees & Payments</a>
+          <a href="javascript:void(0)" onclick="showToast('Invoices module opening soon')" class="nav-subitem{finance_invoices_active}"><i class="fa-solid fa-clock-rotate-left" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Invoices</a>
+          <a href="javascript:void(0)" onclick="showToast('Refunds management opening soon')" class="nav-subitem{finance_refunds_active}"><i class="fa-solid fa-circle-half-stroke" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Refunds</a>
+          <a href="javascript:void(0)" onclick="showToast('Expenses tracking opening soon')" class="nav-subitem{finance_expenses_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Expenses</a>
+          <a href="javascript:void(0)" onclick="showToast('Profit & Loss statement opening soon')" class="nav-subitem{finance_pnl_active}"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Profit & Loss</a>
+          <a href="javascript:void(0)" onclick="showToast('Financial Reports opening soon')" class="nav-subitem{finance_reports_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Financial Reports</a>
+          <a href="javascript:void(0)" onclick="showToast('Payment Settings opening soon')" class="nav-subitem{finance_settings_active}"><i class="fa-regular fa-credit-card" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Payment Settings</a>
         </div>
       </div>
 
