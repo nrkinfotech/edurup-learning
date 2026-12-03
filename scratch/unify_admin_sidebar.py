@@ -78,6 +78,10 @@ PAGES_CONFIG = {
     'admin-finance-overview.html': 'finance-overview',
     'finance-overview.html': 'finance-overview',
     'admin-finance-dashboard.html': 'finance-overview',
+    'admin-fees-payments.html': 'finance-payments',
+    'admin-finance-payments.html': 'finance-payments',
+    'admin-payments.html': 'finance-payments',
+    'fees-payments.html': 'finance-payments',
 }
 
 SIDEBAR_CSS = """
@@ -589,7 +593,7 @@ def build_sidebar_html(page_key):
         </button>
         <div class="nav-sublist">
           <a href="admin-finance.html" class="nav-subitem{finance_overview_active}"><i class="fa-regular fa-credit-card" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
-          <a href="javascript:void(0)" onclick="showToast('Fees & Payments module opening soon')" class="nav-subitem{finance_payments_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Fees & Payments</a>
+          <a href="admin-fees-payments.html" class="nav-subitem{finance_payments_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Fees & Payments</a>
           <a href="javascript:void(0)" onclick="showToast('Invoices module opening soon')" class="nav-subitem{finance_invoices_active}"><i class="fa-solid fa-clock-rotate-left" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Invoices</a>
           <a href="javascript:void(0)" onclick="showToast('Refunds management opening soon')" class="nav-subitem{finance_refunds_active}"><i class="fa-solid fa-circle-half-stroke" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Refunds</a>
           <a href="javascript:void(0)" onclick="showToast('Expenses tracking opening soon')" class="nav-subitem{finance_expenses_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Expenses</a>

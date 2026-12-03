@@ -36,6 +36,7 @@ const PlacementReport = require('../models/PlacementReport');
 const CertificateReport = require('../models/CertificateReport');
 const CustomReport = require('../models/CustomReport');
 const FinanceOverview = require('../models/FinanceOverview');
+const StudentFeePayment = require('../models/StudentFeePayment');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -8132,6 +8133,366 @@ router.post('/finance/seed', async (req, res) => {
     return res.json({ success: true, finance: created, message: 'Finance overview reseeded successfully' });
   } catch (err) {
     console.error('Seed Finance Overview Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== FINANCE: FEES & PAYMENTS ====================
+
+const DEFAULT_FEE_PAYMENTS = [
+  {
+    order: 1,
+    studentId: 'EDU-S-10432',
+    studentName: 'Ananya Kumar',
+    email: 'ananya.kumar@edurup.in',
+    initials: 'AK',
+    avatarBg: '#DBEAFE',
+    avatarColor: '#2563EB',
+    course: 'Data Analytics',
+    courseBg: '#DBEAFE',
+    courseColor: '#1D4ED8',
+    enrolledOn: 'Sep 15, 2026',
+    courseFee: 40000,
+    paidAmount: 40000,
+    outstandingAmount: 0,
+    installmentsCompleted: 2,
+    installmentsTotal: 2,
+    paymentPlan: '2 Installments (₹20,000 + ₹20,000)',
+    paymentStatus: 'Fully Paid',
+    lastPaymentDate: 'Nov 23, 2026',
+    subscriptionMonth: 'Sep 2026',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Sep 15, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Nov 23, 2026', status: 'Paid' }
+    ]
+  },
+  {
+    order: 2,
+    studentId: 'EDU-S-10433',
+    studentName: 'Rahul Sharma',
+    email: 'rahul.sharma@edurup.in',
+    initials: 'RS',
+    avatarBg: '#EDE9FE',
+    avatarColor: '#6D28D9',
+    course: 'Data Science',
+    courseBg: '#EDE9FE',
+    courseColor: '#6D28D9',
+    enrolledOn: 'Sep 18, 2026',
+    courseFee: 40000,
+    paidAmount: 20000,
+    outstandingAmount: 20000,
+    installmentsCompleted: 1,
+    installmentsTotal: 2,
+    paymentPlan: '2 Installments (₹20,000 + ₹20,000)',
+    paymentStatus: 'Partial',
+    lastPaymentDate: 'Nov 22, 2026',
+    subscriptionMonth: 'Oct 2026',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Nov 22, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Due Dec 22, 2026', status: 'Pending' }
+    ]
+  },
+  {
+    order: 3,
+    studentId: 'EDU-S-10434',
+    studentName: 'Priya Verma',
+    email: 'priya.verma@edurup.in',
+    initials: 'PV',
+    avatarBg: '#FCE7F3',
+    avatarColor: '#BE185D',
+    course: 'Full Stack Developer',
+    courseBg: '#FCE7F3',
+    courseColor: '#BE185D',
+    enrolledOn: 'Sep 20, 2026',
+    courseFee: 40000,
+    paidAmount: 20000,
+    outstandingAmount: 20000,
+    installmentsCompleted: 1,
+    installmentsTotal: 2,
+    paymentPlan: '2 Installments (₹20,000 + ₹20,000)',
+    paymentStatus: 'Partial',
+    lastPaymentDate: 'Nov 22, 2026',
+    subscriptionMonth: 'Oct 2026',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Nov 22, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Due Dec 22, 2026', status: 'Pending' }
+    ]
+  },
+  {
+    order: 4,
+    studentId: 'EDU-S-10435',
+    studentName: 'Vikram Kumar',
+    email: 'vikram.kumar@edurup.in',
+    initials: 'VK',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    course: 'Digital Marketing',
+    courseBg: '#DCFCE7',
+    courseColor: '#15803D',
+    enrolledOn: 'Aug 10, 2026',
+    courseFee: 40000,
+    paidAmount: 40000,
+    outstandingAmount: 0,
+    installmentsCompleted: 2,
+    installmentsTotal: 2,
+    paymentPlan: '2 Installments (₹20,000 + ₹20,000)',
+    paymentStatus: 'Fully Paid',
+    lastPaymentDate: 'Nov 21, 2026',
+    subscriptionMonth: 'Nov 2026',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Aug 10, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Nov 21, 2026', status: 'Paid' }
+    ]
+  },
+  {
+    order: 5,
+    studentId: 'EDU-S-10436',
+    studentName: 'Sneha Murthy',
+    email: 'sneha.murthy@edurup.in',
+    initials: 'SM',
+    avatarBg: '#E0F2FE',
+    avatarColor: '#0284C7',
+    course: 'Python Full Stack',
+    courseBg: '#E0F2FE',
+    courseColor: '#0284C7',
+    enrolledOn: 'Nov 02, 2026',
+    courseFee: 40000,
+    paidAmount: 0,
+    outstandingAmount: 40000,
+    installmentsCompleted: 0,
+    installmentsTotal: 2,
+    paymentPlan: '2 Installments (₹20,000 + ₹20,000)',
+    paymentStatus: 'Pending',
+    lastPaymentDate: '—',
+    subscriptionMonth: 'Nov 2026',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Due Immediately', status: 'Pending' },
+      { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Due Jan 02, 2027', status: 'Pending' }
+    ]
+  },
+  {
+    order: 6,
+    studentId: 'EDU-S-10437',
+    studentName: 'Kiran Reddy',
+    email: 'kiran.reddy@edurup.in',
+    initials: 'KR',
+    avatarBg: '#FEF3C7',
+    avatarColor: '#B45309',
+    course: 'Java Full Stack',
+    courseBg: '#FEF3C7',
+    courseColor: '#B45309',
+    enrolledOn: 'Sep 25, 2026',
+    courseFee: 40000,
+    paidAmount: 20000,
+    outstandingAmount: 20000,
+    installmentsCompleted: 1,
+    installmentsTotal: 2,
+    paymentPlan: '2 Installments (₹20,000 + ₹20,000)',
+    paymentStatus: 'Partial',
+    lastPaymentDate: 'Nov 20, 2026',
+    subscriptionMonth: 'Oct 2026',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Nov 20, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Due Dec 20, 2026', status: 'Pending' }
+    ]
+  },
+  {
+    order: 7,
+    studentId: 'EDU-S-10438',
+    studentName: 'Meera Nair',
+    email: 'meera.nair@edurup.in',
+    initials: 'MN',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    course: 'Data Science',
+    courseBg: '#EDE9FE',
+    courseColor: '#6D28D9',
+    enrolledOn: 'Aug 28, 2026',
+    courseFee: 40000,
+    paidAmount: 40000,
+    outstandingAmount: 0,
+    installmentsCompleted: 2,
+    installmentsTotal: 2,
+    paymentPlan: '2 Installments (₹20,000 + ₹20,000)',
+    paymentStatus: 'Fully Paid',
+    lastPaymentDate: 'Nov 19, 2026',
+    subscriptionMonth: 'Sep 2026',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Aug 28, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Nov 19, 2026', status: 'Paid' }
+    ]
+  },
+  {
+    order: 8,
+    studentId: 'EDU-S-10439',
+    studentName: 'Arjun Patel',
+    email: 'arjun.patel@edurup.in',
+    initials: 'AP',
+    avatarBg: '#FEF3C7',
+    avatarColor: '#B45309',
+    course: 'Cloud (AWS & Azure)',
+    courseBg: '#CFFAFE',
+    courseColor: '#0891B2',
+    enrolledOn: 'Oct 01, 2026',
+    courseFee: 40000,
+    paidAmount: 20000,
+    outstandingAmount: 20000,
+    installmentsCompleted: 1,
+    installmentsTotal: 2,
+    paymentPlan: '2 Installments (₹20,000 + ₹20,000)',
+    paymentStatus: 'Partial',
+    lastPaymentDate: 'Nov 18, 2026',
+    subscriptionMonth: 'Oct 2026',
+    installments: [
+      { number: 1, label: '1st Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Nov 18, 2026', status: 'Paid' },
+      { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: 'Due Dec 18, 2026', status: 'Pending' }
+    ]
+  }
+];
+
+// @route   GET /api/admin/finance/fees-payments
+// @desc    Get Fees & Payments summary KPIs and student fee records
+router.get(['/finance/fees-payments', '/finance/payments'], async (req, res) => {
+  try {
+    let count = await StudentFeePayment.countDocuments();
+    if (count === 0) {
+      await StudentFeePayment.insertMany(DEFAULT_FEE_PAYMENTS);
+    }
+
+    const { course, status, installment, month, search } = req.query;
+    const filter = {};
+    if (course && course !== 'All Courses') filter.course = course;
+    if (status && status !== 'All Status') filter.paymentStatus = status;
+    if (month && month !== 'All Months') filter.subscriptionMonth = month;
+    if (installment && installment !== 'All Installments') {
+      const completedNum = Number(installment.split('/')[0].trim());
+      if (!isNaN(completedNum)) filter.installmentsCompleted = completedNum;
+    }
+    if (search) {
+      filter.$or = [
+        { studentName: { $regex: search, $options: 'i' } },
+        { studentId: { $regex: search, $options: 'i' } },
+        { email: { $regex: search, $options: 'i' } },
+        { course: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const records = await StudentFeePayment.find(filter).sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalCourseFees: '₹1,36,00,000',
+        feesCollected: '₹1,08,00,000',
+        feesCollectedPct: '(79%)',
+        outstandingDues: '₹28,00,000',
+        outstandingPct: '(21%)',
+        totalEnrollments: 3248,
+        fullyPaid: 2862,
+        fullyPaidPct: '(88%)',
+        pendingPayments: 386,
+        pendingPct: '(12%)'
+      },
+      totalStudents: 3248,
+      records
+    });
+  } catch (err) {
+    console.error('Get Fees & Payments Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_FEE_PAYMENTS });
+  }
+});
+
+// @route   POST /api/admin/finance/fees-payments/record
+// @desc    Record a student installment payment
+router.post('/finance/fees-payments/record', async (req, res) => {
+  try {
+    const { studentId, studentName, course, amount } = req.body;
+    const numericAmount = Number(amount) || 20000;
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+    let student = studentId ? await StudentFeePayment.findOne({ studentId }) : null;
+    if (student) {
+      student.paidAmount = Math.min(student.courseFee, student.paidAmount + numericAmount);
+      student.outstandingAmount = Math.max(0, student.courseFee - student.paidAmount);
+      student.lastPaymentDate = todayStr;
+
+      const nextPending = student.installments.find(i => i.status !== 'Paid');
+      if (nextPending) {
+        nextPending.status = 'Paid';
+        nextPending.paidOn = todayStr;
+      }
+      student.installmentsCompleted = student.installments.filter(i => i.status === 'Paid').length;
+      student.paymentStatus = student.outstandingAmount === 0 ? 'Fully Paid' : 'Partial';
+      await student.save();
+    } else {
+      const totalDocs = await StudentFeePayment.countDocuments();
+      const newOrder = totalDocs + 1;
+      const newId = studentId || `EDU-S-${10431 + newOrder}`;
+      const nameParts = (studentName || 'New Student').trim().split(' ');
+      const initials = nameParts.map(p => p[0]).join('').substring(0, 2).toUpperCase();
+      const outstanding = Math.max(0, 40000 - numericAmount);
+
+      student = await StudentFeePayment.create({
+        order: newOrder,
+        studentId: newId,
+        studentName: studentName || 'New Student',
+        initials,
+        course: course || 'Data Analytics',
+        enrolledOn: todayStr,
+        courseFee: 40000,
+        paidAmount: Math.min(40000, numericAmount),
+        outstandingAmount: outstanding,
+        installmentsCompleted: outstanding === 0 ? 2 : 1,
+        installmentsTotal: 2,
+        paymentStatus: outstanding === 0 ? 'Fully Paid' : 'Partial',
+        lastPaymentDate: todayStr,
+        installments: [
+          { number: 1, label: '1st Installment', amount: Math.min(20000, numericAmount), formattedAmount: formatINR(Math.min(20000, numericAmount)), paidOn: todayStr, status: 'Paid' },
+          { number: 2, label: '2nd Installment', amount: 20000, formattedAmount: '₹20,000', paidOn: outstanding === 0 ? todayStr : 'Pending', status: outstanding === 0 ? 'Paid' : 'Pending' }
+        ]
+      });
+    }
+
+    const records = await StudentFeePayment.find().sort({ order: 1 });
+    return res.json({ success: true, message: 'Student fee payment recorded', student, records });
+  } catch (err) {
+    console.error('Record Student Fee Payment Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/fees-payments/adjustment
+// @desc    Apply fee adjustment or discount to a student
+router.post('/finance/fees-payments/adjustment', async (req, res) => {
+  try {
+    const { studentId, adjustmentAmount } = req.body;
+    const disc = Number(adjustmentAmount) || 5000;
+    const student = await StudentFeePayment.findOne({ studentId });
+    if (!student) {
+      return res.status(404).json({ success: false, message: 'Student record not found' });
+    }
+
+    student.courseFee = Math.max(student.paidAmount, student.courseFee - disc);
+    student.outstandingAmount = Math.max(0, student.courseFee - student.paidAmount);
+    student.paymentStatus = student.outstandingAmount === 0 ? 'Fully Paid' : 'Partial';
+    await student.save();
+
+    const records = await StudentFeePayment.find().sort({ order: 1 });
+    return res.json({ success: true, message: 'Fee adjustment applied', student, records });
+  } catch (err) {
+    console.error('Fee Adjustment Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/fees-payments/seed
+// @desc    Reset and reseed default student fees & payments records
+router.post('/finance/fees-payments/seed', async (req, res) => {
+  try {
+    await StudentFeePayment.deleteMany({});
+    const records = await StudentFeePayment.insertMany(DEFAULT_FEE_PAYMENTS);
+    return res.json({ success: true, message: 'Student fees & payments reseeded', records });
+  } catch (err) {
+    console.error('Seed Fees Payments Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

@@ -1166,7 +1166,7 @@ HTML_CONTENT = """<!DOCTYPE html>
         <button class="subnav-tab active" onclick="setActiveTab(this, 'overview')">
           <i class="fa-solid fa-chart-column"></i> Overview
         </button>
-        <button class="subnav-tab" onclick="openModal('modalAllTransactions')">
+        <button class="subnav-tab" onclick="window.location.href='admin-fees-payments.html'">
           <i class="fa-regular fa-credit-card"></i> Fees & Payments
         </button>
         <button class="subnav-tab" onclick="openModal('modalInvoice')">
