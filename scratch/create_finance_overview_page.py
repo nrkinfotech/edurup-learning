@@ -1178,7 +1178,7 @@ HTML_CONTENT = """<!DOCTYPE html>
         <button class="subnav-tab" onclick="showToast('Net Profit: ' + document.getElementById('sumProfit').textContent + ' (82% Operating Margin)')">
           <i class="fa-solid fa-arrow-trend-up"></i> Profit & Loss
         </button>
-        <button class="subnav-tab" onclick="exportFinanceCSV()">
+        <button class="subnav-tab" onclick="window.location.href='admin-financial-reports.html'">
           <i class="fa-regular fa-file-lines"></i> Reports
         </button>
       </div>
@@ -1437,7 +1437,7 @@ HTML_CONTENT = """<!DOCTYPE html>
               <i class="fa-solid fa-rotate-left"></i>
               <span>Manage Refund</span>
             </button>
-            <button class="quick-action-tile qa-green" onclick="exportFinanceCSV()">
+            <button class="quick-action-tile qa-green" onclick="window.location.href='admin-financial-reports.html'">
               <i class="fa-solid fa-chart-simple"></i>
               <span>Generate Report</span>
             </button>

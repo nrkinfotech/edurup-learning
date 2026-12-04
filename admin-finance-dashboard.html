@@ -1488,7 +1488,7 @@
           <a href="admin-refunds.html" class="nav-subitem"><i class="fa-solid fa-circle-half-stroke" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Refunds</a>
           <a href="admin-expenses.html" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Expenses</a>
           <a href="javascript:void(0)" onclick="showToast('Profit & Loss statement opening soon')" class="nav-subitem"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Profit & Loss</a>
-          <a href="javascript:void(0)" onclick="showToast('Financial Reports opening soon')" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Financial Reports</a>
+          <a href="admin-financial-reports.html" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Financial Reports</a>
           <a href="javascript:void(0)" onclick="showToast('Payment Settings opening soon')" class="nav-subitem"><i class="fa-regular fa-credit-card" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Payment Settings</a>
         </div>
       </div>
@@ -1613,7 +1613,7 @@
         <button class="subnav-tab" onclick="showToast('Net Profit: ' + document.getElementById('sumProfit').textContent + ' (82% Operating Margin)')">
           <i class="fa-solid fa-arrow-trend-up"></i> Profit & Loss
         </button>
-        <button class="subnav-tab" onclick="exportFinanceCSV()">
+        <button class="subnav-tab" onclick="window.location.href='admin-financial-reports.html'">
           <i class="fa-regular fa-file-lines"></i> Reports
         </button>
       </div>
@@ -1872,7 +1872,7 @@
               <i class="fa-solid fa-rotate-left"></i>
               <span>Manage Refund</span>
             </button>
-            <button class="quick-action-tile qa-green" onclick="exportFinanceCSV()">
+            <button class="quick-action-tile qa-green" onclick="window.location.href='admin-financial-reports.html'">
               <i class="fa-solid fa-chart-simple"></i>
               <span>Generate Report</span>
             </button>

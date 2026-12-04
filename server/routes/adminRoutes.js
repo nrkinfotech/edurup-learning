@@ -40,6 +40,7 @@ const StudentFeePayment = require('../models/StudentFeePayment');
 const StudentInvoice = require('../models/StudentInvoice');
 const RefundRequest = require('../models/RefundRequest');
 const BusinessExpense = require('../models/BusinessExpense');
+const FinancialReportData = require('../models/FinancialReportData');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -9333,6 +9334,116 @@ router.post('/finance/expenses/seed', async (req, res) => {
     return res.json({ success: true, message: 'Expenses reseeded', expenses });
   } catch (err) {
     console.error('Seed Expenses Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== FINANCE: FINANCIAL REPORTS ====================
+
+const DEFAULT_FINANCIAL_REPORT = {
+  period: 'Last 6 Months',
+  kpis: {
+    totalRevenue: { value: '₹1,36,00,000', delta: '+28%' },
+    totalCollections: { value: '₹1,08,00,000', delta: '+25%' },
+    outstandingDues: { value: '₹28,00,000', delta: '-12%' },
+    totalExpenses: { value: '₹88,50,000', delta: '+18%' },
+    netProfit: { value: '₹47,50,000', delta: '+32%' },
+    profitMargin: { value: '35%', delta: '+3.5 pp' }
+  },
+  trend: {
+    labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+    revenue: [12.4, 13.8, 15.2, 16.9, 17.8, 14.8],
+    expenses: [8.5, 9.2, 10.1, 11.0, 11.8, 10.0],
+    profit: [3.9, 4.6, 5.1, 5.9, 6.0, 4.8]
+  },
+  incomeBreakdown: [
+    { name: 'Course Fees', amount: '₹1,08,00,000', percentage: 79.4, color: '#2563EB' },
+    { name: 'Internship Fees', amount: '₹9,50,000', percentage: 7.0, color: '#16A34A' },
+    { name: 'Placement PRO', amount: '₹7,00,000', percentage: 5.1, color: '#F59E0B' },
+    { name: 'Other Income', amount: '₹11,50,000', percentage: 8.5, color: '#8B5CF6' }
+  ],
+  expenseBreakdown: [
+    { name: 'Salaries & Staff', percentage: 31.6, color: '#2563EB' },
+    { name: 'Marketing & Ads', percentage: 20.9, color: '#16A34A' },
+    { name: 'Office Rent', percentage: 10.2, color: '#F59E0B' },
+    { name: 'Software & Tools', percentage: 8.1, color: '#8B5CF6' },
+    { name: 'Operations', percentage: 14.5, color: '#EC4899' },
+    { name: 'Others', percentage: 14.7, color: '#CBD5E1' }
+  ],
+  pnlSummary: [
+    { particulars: 'Total Revenue', amount: '₹1,36,00,000', pctOfRevenue: '100.0%', rowStyle: 'row-blue' },
+    { particulars: 'Total Collections', amount: '₹1,08,00,000', pctOfRevenue: '79.4%', rowStyle: '' },
+    { particulars: 'Total Expenses', amount: '₹88,50,000', pctOfRevenue: '65.1%', rowStyle: 'row-rose' },
+    { particulars: 'Net Profit', amount: '₹47,50,000', pctOfRevenue: '35.0%', rowStyle: 'row-green' }
+  ],
+  courseRevenue: [
+    { course: 'Data Analytics', revenue: '₹36,00,000', share: 26.5 },
+    { course: 'Data Science', revenue: '₹28,00,000', share: 20.6 },
+    { course: 'Full Stack Development', revenue: '₹26,00,000', share: 19.1 },
+    { course: 'Digital Marketing', revenue: '₹24,00,000', share: 17.6 },
+    { course: 'Other Courses', revenue: '₹22,00,000', share: 16.2 }
+  ],
+  insights: [
+    'Revenue increased by 28% compared to previous 6 months.',
+    'Net profit margin is 35% (+3.5 percentage points).',
+    'Outstanding dues are 21% of total revenue (₹28,00,000).',
+    'Marketing & Ads account for 20.9% of total expenses.',
+    'Course fees contribute 79.4% of total revenue.'
+  ],
+  schedules: [
+    { title: 'Monthly Financial Summary', frequency: 'Every 1st of month', recipients: 'admin@edurup.in', status: 'Active' }
+  ]
+};
+
+// @route   GET /api/admin/finance/reports
+// @desc    Get Financial Reports summary, charts, P&L and scheduled reports
+router.get('/finance/reports', async (req, res) => {
+  try {
+    let report = await FinancialReportData.findOne().sort({ updatedAt: -1 });
+    if (!report) {
+      report = await FinancialReportData.create(DEFAULT_FINANCIAL_REPORT);
+    }
+    return res.json({ success: true, report });
+  } catch (err) {
+    console.error('Get Financial Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_FINANCIAL_REPORT });
+  }
+});
+
+// @route   POST /api/admin/finance/reports/schedule
+// @desc    Create a scheduled email report
+router.post('/finance/reports/schedule', async (req, res) => {
+  try {
+    const { title, frequency, recipients } = req.body;
+    let report = await FinancialReportData.findOne().sort({ updatedAt: -1 });
+    if (!report) {
+      report = await FinancialReportData.create(DEFAULT_FINANCIAL_REPORT);
+    }
+
+    report.schedules.unshift({
+      title: title || 'Weekly Financial Digest',
+      frequency: frequency || 'Every Monday at 9:00 AM',
+      recipients: recipients || 'admin@edurup.in',
+      status: 'Active'
+    });
+    await report.save();
+
+    return res.json({ success: true, message: 'Report schedule added', report });
+  } catch (err) {
+    console.error('Schedule Financial Report Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/reports/seed
+// @desc    Reset and reseed default Financial Reports data
+router.post('/finance/reports/seed', async (req, res) => {
+  try {
+    await FinancialReportData.deleteMany({});
+    const report = await FinancialReportData.create(DEFAULT_FINANCIAL_REPORT);
+    return res.json({ success: true, message: 'Financial reports reseeded', report });
+  } catch (err) {
+    console.error('Seed Financial Reports Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

@@ -94,6 +94,10 @@ PAGES_CONFIG = {
     'admin-finance-expenses.html': 'finance-expenses',
     'admin-expense.html': 'finance-expenses',
     'expenses.html': 'finance-expenses',
+    'admin-financial-reports.html': 'finance-reports',
+    'admin-finance-reports.html': 'finance-reports',
+    'admin-finance-report.html': 'finance-reports',
+    'financial-reports.html': 'finance-reports',
 }
 
 SIDEBAR_CSS = """
@@ -610,7 +614,7 @@ def build_sidebar_html(page_key):
           <a href="admin-refunds.html" class="nav-subitem{finance_refunds_active}"><i class="fa-solid fa-circle-half-stroke" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Refunds</a>
           <a href="admin-expenses.html" class="nav-subitem{finance_expenses_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Expenses</a>
           <a href="javascript:void(0)" onclick="showToast('Profit & Loss statement opening soon')" class="nav-subitem{finance_pnl_active}"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Profit & Loss</a>
-          <a href="javascript:void(0)" onclick="showToast('Financial Reports opening soon')" class="nav-subitem{finance_reports_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Financial Reports</a>
+          <a href="admin-financial-reports.html" class="nav-subitem{finance_reports_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Financial Reports</a>
           <a href="javascript:void(0)" onclick="showToast('Payment Settings opening soon')" class="nav-subitem{finance_settings_active}"><i class="fa-regular fa-credit-card" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Payment Settings</a>
         </div>
       </div>
