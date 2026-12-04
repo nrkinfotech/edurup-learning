@@ -1441,7 +1441,7 @@ HTML_CONTENT = """<!DOCTYPE html>
               <i class="fa-solid fa-chart-simple"></i>
               <span>Generate Report</span>
             </button>
-            <button class="quick-action-tile qa-slate" onclick="showToast('Payment Gateway: Razorpay & UPI Active')">
+            <button class="quick-action-tile qa-slate" onclick="window.location.href='admin-payment-settings.html'">
               <i class="fa-solid fa-gear"></i>
               <span>Payment Settings</span>
             </button>

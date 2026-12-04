@@ -41,6 +41,7 @@ const StudentInvoice = require('../models/StudentInvoice');
 const RefundRequest = require('../models/RefundRequest');
 const BusinessExpense = require('../models/BusinessExpense');
 const FinancialReportData = require('../models/FinancialReportData');
+const PaymentSetting = require('../models/PaymentSetting');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -9444,6 +9445,96 @@ router.post('/finance/reports/seed', async (req, res) => {
     return res.json({ success: true, message: 'Financial reports reseeded', report });
   } catch (err) {
     console.error('Seed Financial Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== FINANCE: PAYMENT SETTINGS ====================
+
+const DEFAULT_PAYMENT_SETTINGS = {
+  mode: 'live',
+  gateways: [
+    { id: 'razorpay', name: 'Razorpay', description: 'Accept UPI, Cards, Net Banking, Wallets & EMI', enabled: true, apiKey: 'rzp_live_edurup_9482x', apiSecret: '••••••••••••', webhookUrl: 'https://eduruplearning.com/api/payment/razorpay/webhook' },
+    { id: 'cashfree', name: 'Cashfree Payments', description: 'UPI, Cards, Net Banking, Wallets & EMI', enabled: true, apiKey: 'cf_live_edurup_3109y', apiSecret: '••••••••••••', webhookUrl: 'https://eduruplearning.com/api/payment/cashfree/webhook' },
+    { id: 'stripe', name: 'Stripe', description: 'International card payments (useful for global learners)', enabled: false, apiKey: '', apiSecret: '', webhookUrl: 'https://eduruplearning.com/api/payment/stripe/webhook' },
+    { id: 'manual', name: 'Manual / Offline Payment', description: 'Record cash, bank transfer, UPI or other offline payments', enabled: true, apiKey: 'N/A', apiSecret: '', webhookUrl: '' }
+  ],
+  acceptedMethods: [
+    { id: 'upi', name: 'UPI', subtext: '(Google Pay, PhonePe, Paytm, etc.)', enabled: true },
+    { id: 'cards', name: 'Credit & Debit Cards', subtext: '(Visa, Mastercard, RuPay)', enabled: true },
+    { id: 'netbanking', name: 'Net Banking', subtext: '(All major banks)', enabled: true },
+    { id: 'wallets', name: 'Wallets', subtext: '(Paytm, Amazon Pay, etc.)', enabled: true },
+    { id: 'emi', name: 'EMI', subtext: '(Cards & select banks)', enabled: true },
+    { id: 'intl', name: 'International Cards', subtext: '(via Stripe)', enabled: false }
+  ],
+  defaults: {
+    currency: 'INR – Indian Rupee (₹)',
+    captureMode: 'Automatic (Recommended)',
+    successRedirectUrl: 'https://eduruplearning.com/payment/success',
+    failureRedirectUrl: 'https://eduruplearning.com/payment/failed'
+  },
+  planSettings: {
+    allowFullPayment: true,
+    allowInstallments: true,
+    showPlanOnCoursePage: true,
+    allowCustomAmount: false
+  },
+  summaryMeta: {
+    paymentPlansCount: 2,
+    installmentRulesCount: 1,
+    taxLabel: 'GST (18%)'
+  }
+};
+
+// @route   GET /api/admin/finance/payment-settings
+// @desc    Get payment gateways, accepted methods, defaults and plan settings
+router.get('/finance/payment-settings', async (req, res) => {
+  try {
+    let settings = await PaymentSetting.findOne().sort({ updatedAt: -1 });
+    if (!settings) {
+      settings = await PaymentSetting.create(DEFAULT_PAYMENT_SETTINGS);
+    }
+    return res.json({ success: true, settings });
+  } catch (err) {
+    console.error('Get Payment Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_PAYMENT_SETTINGS });
+  }
+});
+
+// @route   PUT /api/admin/finance/payment-settings
+// @desc    Update payment gateways, methods, defaults or plan toggles
+router.put('/finance/payment-settings', async (req, res) => {
+  try {
+    let settings = await PaymentSetting.findOne().sort({ updatedAt: -1 });
+    if (!settings) {
+      settings = await PaymentSetting.create(DEFAULT_PAYMENT_SETTINGS);
+    }
+
+    const { mode, gateways, acceptedMethods, defaults, planSettings, summaryMeta } = req.body;
+    if (mode) settings.mode = mode;
+    if (gateways) settings.gateways = gateways;
+    if (acceptedMethods) settings.acceptedMethods = acceptedMethods;
+    if (defaults) settings.defaults = { ...settings.defaults.toObject(), ...defaults };
+    if (planSettings) settings.planSettings = { ...settings.planSettings.toObject(), ...planSettings };
+    if (summaryMeta) settings.summaryMeta = { ...settings.summaryMeta.toObject(), ...summaryMeta };
+
+    await settings.save();
+    return res.json({ success: true, message: 'Payment settings updated', settings });
+  } catch (err) {
+    console.error('Update Payment Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/payment-settings/seed
+// @desc    Reset and reseed default payment settings
+router.post('/finance/payment-settings/seed', async (req, res) => {
+  try {
+    await PaymentSetting.deleteMany({});
+    const settings = await PaymentSetting.create(DEFAULT_PAYMENT_SETTINGS);
+    return res.json({ success: true, message: 'Payment settings reseeded', settings });
+  } catch (err) {
+    console.error('Seed Payment Settings Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
