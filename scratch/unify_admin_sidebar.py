@@ -106,6 +106,10 @@ PAGES_CONFIG = {
     'admin-logs-reports.html': 'comms-logs',
     'admin-communications-logs.html': 'comms-logs',
     'communication-logs.html': 'comms-logs',
+    'admin-automations.html': 'comms-automations',
+    'admin-communication-automations.html': 'comms-automations',
+    'admin-communications-automations.html': 'comms-automations',
+    'automations.html': 'comms-automations',
 }
 
 SIDEBAR_CSS = """
@@ -652,7 +656,7 @@ def build_sidebar_html(page_key):
           <a href="javascript:void(0)" onclick="showToast('Campaigns center opening soon')" class="nav-subitem{comms_campaigns_active}"><i class="fa-regular fa-envelope" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Campaigns</a>
           <a href="javascript:void(0)" onclick="showToast('Broadcast center ready')" class="nav-subitem{comms_broadcast_active}"><i class="fa-solid fa-paper-plane" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Broadcast</a>
           <a href="javascript:void(0)" onclick="showToast('Message Templates opening soon')" class="nav-subitem{comms_templates_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Templates</a>
-          <a href="javascript:void(0)" onclick="showToast('Workflow Automations opening soon')" class="nav-subitem{comms_automations_active}"><i class="fa-solid fa-gear" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Automations</a>
+          <a href="admin-automations.html" class="nav-subitem{comms_automations_active}"><i class="fa-solid fa-gear" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Automations</a>
           <a href="admin-communication-logs.html" class="nav-subitem{comms_logs_active}"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Logs & Reports</a>
         </div>
       </div>

@@ -43,6 +43,7 @@ const BusinessExpense = require('../models/BusinessExpense');
 const FinancialReportData = require('../models/FinancialReportData');
 const PaymentSetting = require('../models/PaymentSetting');
 const CommunicationLog = require('../models/CommunicationLog');
+const AutomationWorkflow = require('../models/AutomationWorkflow');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -9710,6 +9711,353 @@ router.post('/communications/logs/seed', async (req, res) => {
     return res.json({ success: true, message: 'Communication logs reseeded', logs });
   } catch (err) {
     console.error('Seed Communication Logs Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMMUNICATIONS: AUTOMATIONS ====================
+
+const DEFAULT_AUTOMATIONS = [
+  {
+    order: 1,
+    name: 'Welcome After Enrollment',
+    category: 'Enrollment',
+    trigger: 'Student Enrolled',
+    triggerIcon: 'fa-graduation-cap',
+    triggerColor: '#2563EB',
+    channels: ['WhatsApp', 'Email'],
+    audience: 'Students (All Courses)',
+    status: 'Active',
+    description: 'Sends a welcome message and course details to the student immediately after successful enrollment.',
+    createdOn: 'Oct 10, 2026',
+    lastUpdated: 'Nov 26, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: 'Immediately', channel: 'WhatsApp', title: 'Welcome Message', preview: 'Welcome to Edurup Learning! Here are your course details...' },
+      { stepNumber: 2, delayLabel: 'After 1 Day', channel: 'Email', title: 'Course Access & Next Steps', preview: 'Your LMS access, class schedule and important links...' },
+      { stepNumber: 3, delayLabel: 'After 3 Days', channel: 'WhatsApp', title: 'Get Started – First Class Reminder', preview: 'Your first live class is tomorrow at 6:00 PM...' }
+    ]
+  },
+  {
+    order: 2,
+    name: 'Payment Reminder – Installment',
+    category: 'Payments',
+    trigger: 'Payment Due',
+    triggerIcon: 'fa-regular fa-credit-card',
+    triggerColor: '#2563EB',
+    channels: ['WhatsApp', 'Email'],
+    audience: 'Pending Installment Students',
+    status: 'Active',
+    description: 'Automatically notifies students before and on the installment due date with a direct payment link.',
+    createdOn: 'Oct 08, 2026',
+    lastUpdated: 'Nov 25, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: '3 Days Before', channel: 'WhatsApp', title: 'Upcoming Fee Reminder', preview: 'Hi there, your next installment of ₹20,000 is due in 3 days...' },
+      { stepNumber: 2, delayLabel: 'On Due Date', channel: 'Email', title: 'Payment Link & Invoice', preview: 'Please complete your installment payment via UPI or Card...' }
+    ]
+  },
+  {
+    order: 3,
+    name: 'Class Reminder',
+    category: 'Learning',
+    trigger: 'Class Scheduled',
+    triggerIcon: 'fa-regular fa-calendar',
+    triggerColor: '#2563EB',
+    channels: ['WhatsApp'],
+    audience: 'Active Batch Learners',
+    status: 'Active',
+    description: 'Sends live session joining link 1 hour prior to scheduled classes.',
+    createdOn: 'Oct 12, 2026',
+    lastUpdated: 'Nov 24, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: '1 Hour Before', channel: 'WhatsApp', title: 'Live Class Joining Link', preview: 'Your live class starts in 1 hour. Click here to join...' }
+    ]
+  },
+  {
+    order: 4,
+    name: 'Assignment Due Reminder',
+    category: 'Learning',
+    trigger: 'Assignment Due',
+    triggerIcon: 'fa-regular fa-file-lines',
+    triggerColor: '#2563EB',
+    channels: ['WhatsApp', 'Email'],
+    audience: 'Enrolled Learners',
+    status: 'Active',
+    description: 'Reminds students to upload pending module assignments before deadline.',
+    createdOn: 'Oct 14, 2026',
+    lastUpdated: 'Nov 24, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: '24 Hours Before', channel: 'WhatsApp', title: 'Assignment Submission Nudge', preview: 'Reminder: Submit your Module Assignment by 11:59 PM...' },
+      { stepNumber: 2, delayLabel: '6 Hours Before', channel: 'Email', title: 'Final Submission Deadline Alert', preview: 'Only 6 hours left to submit your assignment on the portal...' }
+    ]
+  },
+  {
+    order: 5,
+    name: 'Project Submission Reminder',
+    category: 'Learning',
+    trigger: 'Project Due',
+    triggerIcon: 'fa-solid fa-layer-group',
+    triggerColor: '#2563EB',
+    channels: ['Email'],
+    audience: 'Capstone Project Learners',
+    status: 'Active',
+    description: 'Sends structured checklist and submission guidelines before capstone evaluation.',
+    createdOn: 'Oct 15, 2026',
+    lastUpdated: 'Nov 22, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: '2 Days Before', channel: 'Email', title: 'Capstone Project Checklist', preview: 'Ensure your GitHub repo and report PDF are ready for review...' }
+    ]
+  },
+  {
+    order: 6,
+    name: 'Internship Joining Communication',
+    category: 'Internship',
+    trigger: 'Internship Approved',
+    triggerIcon: 'fa-regular fa-calendar-check',
+    triggerColor: '#2563EB',
+    channels: ['WhatsApp', 'Email'],
+    audience: 'Selected Interns',
+    status: 'Active',
+    description: 'Delivers onboarding schedule, mentor details, and internship offer letter after approval.',
+    createdOn: 'Oct 18, 2026',
+    lastUpdated: 'Nov 20, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: 'Immediately', channel: 'WhatsApp', title: 'Internship Approval Alert', preview: 'Congratulations! Your internship application has been approved...' },
+      { stepNumber: 2, delayLabel: 'After 2 Hours', channel: 'Email', title: 'Onboarding & Mentor Details', preview: 'Meet your industry mentor and join your kickoff call...' }
+    ]
+  },
+  {
+    order: 7,
+    name: 'Course Completion & Certificate',
+    category: 'Learning',
+    trigger: 'Course Completed',
+    triggerIcon: 'fa-solid fa-trophy',
+    triggerColor: '#F59E0B',
+    channels: ['WhatsApp', 'Email'],
+    audience: 'Graduated Students',
+    status: 'Active',
+    description: 'Delivers verified digital certificate download link and LinkedIn sharing prompt.',
+    createdOn: 'Oct 20, 2026',
+    lastUpdated: 'Nov 18, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: 'Immediately', channel: 'Email', title: 'Course Certificate Issued', preview: 'Congratulations on completing your course! Download certificate...' }
+    ]
+  },
+  {
+    order: 8,
+    name: 'Inactive Student Nudge',
+    category: 'Others',
+    trigger: 'No Login (7 Days)',
+    triggerIcon: 'fa-regular fa-user',
+    triggerColor: '#2563EB',
+    channels: ['WhatsApp'],
+    audience: 'Inactive Learners',
+    status: 'Paused',
+    description: 'Re-engages learners who have not accessed LMS modules for 7 consecutive days.',
+    createdOn: 'Oct 21, 2026',
+    lastUpdated: 'Nov 16, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: 'Day 7 Inactive', channel: 'WhatsApp', title: 'We Miss You in Class!', preview: 'Continue where you left off in your learning track...' }
+    ]
+  },
+  {
+    order: 9,
+    name: 'Demo Not Attended Followup',
+    category: 'Others',
+    trigger: 'Demo Not Attended',
+    triggerIcon: 'fa-regular fa-calendar-xmark',
+    triggerColor: '#2563EB',
+    channels: ['WhatsApp'],
+    audience: 'Registered Leads',
+    status: 'Active',
+    description: 'Offers recording and re-scheduling options when a prospect misses a live demo.',
+    createdOn: 'Oct 22, 2026',
+    lastUpdated: 'Nov 15, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: 'After 2 Hours', channel: 'WhatsApp', title: 'Reschedule Demo Session', preview: 'Missed today’s live demo? Book a quick 1-on-1 walkthrough...' }
+    ]
+  },
+  {
+    order: 10,
+    name: 'Lead Nurture Sequence',
+    category: 'Enrollment',
+    trigger: 'New Lead Created',
+    triggerIcon: 'fa-solid fa-users',
+    triggerColor: '#2563EB',
+    channels: ['WhatsApp', 'Email'],
+    audience: 'Prospective Learners',
+    status: 'Active',
+    description: 'Multi-step syllabus, alumni stories, and scholarship drip campaign for new leads.',
+    createdOn: 'Oct 25, 2026',
+    lastUpdated: 'Nov 12, 2026',
+    steps: [
+      { stepNumber: 1, delayLabel: 'Immediately', channel: 'WhatsApp', title: 'Program Brochure', preview: 'Thanks for inquiring! Download our curriculum brochure...' },
+      { stepNumber: 2, delayLabel: 'After 2 Days', channel: 'Email', title: 'Student Placement Stories', preview: 'See how our alumni landed roles at top tech companies...' }
+    ]
+  }
+];
+
+// @route   GET /api/admin/communications/automations
+// @desc    Get automation workflows list and KPIs
+router.get('/communications/automations', async (req, res) => {
+  try {
+    const count = await AutomationWorkflow.countDocuments();
+    if (count === 0) {
+      await AutomationWorkflow.insertMany(DEFAULT_AUTOMATIONS);
+    }
+
+    const { category, search } = req.query;
+    const filter = {};
+    if (category && category !== 'All') filter.category = category;
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { trigger: { $regex: search, $options: 'i' } },
+        { audience: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const automations = await AutomationWorkflow.find(filter).sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalAutomations: 28,
+        activeCount: 22,
+        activePct: '(78.6%)',
+        pausedCount: 4,
+        pausedPct: '(14.3%)',
+        draftCount: 2,
+        draftPct: '(7.1%)',
+        messagesSent: '1,48,320',
+        delivered: '1,41,870',
+        deliveredPct: '(95.6%)'
+      },
+      automations
+    });
+  } catch (err) {
+    console.error('Get Automations Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_AUTOMATIONS });
+  }
+});
+
+// @route   POST /api/admin/communications/automations/create
+// @desc    Create a new automation workflow
+router.post('/communications/automations/create', async (req, res) => {
+  try {
+    const { name, category, trigger, channels, audience, description } = req.body;
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    const created = await AutomationWorkflow.create({
+      order: 1,
+      name: name || 'New Student Automation',
+      category: category || 'Enrollment',
+      trigger: trigger || 'Student Enrolled',
+      channels: channels && channels.length ? channels : ['WhatsApp', 'Email'],
+      audience: audience || 'Students (All Courses)',
+      status: 'Active',
+      description: description || 'Automated communication workflow triggered on event.',
+      createdOn: todayStr,
+      lastUpdated: todayStr,
+      steps: [
+        { stepNumber: 1, delayLabel: 'Immediately', channel: 'WhatsApp', title: 'Initial Notification', preview: `Triggered automatically on ${trigger || 'Student Enrolled'}...` }
+      ]
+    });
+
+    const all = await AutomationWorkflow.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const automations = await AutomationWorkflow.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Automation "${created.name}" created`, automation: created, automations });
+  } catch (err) {
+    console.error('Create Automation Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/communications/automations/:id/toggle
+// @desc    Toggle automation workflow between Active and Paused
+router.put('/communications/automations/:id/toggle', async (req, res) => {
+  try {
+    const wf = await AutomationWorkflow.findById(req.params.id);
+    if (!wf) return res.status(404).json({ success: false, message: 'Automation not found' });
+
+    wf.status = wf.status === 'Active' ? 'Paused' : 'Active';
+    wf.lastUpdated = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    await wf.save();
+
+    const automations = await AutomationWorkflow.find().sort({ order: 1 });
+    return res.json({ success: true, message: `${wf.name} is now ${wf.status}`, automation: wf, automations });
+  } catch (err) {
+    console.error('Toggle Automation Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/communications/automations/:id/duplicate
+// @desc    Duplicate an existing automation workflow
+router.post('/communications/automations/:id/duplicate', async (req, res) => {
+  try {
+    const src = await AutomationWorkflow.findById(req.params.id);
+    if (!src) return res.status(404).json({ success: false, message: 'Automation not found' });
+
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    const clone = await AutomationWorkflow.create({
+      order: 1,
+      name: `${src.name} (Copy)`,
+      category: src.category,
+      trigger: src.trigger,
+      triggerIcon: src.triggerIcon,
+      triggerColor: src.triggerColor,
+      channels: src.channels,
+      audience: src.audience,
+      status: 'Draft',
+      description: src.description,
+      createdOn: todayStr,
+      lastUpdated: todayStr,
+      steps: src.steps
+    });
+
+    const all = await AutomationWorkflow.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const automations = await AutomationWorkflow.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Duplicated "${src.name}"`, automation: clone, automations });
+  } catch (err) {
+    console.error('Duplicate Automation Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/communications/automations/:id
+// @desc    Delete an automation workflow
+router.delete('/communications/automations/:id', async (req, res) => {
+  try {
+    await AutomationWorkflow.findByIdAndDelete(req.params.id);
+    const all = await AutomationWorkflow.find().sort({ order: 1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+    return res.json({ success: true, message: 'Automation deleted', automations: all });
+  } catch (err) {
+    console.error('Delete Automation Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/communications/automations/seed
+// @desc    Reset and reseed default automations
+router.post('/communications/automations/seed', async (req, res) => {
+  try {
+    await AutomationWorkflow.deleteMany({});
+    const automations = await AutomationWorkflow.insertMany(DEFAULT_AUTOMATIONS);
+    return res.json({ success: true, message: 'Automations reseeded', automations });
+  } catch (err) {
+    console.error('Seed Automations Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
