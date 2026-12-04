@@ -110,6 +110,10 @@ PAGES_CONFIG = {
     'admin-communication-automations.html': 'comms-automations',
     'admin-communications-automations.html': 'comms-automations',
     'automations.html': 'comms-automations',
+    'admin-communication-templates.html': 'comms-templates',
+    'admin-comm-templates.html': 'comms-templates',
+    'admin-communications-templates.html': 'comms-templates',
+    'communication-templates.html': 'comms-templates',
 }
 
 SIDEBAR_CSS = """
@@ -655,7 +659,7 @@ def build_sidebar_html(page_key):
           <a href="javascript:void(0)" onclick="showToast('Communications Overview opening soon')" class="nav-subitem{comms_overview_active}"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
           <a href="javascript:void(0)" onclick="showToast('Campaigns center opening soon')" class="nav-subitem{comms_campaigns_active}"><i class="fa-regular fa-envelope" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Campaigns</a>
           <a href="javascript:void(0)" onclick="showToast('Broadcast center ready')" class="nav-subitem{comms_broadcast_active}"><i class="fa-solid fa-paper-plane" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Broadcast</a>
-          <a href="javascript:void(0)" onclick="showToast('Message Templates opening soon')" class="nav-subitem{comms_templates_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Templates</a>
+          <a href="admin-communication-templates.html" class="nav-subitem{comms_templates_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Templates</a>
           <a href="admin-automations.html" class="nav-subitem{comms_automations_active}"><i class="fa-solid fa-gear" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Automations</a>
           <a href="admin-communication-logs.html" class="nav-subitem{comms_logs_active}"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Logs & Reports</a>
         </div>

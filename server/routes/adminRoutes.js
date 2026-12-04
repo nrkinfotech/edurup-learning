@@ -44,6 +44,7 @@ const FinancialReportData = require('../models/FinancialReportData');
 const PaymentSetting = require('../models/PaymentSetting');
 const CommunicationLog = require('../models/CommunicationLog');
 const AutomationWorkflow = require('../models/AutomationWorkflow');
+const MessageTemplate = require('../models/MessageTemplate');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -10058,6 +10059,286 @@ router.post('/communications/automations/seed', async (req, res) => {
     return res.json({ success: true, message: 'Automations reseeded', automations });
   } catch (err) {
     console.error('Seed Automations Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMMUNICATIONS: TEMPLATES ====================
+
+const TEMPLATE_CAT_COLORS = {
+  Enrollment: { bg: '#EDE9FE', color: '#6D28D9' },
+  Marketing: { bg: '#F3E8FF', color: '#7C3AED' },
+  Payments: { bg: '#DBEAFE', color: '#1D4ED8' },
+  Batch: { bg: '#FEF3C7', color: '#B45309' },
+  Class: { bg: '#DBEAFE', color: '#2563EB' },
+  Academic: { bg: '#E0E7FF', color: '#4338CA' },
+  Projects: { bg: '#DCFCE7', color: '#15803D' },
+  Internship: { bg: '#FCE7F3', color: '#BE185D' },
+  Completion: { bg: '#FEF3C7', color: '#D97706' },
+  Certificate: { bg: '#EDE9FE', color: '#6D28D9' }
+};
+
+const DEFAULT_TEMPLATES = [
+  {
+    order: 1,
+    name: 'Welcome – New Enrollment',
+    channel: 'WhatsApp',
+    category: 'Enrollment',
+    categoryBg: '#EDE9FE',
+    categoryColor: '#6D28D9',
+    usageCount: 1240,
+    status: 'Active',
+    updatedDate: 'Nov 26, 2026',
+    variables: ['{{First Name}}', '{{Course Name}}', '{{Batch Start Date}}'],
+    description: 'Welcome message sent after a student enrolls in a course.',
+    bodyText: `Hi {{First Name}},\n\nWelcome to Edurup Learning! 🎉\n\nYou have successfully enrolled in the {{Course Name}} course.\n📅 Batch Start: {{Batch Start Date}}\n💻 Mode: Online (Live Classes)\n\nWe're excited to have you on this learning journey. Our team will share the class link and orientation details soon.\n\nFor any queries, reply to this message.\n\n– Team Edurup Learning`
+  },
+  {
+    order: 2,
+    name: 'Demo Class Invitation',
+    channel: 'WhatsApp',
+    category: 'Marketing',
+    categoryBg: '#F3E8FF',
+    categoryColor: '#7C3AED',
+    usageCount: 980,
+    status: 'Active',
+    updatedDate: 'Nov 25, 2026',
+    variables: ['{{First Name}}', '{{Demo Date}}', '{{Join Link}}'],
+    description: 'Invitation sent to registered prospects for upcoming free live demo class.',
+    bodyText: `Hi {{First Name}},\n\nReserve your seat for our Live Career Demo Workshop on {{Demo Date}}!\n\n🔗 Join Link: {{Join Link}}\n\nDiscover real-world capstone projects and placement support.\n\n– Team Edurup Learning`
+  },
+  {
+    order: 3,
+    name: 'Payment Reminder – Installment',
+    channel: 'Email',
+    category: 'Payments',
+    categoryBg: '#DBEAFE',
+    categoryColor: '#1D4ED8',
+    usageCount: 2320,
+    status: 'Active',
+    updatedDate: 'Nov 24, 2026',
+    variables: ['{{First Name}}', '{{Amount Due}}', '{{Due Date}}'],
+    description: 'Automated fee installment reminder sent ahead of scheduled due date.',
+    bodyText: `Hi {{First Name}},\n\nThis is a friendly reminder that your next course installment of {{Amount Due}} is due on {{Due Date}}.\n\nPlease complete your payment through your Edurup Student Dashboard to maintain uninterrupted LMS access.\n\n– Finance Team, Edurup Learning`
+  },
+  {
+    order: 4,
+    name: 'Batch Start Announcement',
+    channel: 'WhatsApp',
+    category: 'Batch',
+    categoryBg: '#FEF3C7',
+    categoryColor: '#B45309',
+    usageCount: 720,
+    status: 'Active',
+    updatedDate: 'Nov 22, 2026',
+    variables: ['{{First Name}}', '{{Batch Code}}', '{{Start Time}}'],
+    description: 'Notifies batch students about orientation and day-1 schedule.',
+    bodyText: `Hi {{First Name}},\n\nYour batch {{Batch Code}} kicks off tomorrow at {{Start Time}}!\nLog in 10 minutes early to test audio and video.\n\n– Team Edurup Learning`
+  },
+  {
+    order: 5,
+    name: 'Live Class Reminder',
+    channel: 'In-App',
+    category: 'Class',
+    categoryBg: '#DBEAFE',
+    categoryColor: '#2563EB',
+    usageCount: 3480,
+    status: 'Active',
+    updatedDate: 'Nov 20, 2026',
+    variables: ['{{Topic Name}}', '{{Time}}'],
+    description: 'In-app push reminder dispatched 30 minutes prior to live sessions.',
+    bodyText: `Live Class Starting Soon: {{Topic Name}} goes live at {{Time}}. Join directly from your Dashboard.`
+  },
+  {
+    order: 6,
+    name: 'Assignment Submission Reminder',
+    channel: 'Email',
+    category: 'Academic',
+    categoryBg: '#E0E7FF',
+    categoryColor: '#4338CA',
+    usageCount: 1960,
+    status: 'Active',
+    updatedDate: 'Nov 18, 2026',
+    variables: ['{{First Name}}', '{{Module Name}}', '{{Deadline}}'],
+    description: 'Reminds enrolled learners of upcoming module assignment deadlines.',
+    bodyText: `Hi {{First Name}},\n\nYour assignment for {{Module Name}} is due by {{Deadline}}.\nUpload your solution PDF or notebook link in the LMS Assignments tab.\n\n– Academics Team, Edurup Learning`
+  },
+  {
+    order: 7,
+    name: 'Project Submission Due',
+    channel: 'WhatsApp',
+    category: 'Projects',
+    categoryBg: '#DCFCE7',
+    categoryColor: '#15803D',
+    usageCount: 1420,
+    status: 'Active',
+    updatedDate: 'Nov 16, 2026',
+    variables: ['{{First Name}}', '{{Project Title}}'],
+    description: 'Reminds capstone project learners to submit repo and live demo.',
+    bodyText: `Hi {{First Name}},\n\nReminder: Your capstone project "{{Project Title}}" evaluation window closes soon. Submit your GitHub link today!\n\n– Mentorship Team`
+  },
+  {
+    order: 8,
+    name: 'Internship Joining – Details',
+    channel: 'Email',
+    category: 'Internship',
+    categoryBg: '#FCE7F3',
+    categoryColor: '#BE185D',
+    usageCount: 530,
+    status: 'Active',
+    updatedDate: 'Nov 12, 2026',
+    variables: ['{{First Name}}', '{{Company Name}}', '{{Mentor Name}}'],
+    description: 'Provides onboarding link and mentor assignment to selected interns.',
+    bodyText: `Congratulations {{First Name}}!\n\nYou have been onboarded for your internship with {{Company Name}}.\nYour assigned mentor is {{Mentor Name}}.\n\n– Placement Cell, Edurup Learning`
+  },
+  {
+    order: 9,
+    name: 'Course Completion – Congrats',
+    channel: 'WhatsApp',
+    category: 'Completion',
+    categoryBg: '#FEF3C7',
+    categoryColor: '#D97706',
+    usageCount: 410,
+    status: 'Active',
+    updatedDate: 'Nov 10, 2026',
+    variables: ['{{First Name}}', '{{Course Name}}'],
+    description: 'Congratulatory WhatsApp notification sent upon 100% course completion.',
+    bodyText: `Woohoo {{First Name}}! 🎓\n\nYou have successfully completed 100% of {{Course Name}}! Check your portal for your verified certificate.\n\n– Team Edurup Learning`
+  },
+  {
+    order: 10,
+    name: 'Certificate Ready – Notification',
+    channel: 'Email',
+    category: 'Certificate',
+    categoryBg: '#EDE9FE',
+    categoryColor: '#6D28D9',
+    usageCount: 340,
+    status: 'Active',
+    updatedDate: 'Nov 08, 2026',
+    variables: ['{{First Name}}', '{{Certificate ID}}'],
+    description: 'Notifies graduating learners when official digital certificates are issued.',
+    bodyText: `Hi {{First Name}},\n\nYour verified course certificate ({{Certificate ID}}) is now ready for download in PDF format from your Student Portal.\n\n– Registrar, Edurup Learning`
+  }
+];
+
+// @route   GET /api/admin/communications/templates
+// @desc    Get message templates KPIs and template list
+router.get('/communications/templates', async (req, res) => {
+  try {
+    const count = await MessageTemplate.countDocuments();
+    if (count === 0) {
+      await MessageTemplate.insertMany(DEFAULT_TEMPLATES);
+    }
+
+    const { channel, category, search } = req.query;
+    const filter = {};
+    if (channel && channel !== 'All') filter.channel = channel;
+    if (category && category !== 'All Categories') filter.category = category;
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { category: { $regex: search, $options: 'i' } },
+        { channel: { $regex: search, $options: 'i' } },
+        { description: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const templates = await MessageTemplate.find(filter).sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalTemplates: 56,
+        whatsapp: 18,
+        email: 16,
+        sms: 10,
+        inApp: 8,
+        activeTemplates: 12
+      },
+      templates
+    });
+  } catch (err) {
+    console.error('Get Templates Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_TEMPLATES });
+  }
+});
+
+// @route   POST /api/admin/communications/templates/create
+// @desc    Create a new message template
+router.post('/communications/templates/create', async (req, res) => {
+  try {
+    const { name, channel, category, description, bodyText, variables } = req.body;
+    const cat = category || 'Enrollment';
+    const colors = TEMPLATE_CAT_COLORS[cat] || TEMPLATE_CAT_COLORS.Enrollment;
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+
+    const created = await MessageTemplate.create({
+      order: 1,
+      name: name || 'New Message Template',
+      channel: channel || 'WhatsApp',
+      category: cat,
+      categoryBg: colors.bg,
+      categoryColor: colors.color,
+      usageCount: 0,
+      status: 'Active',
+      updatedDate: todayStr,
+      variables: variables || ['{{First Name}}', '{{Course Name}}'],
+      description: description || 'Custom reusable notification template.',
+      bodyText: bodyText || 'Hi {{First Name}},\n\nGreetings from Edurup Learning!\n\n– Team Edurup Learning'
+    });
+
+    const all = await MessageTemplate.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const templates = await MessageTemplate.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Template "${created.name}" created`, template: created, templates });
+  } catch (err) {
+    console.error('Create Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/communications/templates/:id
+// @desc    Update a message template
+router.put('/communications/templates/:id', async (req, res) => {
+  try {
+    const tpl = await MessageTemplate.findById(req.params.id);
+    if (!tpl) return res.status(404).json({ success: false, message: 'Template not found' });
+
+    const { name, channel, category, status, description, bodyText } = req.body;
+    if (name !== undefined) tpl.name = name;
+    if (channel !== undefined) tpl.channel = channel;
+    if (category !== undefined) {
+      tpl.category = category;
+      const colors = TEMPLATE_CAT_COLORS[category] || TEMPLATE_CAT_COLORS.Enrollment;
+      tpl.categoryBg = colors.bg;
+      tpl.categoryColor = colors.color;
+    }
+    if (status !== undefined) tpl.status = status;
+    if (description !== undefined) tpl.description = description;
+    if (bodyText !== undefined) tpl.bodyText = bodyText;
+    tpl.updatedDate = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+
+    await tpl.save();
+    const templates = await MessageTemplate.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Updated "${tpl.name}"`, template: tpl, templates });
+  } catch (err) {
+    console.error('Update Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/communications/templates/seed
+// @desc    Reset and reseed default templates
+router.post('/communications/templates/seed', async (req, res) => {
+  try {
+    await MessageTemplate.deleteMany({});
+    const templates = await MessageTemplate.insertMany(DEFAULT_TEMPLATES);
+    return res.json({ success: true, message: 'Templates reseeded', templates });
+  } catch (err) {
+    console.error('Seed Templates Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
