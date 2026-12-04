@@ -38,6 +38,7 @@ const CustomReport = require('../models/CustomReport');
 const FinanceOverview = require('../models/FinanceOverview');
 const StudentFeePayment = require('../models/StudentFeePayment');
 const StudentInvoice = require('../models/StudentInvoice');
+const RefundRequest = require('../models/RefundRequest');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -8850,6 +8851,359 @@ router.post('/finance/invoices/seed', async (req, res) => {
     return res.json({ success: true, message: 'Invoices reseeded', invoices });
   } catch (err) {
     console.error('Seed Invoices Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== FINANCE: REFUNDS ====================
+
+function buildTimeline(status, requestDate, requestTime) {
+  const raised = { step: 'Refund Request Raised', note: '', timestamp: `${requestDate} | ${requestTime}`, state: 'completed' };
+  if (status === 'Pending') {
+    return [
+      raised,
+      { step: 'Under Review (Current)', note: 'Awaiting approval from finance team', timestamp: '', state: 'current' },
+      { step: 'Approved / Rejected', note: 'Pending', timestamp: '', state: 'pending' },
+      { step: 'Refund Processed', note: 'Pending', timestamp: '', state: 'pending' }
+    ];
+  }
+  if (status === 'Approved') {
+    return [
+      raised,
+      { step: 'Under Review', note: 'Verified by finance team', timestamp: '', state: 'completed' },
+      { step: 'Approved (Current)', note: 'Approved for bank settlement', timestamp: '', state: 'current' },
+      { step: 'Refund Processed', note: 'Scheduled in next batch', timestamp: '', state: 'pending' }
+    ];
+  }
+  if (status === 'Processed') {
+    return [
+      raised,
+      { step: 'Under Review', note: 'Verified by finance team', timestamp: '', state: 'completed' },
+      { step: 'Approved', note: 'Approved by Admin', timestamp: '', state: 'completed' },
+      { step: 'Refund Processed', note: 'Credited to original payment source', timestamp: '', state: 'completed' }
+    ];
+  }
+  if (status === 'Rejected') {
+    return [
+      raised,
+      { step: 'Under Review', note: 'Reviewed by finance team', timestamp: '', state: 'completed' },
+      { step: 'Rejected', note: 'Declined per refund policy', timestamp: '', state: 'rejected' },
+      { step: 'Refund Processed', note: 'Not applicable', timestamp: '', state: 'pending' }
+    ];
+  }
+  return [
+    raised,
+    { step: 'Cancelled', note: 'Cancelled by student', timestamp: '', state: 'rejected' },
+    { step: 'Approved / Rejected', note: 'Closed', timestamp: '', state: 'pending' },
+    { step: 'Refund Processed', note: 'Closed', timestamp: '', state: 'pending' }
+  ];
+}
+
+const DEFAULT_REFUND_REQUESTS = [
+  {
+    order: 1,
+    refundId: 'RFD-2026-0154',
+    studentId: 'EDU-S-10433',
+    studentName: 'Rahul Sharma',
+    initials: 'RS',
+    avatarBg: '#EDE9FE',
+    avatarColor: '#6D28D9',
+    course: 'Data Science',
+    courseBg: '#EDE9FE',
+    courseColor: '#6D28D9',
+    enrollmentDate: 'Sep 15, 2026',
+    totalCourseFee: 40000,
+    amountPaid: 20000,
+    refundAmount: 20000,
+    processingFee: 0,
+    reason: 'Not continuing (due to personal reasons)',
+    requestDate: 'Nov 23, 2026',
+    requestTime: '10:24 AM',
+    status: 'Pending',
+    timeline: buildTimeline('Pending', 'Nov 23, 2026', '10:24 AM')
+  },
+  {
+    order: 2,
+    refundId: 'RFD-2026-0153',
+    studentId: 'EDU-S-10434',
+    studentName: 'Priya Verma',
+    initials: 'PV',
+    avatarBg: '#FCE7F3',
+    avatarColor: '#BE185D',
+    course: 'Full Stack Developer',
+    courseBg: '#FCE7F3',
+    courseColor: '#BE185D',
+    enrollmentDate: 'Sep 12, 2026',
+    totalCourseFee: 40000,
+    amountPaid: 40000,
+    refundAmount: 40000,
+    processingFee: 0,
+    reason: 'Course not suitable',
+    requestDate: 'Nov 22, 2026',
+    requestTime: '02:15 PM',
+    status: 'Approved',
+    timeline: buildTimeline('Approved', 'Nov 22, 2026', '02:15 PM')
+  },
+  {
+    order: 3,
+    refundId: 'RFD-2026-0152',
+    studentId: 'EDU-S-10435',
+    studentName: 'Vikram Kumar',
+    initials: 'VK',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    course: 'Digital Marketing',
+    courseBg: '#DCFCE7',
+    courseColor: '#15803D',
+    enrollmentDate: 'Sep 05, 2026',
+    totalCourseFee: 40000,
+    amountPaid: 20000,
+    refundAmount: 20000,
+    processingFee: 0,
+    reason: 'Health/medical reason',
+    requestDate: 'Nov 21, 2026',
+    requestTime: '11:40 AM',
+    status: 'Processed',
+    timeline: buildTimeline('Processed', 'Nov 21, 2026', '11:40 AM')
+  },
+  {
+    order: 4,
+    refundId: 'RFD-2026-0151',
+    studentId: 'EDU-S-10436',
+    studentName: 'Sneha Murthy',
+    initials: 'SM',
+    avatarBg: '#E0F2FE',
+    avatarColor: '#0284C7',
+    course: 'Python Full Stack',
+    courseBg: '#E0F2FE',
+    courseColor: '#0284C7',
+    enrollmentDate: 'Oct 01, 2026',
+    totalCourseFee: 40000,
+    amountPaid: 20000,
+    refundAmount: 20000,
+    processingFee: 0,
+    reason: 'Duplicate enrollment',
+    requestDate: 'Nov 20, 2026',
+    requestTime: '04:05 PM',
+    status: 'Rejected',
+    timeline: buildTimeline('Rejected', 'Nov 20, 2026', '04:05 PM')
+  },
+  {
+    order: 5,
+    refundId: 'RFD-2026-0150',
+    studentId: 'EDU-S-10437',
+    studentName: 'Kiran Reddy',
+    initials: 'KR',
+    avatarBg: '#FEF3C7',
+    avatarColor: '#B45309',
+    course: 'Java Full Stack',
+    courseBg: '#FEF3C7',
+    courseColor: '#B45309',
+    enrollmentDate: 'Sep 18, 2026',
+    totalCourseFee: 40000,
+    amountPaid: 40000,
+    refundAmount: 40000,
+    processingFee: 0,
+    reason: 'Not able to continue (shifted to another city)',
+    requestDate: 'Nov 19, 2026',
+    requestTime: '09:30 AM',
+    status: 'Approved',
+    timeline: buildTimeline('Approved', 'Nov 19, 2026', '09:30 AM')
+  },
+  {
+    order: 6,
+    refundId: 'RFD-2026-0149',
+    studentId: 'EDU-S-10438',
+    studentName: 'Meera Nair',
+    initials: 'MN',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    course: 'Data Analytics',
+    courseBg: '#DBEAFE',
+    courseColor: '#1D4ED8',
+    enrollmentDate: 'Aug 20, 2026',
+    totalCourseFee: 40000,
+    amountPaid: 20000,
+    refundAmount: 20000,
+    processingFee: 0,
+    reason: 'Financial constraints',
+    requestDate: 'Nov 18, 2026',
+    requestTime: '03:50 PM',
+    status: 'Processed',
+    timeline: buildTimeline('Processed', 'Nov 18, 2026', '03:50 PM')
+  },
+  {
+    order: 7,
+    refundId: 'RFD-2026-0148',
+    studentId: 'EDU-S-10439',
+    studentName: 'Arjun Patel',
+    initials: 'AP',
+    avatarBg: '#FEF3C7',
+    avatarColor: '#B45309',
+    course: 'Cloud (AWS & Azure)',
+    courseBg: '#CFFAFE',
+    courseColor: '#0891B2',
+    enrollmentDate: 'Oct 10, 2026',
+    totalCourseFee: 40000,
+    amountPaid: 20000,
+    refundAmount: 20000,
+    processingFee: 0,
+    reason: 'Course not meeting expectations',
+    requestDate: 'Nov 17, 2026',
+    requestTime: '01:12 PM',
+    status: 'Cancelled',
+    timeline: buildTimeline('Cancelled', 'Nov 17, 2026', '01:12 PM')
+  },
+  {
+    order: 8,
+    refundId: 'RFD-2026-0147',
+    studentId: 'EDU-S-10432',
+    studentName: 'Ananya Kumar',
+    initials: 'AK',
+    avatarBg: '#DBEAFE',
+    avatarColor: '#2563EB',
+    course: 'Data Analytics',
+    courseBg: '#DBEAFE',
+    courseColor: '#1D4ED8',
+    enrollmentDate: 'Sep 15, 2026',
+    totalCourseFee: 40000,
+    amountPaid: 20000,
+    refundAmount: 20000,
+    processingFee: 0,
+    reason: 'Not continuing',
+    requestDate: 'Nov 16, 2026',
+    requestTime: '11:00 AM',
+    status: 'Approved',
+    timeline: buildTimeline('Approved', 'Nov 16, 2026', '11:00 AM')
+  }
+];
+
+// @route   GET /api/admin/finance/refunds
+// @desc    Get Refunds KPIs and refund request list
+router.get('/finance/refunds', async (req, res) => {
+  try {
+    const count = await RefundRequest.countDocuments();
+    if (count === 0) {
+      await RefundRequest.insertMany(DEFAULT_REFUND_REQUESTS);
+    }
+
+    const { course, reason, status, search } = req.query;
+    const filter = {};
+    if (course && course !== 'All Courses') filter.course = course;
+    if (reason && reason !== 'All Reasons') filter.reason = { $regex: reason, $options: 'i' };
+    if (status && status !== 'All Status') filter.status = status;
+    if (search) {
+      filter.$or = [
+        { refundId: { $regex: search, $options: 'i' } },
+        { studentName: { $regex: search, $options: 'i' } },
+        { studentId: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const refunds = await RefundRequest.find(filter).sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalRequests: 128,
+        approvedRefunds: 92,
+        approvedPct: '(72%)',
+        pendingRequests: 18,
+        pendingPct: '(14%)',
+        rejectedRequests: 8,
+        rejectedPct: '(6%)',
+        totalRefundAmount: '₹24,80,000',
+        amountRefunded: '₹19,40,000',
+        refundedPct: '(78%)',
+        pendingRefundsAmount: '₹5,40,000',
+        pendingRefundsPct: '(22%)'
+      },
+      refunds
+    });
+  } catch (err) {
+    console.error('Get Refunds Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_REFUND_REQUESTS });
+  }
+});
+
+// @route   POST /api/admin/finance/refunds/create
+// @desc    Create a new refund request
+router.post('/finance/refunds/create', async (req, res) => {
+  try {
+    const { studentName, course, amountPaid, refundAmount, reason } = req.body;
+    const count = await RefundRequest.countDocuments();
+    const refundId = `RFD-2026-0${155 + count}`;
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const nameStr = (studentName || 'New Student').trim();
+    const initials = nameStr.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+    const colors = COURSE_COLORS[course] || { bg: '#EDE9FE', color: '#6D28D9' };
+
+    const created = await RefundRequest.create({
+      order: 1,
+      refundId,
+      studentId: `EDU-S-${10440 + count}`,
+      studentName: nameStr,
+      initials,
+      avatarBg: colors.bg,
+      avatarColor: colors.color,
+      course: course || 'Data Science',
+      courseBg: colors.bg,
+      courseColor: colors.color,
+      enrollmentDate: 'Oct 01, 2026',
+      totalCourseFee: 40000,
+      amountPaid: Number(amountPaid) || 20000,
+      refundAmount: Number(refundAmount) || 20000,
+      processingFee: 0,
+      reason: reason || 'Not continuing (due to personal reasons)',
+      requestDate: todayStr,
+      requestTime: timeStr,
+      status: 'Pending',
+      timeline: buildTimeline('Pending', todayStr, timeStr)
+    });
+
+    const all = await RefundRequest.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const refunds = await RefundRequest.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Refund request ${refundId} raised`, refund: created, refunds });
+  } catch (err) {
+    console.error('Create Refund Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/refunds/action
+// @desc    Approve, reject, or process a refund request
+router.post('/finance/refunds/action', async (req, res) => {
+  try {
+    const { refundId, action } = req.body;
+    const reqDoc = await RefundRequest.findOne({ refundId });
+    if (!reqDoc) return res.status(404).json({ success: false, message: 'Refund request not found' });
+
+    reqDoc.status = action;
+    reqDoc.timeline = buildTimeline(action, reqDoc.requestDate, reqDoc.requestTime);
+    await reqDoc.save();
+
+    const refunds = await RefundRequest.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Refund ${refundId} marked as ${action}`, refund: reqDoc, refunds });
+  } catch (err) {
+    console.error('Refund Action Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/refunds/seed
+// @desc    Reset and reseed default refund requests
+router.post('/finance/refunds/seed', async (req, res) => {
+  try {
+    await RefundRequest.deleteMany({});
+    const refunds = await RefundRequest.insertMany(DEFAULT_REFUND_REQUESTS);
+    return res.json({ success: true, message: 'Refund requests reseeded', refunds });
+  } catch (err) {
+    console.error('Seed Refunds Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

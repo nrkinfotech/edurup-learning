@@ -1433,7 +1433,7 @@ HTML_CONTENT = """<!DOCTYPE html>
               <i class="fa-solid fa-layer-group"></i>
               <span>Add Expense</span>
             </button>
-            <button class="quick-action-tile qa-rose" onclick="openModal('modalRefund')">
+            <button class="quick-action-tile qa-rose" onclick="window.location.href='admin-refunds.html'">
               <i class="fa-solid fa-rotate-left"></i>
               <span>Manage Refund</span>
             </button>
