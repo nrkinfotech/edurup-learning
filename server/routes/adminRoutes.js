@@ -39,6 +39,7 @@ const FinanceOverview = require('../models/FinanceOverview');
 const StudentFeePayment = require('../models/StudentFeePayment');
 const StudentInvoice = require('../models/StudentInvoice');
 const RefundRequest = require('../models/RefundRequest');
+const BusinessExpense = require('../models/BusinessExpense');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -9204,6 +9205,134 @@ router.post('/finance/refunds/seed', async (req, res) => {
     return res.json({ success: true, message: 'Refund requests reseeded', refunds });
   } catch (err) {
     console.error('Seed Refunds Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== FINANCE: EXPENSES ====================
+
+const EXPENSE_CAT_COLORS = {
+  'Salaries & Staff': { bg: '#DBEAFE', color: '#1D4ED8', chartColor: '#2563EB' },
+  'Marketing & Ads': { bg: '#DCFCE7', color: '#15803D', chartColor: '#16A34A' },
+  'Office Rent': { bg: '#FEF3C7', color: '#B45309', chartColor: '#F59E0B' },
+  'Software & Tools': { bg: '#EDE9FE', color: '#6D28D9', chartColor: '#8B5CF6' },
+  'Operations': { bg: '#FFE4E6', color: '#BE123C', chartColor: '#EC4899' },
+  'Others': { bg: '#F1F5F9', color: '#475569', chartColor: '#CBD5E1' }
+};
+
+const DEFAULT_EXPENSES = [
+  { order: 1, date: 'Nov 23, 2026', category: 'Salaries & Staff', categoryBg: '#DBEAFE', categoryColor: '#1D4ED8', description: 'Trainer Salary - Nov', vendor: 'NRK Infotech', amount: 250000, paymentMode: 'Bank Transfer', status: 'Paid' },
+  { order: 2, date: 'Nov 22, 2026', category: 'Marketing & Ads', categoryBg: '#DCFCE7', categoryColor: '#15803D', description: 'Meta Ads - Nov Campaign', vendor: 'Meta Platforms', amount: 75000, paymentMode: 'Card', status: 'Paid' },
+  { order: 3, date: 'Nov 20, 2026', category: 'Office Rent', categoryBg: '#FEF3C7', categoryColor: '#B45309', description: 'Office Rent - Nov', vendor: 'Landlord', amount: 50000, paymentMode: 'BANK Transfer', status: 'Paid' },
+  { order: 4, date: 'Nov 18, 2026', category: 'Software & Tools', categoryBg: '#EDE9FE', categoryColor: '#6D28D9', description: 'Zoom Pro - Annual', vendor: 'Zoom', amount: 14160, paymentMode: 'Card', status: 'Paid' },
+  { order: 5, date: 'Nov 16, 2026', category: 'Operations', categoryBg: '#FFE4E6', categoryColor: '#BE123C', description: 'Office Internet + Utilities', vendor: 'Airtel', amount: 6500, paymentMode: 'UPI', status: 'Paid' },
+  { order: 6, date: 'Nov 15, 2026', category: 'Marketing & Ads', categoryBg: '#DCFCE7', categoryColor: '#15803D', description: 'Google Ads - Search Campaign', vendor: 'Google Ads', amount: 65000, paymentMode: 'UPI', status: 'Paid' },
+  { order: 7, date: 'Nov 10, 2026', category: 'Salaries & Staff', categoryBg: '#DBEAFE', categoryColor: '#1D4ED8', description: 'Sales Team Salary - Nov', vendor: 'NRK Infotech', amount: 125000, paymentMode: 'Bank Transfer', status: 'Paid' },
+  { order: 8, date: 'Nov 08, 2026', category: 'Operations', categoryBg: '#FFE4E6', categoryColor: '#BE123C', description: 'Office Supplies & Misc.', vendor: 'Amazon', amount: 8400, paymentMode: 'Card', status: 'Paid' }
+];
+
+// @route   GET /api/admin/finance/expenses
+// @desc    Get Business Expenses KPIs, chart breakdown, and expense table
+router.get('/finance/expenses', async (req, res) => {
+  try {
+    const count = await BusinessExpense.countDocuments();
+    if (count === 0) {
+      await BusinessExpense.insertMany(DEFAULT_EXPENSES);
+    }
+
+    const { category, vendor, mode, search } = req.query;
+    const filter = {};
+    if (category && category !== 'All Categories') filter.category = category;
+    if (vendor && vendor !== 'All Vendors') filter.vendor = vendor;
+    if (mode && mode !== 'All Modes') filter.paymentMode = mode;
+    if (search) {
+      filter.$or = [
+        { description: { $regex: search, $options: 'i' } },
+        { vendor: { $regex: search, $options: 'i' } },
+        { category: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const expenses = await BusinessExpense.find(filter).sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalExpenses: '₹88,50,000',
+        thisMonth: '₹14,75,000',
+        thisMonthChange: '-12%',
+        lastMonth: '₹17,80,000',
+        ytdExpenses: '₹1,06,20,000',
+        ytdChange: '+18%',
+        activeCategories: 12,
+        vendorsPayees: 36
+      },
+      monthlyTrend: {
+        labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+        values: [12.4, 13.8, 15.2, 16.9, 17.8, 14.8]
+      },
+      categoryBreakdown: [
+        { name: 'Salaries & Staff', amount: '₹28,00,000', percentage: 31.6, color: '#2563EB' },
+        { name: 'Marketing & Ads', amount: '₹18,50,000', percentage: 20.9, color: '#16A34A' },
+        { name: 'Office Rent', amount: '₹9,00,000', percentage: 10.2, color: '#F59E0B' },
+        { name: 'Software & Tools', amount: '₹7,20,000', percentage: 8.1, color: '#8B5CF6' },
+        { name: 'Operations', amount: '₹12,80,000', percentage: 14.5, color: '#EC4899' },
+        { name: 'Others', amount: '₹13,00,000', percentage: 14.7, color: '#CBD5E1' }
+      ],
+      expenses
+    });
+  } catch (err) {
+    console.error('Get Expenses Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_EXPENSES });
+  }
+});
+
+// @route   POST /api/admin/finance/expenses/create
+// @desc    Save a new business expense
+router.post('/finance/expenses/create', async (req, res) => {
+  try {
+    const { category, amount, description, vendor, expenseDate, paymentMode } = req.body;
+    const catName = category || 'Operations';
+    const colors = EXPENSE_CAT_COLORS[catName] || EXPENSE_CAT_COLORS['Others'];
+    const formattedDate = expenseDate
+      ? new Date(expenseDate).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
+      : new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+
+    const created = await BusinessExpense.create({
+      order: 1,
+      date: formattedDate,
+      category: catName,
+      categoryBg: colors.bg,
+      categoryColor: colors.color,
+      description: description || 'Business Operating Expense',
+      vendor: vendor || 'General Vendor',
+      amount: Number(amount) || 10000,
+      paymentMode: paymentMode || 'Bank Transfer',
+      status: 'Paid'
+    });
+
+    const all = await BusinessExpense.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const expenses = await BusinessExpense.find().sort({ order: 1 });
+    return res.json({ success: true, message: 'Expense saved successfully', expense: created, expenses });
+  } catch (err) {
+    console.error('Create Expense Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/expenses/seed
+// @desc    Reset and reseed default expenses
+router.post('/finance/expenses/seed', async (req, res) => {
+  try {
+    await BusinessExpense.deleteMany({});
+    const expenses = await BusinessExpense.insertMany(DEFAULT_EXPENSES);
+    return res.json({ success: true, message: 'Expenses reseeded', expenses });
+  } catch (err) {
+    console.error('Seed Expenses Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

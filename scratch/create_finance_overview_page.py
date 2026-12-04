@@ -1172,7 +1172,7 @@ HTML_CONTENT = """<!DOCTYPE html>
         <button class="subnav-tab" onclick="window.location.href='admin-invoices.html'">
           <i class="fa-regular fa-file-lines"></i> Invoices
         </button>
-        <button class="subnav-tab" onclick="openModal('modalAddExpense')">
+        <button class="subnav-tab" onclick="window.location.href='admin-expenses.html'">
           <i class="fa-solid fa-layer-group"></i> Expenses
         </button>
         <button class="subnav-tab" onclick="showToast('Net Profit: ' + document.getElementById('sumProfit').textContent + ' (82% Operating Margin)')">
@@ -1429,7 +1429,7 @@ HTML_CONTENT = """<!DOCTYPE html>
               <i class="fa-solid fa-file-circle-plus"></i>
               <span>Create Invoice</span>
             </button>
-            <button class="quick-action-tile qa-amber" onclick="openModal('modalAddExpense')">
+            <button class="quick-action-tile qa-amber" onclick="window.location.href='admin-expenses.html'">
               <i class="fa-solid fa-layer-group"></i>
               <span>Add Expense</span>
             </button>
