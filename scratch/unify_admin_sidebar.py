@@ -102,6 +102,10 @@ PAGES_CONFIG = {
     'admin-finance-settings.html': 'finance-settings',
     'admin-finance-payment-settings.html': 'finance-settings',
     'payment-settings.html': 'finance-settings',
+    'admin-communication-logs.html': 'comms-logs',
+    'admin-logs-reports.html': 'comms-logs',
+    'admin-communications-logs.html': 'comms-logs',
+    'communication-logs.html': 'comms-logs',
 }
 
 SIDEBAR_CSS = """
@@ -426,6 +430,17 @@ def build_sidebar_html(page_key):
     finance_reports_active = ' active-subitem' if page_key == 'finance-reports' else ''
     finance_settings_active = ' active-subitem' if page_key == 'finance-settings' else ''
 
+    # Communications classes
+    is_comms = page_key.startswith('comms-')
+    comms_open = ' open' if is_comms else ''
+    comms_cat_active = ' active-category' if is_comms else ''
+    comms_overview_active = ' active-subitem' if page_key == 'comms-overview' else ''
+    comms_campaigns_active = ' active-subitem' if page_key == 'comms-campaigns' else ''
+    comms_broadcast_active = ' active-subitem' if page_key == 'comms-broadcast' else ''
+    comms_templates_active = ' active-subitem' if page_key == 'comms-templates' else ''
+    comms_automations_active = ' active-subitem' if page_key == 'comms-automations' else ''
+    comms_logs_active = ' active-subitem' if page_key == 'comms-logs' else ''
+
     return f"""  <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="adminSidebar">
     <div class="sidebar-header">
@@ -624,8 +639,8 @@ def build_sidebar_html(page_key):
       </div>
 
       <!-- Communications -->
-      <div class="nav-group" id="navGroupComms">
-        <button type="button" class="nav-item-btn" onclick="toggleNavGroup('navGroupComms')">
+      <div class="nav-group{comms_open}" id="navGroupComms">
+        <button type="button" class="nav-item-btn{comms_cat_active}" onclick="toggleNavGroup('navGroupComms')">
           <div class="nav-item-left">
             <i class="fa-solid fa-comments"></i>
             <span>Communications</span>
@@ -633,8 +648,12 @@ def build_sidebar_html(page_key):
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Announcements center opening soon')" class="nav-subitem">Announcements</a>
-          <a href="javascript:void(0)" onclick="showToast('Broadcast center: SMS & Email ready')" class="nav-subitem">Email / WhatsApp</a>
+          <a href="javascript:void(0)" onclick="showToast('Communications Overview opening soon')" class="nav-subitem{comms_overview_active}"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
+          <a href="javascript:void(0)" onclick="showToast('Campaigns center opening soon')" class="nav-subitem{comms_campaigns_active}"><i class="fa-regular fa-envelope" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Campaigns</a>
+          <a href="javascript:void(0)" onclick="showToast('Broadcast center ready')" class="nav-subitem{comms_broadcast_active}"><i class="fa-solid fa-paper-plane" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Broadcast</a>
+          <a href="javascript:void(0)" onclick="showToast('Message Templates opening soon')" class="nav-subitem{comms_templates_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Templates</a>
+          <a href="javascript:void(0)" onclick="showToast('Workflow Automations opening soon')" class="nav-subitem{comms_automations_active}"><i class="fa-solid fa-gear" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Automations</a>
+          <a href="admin-communication-logs.html" class="nav-subitem{comms_logs_active}"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Logs & Reports</a>
         </div>
       </div>
 

@@ -42,6 +42,7 @@ const RefundRequest = require('../models/RefundRequest');
 const BusinessExpense = require('../models/BusinessExpense');
 const FinancialReportData = require('../models/FinancialReportData');
 const PaymentSetting = require('../models/PaymentSetting');
+const CommunicationLog = require('../models/CommunicationLog');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -9535,6 +9536,180 @@ router.post('/finance/payment-settings/seed', async (req, res) => {
     return res.json({ success: true, message: 'Payment settings reseeded', settings });
   } catch (err) {
     console.error('Seed Payment Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMMUNICATIONS: LOGS & REPORTS ====================
+
+const DEFAULT_COMM_LOGS = [
+  {
+    order: 1,
+    dateStr: 'Nov 26, 2026',
+    timeStr: '06:00 PM',
+    channel: 'WhatsApp',
+    recipientName: 'Rahul Kumar',
+    recipientContact: '+91 98765 43210',
+    messageType: 'Automation',
+    typeBg: '#EDE9FE',
+    typeColor: '#6D28D9',
+    preview: 'Hi Rahul, your Data Science class starts tomorrow at 6:00 PM.',
+    status: 'Delivered'
+  },
+  {
+    order: 2,
+    dateStr: 'Nov 26, 2026',
+    timeStr: '10:00 AM',
+    channel: 'Email',
+    recipientName: '',
+    recipientContact: 'preethi@gmail.com',
+    messageType: 'Campaign',
+    typeBg: '#DBEAFE',
+    typeColor: '#1D4ED8',
+    preview: 'Join our Free AI Workshop for College Students...',
+    status: 'Opened'
+  },
+  {
+    order: 3,
+    dateStr: 'Nov 25, 2026',
+    timeStr: '05:30 PM',
+    channel: 'SMS',
+    recipientName: '',
+    recipientContact: '+91 99887 66554',
+    messageType: 'Payment',
+    typeBg: '#FEF3C7',
+    typeColor: '#B45309',
+    preview: 'Your installment of ₹20,000 is due on Nov 28, 2026.',
+    status: 'Delivered'
+  },
+  {
+    order: 4,
+    dateStr: 'Nov 24, 2026',
+    timeStr: '11:00 AM',
+    channel: 'WhatsApp',
+    recipientName: 'Sandeep Reddy',
+    recipientContact: '+91 98001 23456',
+    messageType: 'Broadcast',
+    typeBg: '#FCE7F3',
+    typeColor: '#BE185D',
+    preview: 'New batch starting Dec 1. Limited seats. Enroll now!',
+    status: 'Clicked'
+  },
+  {
+    order: 5,
+    dateStr: 'Nov 23, 2026',
+    timeStr: '09:00 AM',
+    channel: 'Email',
+    recipientName: '',
+    recipientContact: 'anitha@outlook.com',
+    messageType: 'Learning',
+    typeBg: '#DCFCE7',
+    typeColor: '#15803D',
+    preview: 'Assignment Submission Reminder: Data Analytics – Module 3.',
+    status: 'Delivered'
+  },
+  {
+    order: 6,
+    dateStr: 'Nov 21, 2026',
+    timeStr: '04:00 PM',
+    channel: 'In-App',
+    recipientName: 'All Students',
+    recipientContact: '(Batch DA-Nov)',
+    messageType: 'Class',
+    typeBg: '#DBEAFE',
+    typeColor: '#1D4ED8',
+    preview: 'Live class today at 6:00 PM on Power BI.',
+    status: 'Delivered'
+  },
+  {
+    order: 7,
+    dateStr: 'Nov 20, 2026',
+    timeStr: '02:30 PM',
+    channel: 'WhatsApp',
+    recipientName: 'Kiran M',
+    recipientContact: '+91 98866 77889',
+    messageType: 'Internship',
+    typeBg: '#DCFCE7',
+    typeColor: '#15803D',
+    preview: 'Your internship application is approved. Joining details inside.',
+    status: 'Opened'
+  },
+  {
+    order: 8,
+    dateStr: 'Nov 18, 2026',
+    timeStr: '10:15 AM',
+    channel: 'Email',
+    recipientName: '',
+    recipientContact: 'vijay@gmail.com',
+    messageType: 'Certificate',
+    typeBg: '#EDE9FE',
+    typeColor: '#6D28D9',
+    preview: 'Congratulations! Your course certificate is now available.',
+    status: 'Clicked'
+  }
+];
+
+// @route   GET /api/admin/communications/logs
+// @desc    Get communication logs, KPIs and channel performance metrics
+router.get('/communications/logs', async (req, res) => {
+  try {
+    const count = await CommunicationLog.countDocuments();
+    if (count === 0) {
+      await CommunicationLog.insertMany(DEFAULT_COMM_LOGS);
+    }
+
+    const { channel, messageType, status, search } = req.query;
+    const filter = {};
+    if (channel && channel !== 'All Channels') filter.channel = channel;
+    if (messageType && messageType !== 'All Types') filter.messageType = messageType;
+    if (status && status !== 'All Status') filter.status = status;
+    if (search) {
+      filter.$or = [
+        { recipientName: { $regex: search, $options: 'i' } },
+        { recipientContact: { $regex: search, $options: 'i' } },
+        { preview: { $regex: search, $options: 'i' } },
+        { messageType: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const logs = await CommunicationLog.find(filter).sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalMessages: '1,48,320',
+        delivered: '1,41,870',
+        deliveredPct: '(95.6%)',
+        opened: '56,780',
+        openedPct: '(40.1%)',
+        clicked: '12,340',
+        clickedPct: '(8.7%)',
+        failed: '5,360',
+        failedPct: '(3.6%)',
+        avgDeliveryTime: '2m 18s'
+      },
+      channelPerformance: [
+        { name: 'WhatsApp', percentage: 58.4, count: '86,680', color: '#16A34A' },
+        { name: 'Email', percentage: 24.1, count: '35,780', color: '#2563EB' },
+        { name: 'SMS', percentage: 11.2, count: '16,610', color: '#8B5CF6' },
+        { name: 'In-App', percentage: 6.3, count: '9,250', color: '#F59E0B' }
+      ],
+      logs
+    });
+  } catch (err) {
+    console.error('Get Communication Logs Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_COMM_LOGS });
+  }
+});
+
+// @route   POST /api/admin/communications/logs/seed
+// @desc    Reset and reseed default communication logs
+router.post('/communications/logs/seed', async (req, res) => {
+  try {
+    await CommunicationLog.deleteMany({});
+    const logs = await CommunicationLog.insertMany(DEFAULT_COMM_LOGS);
+    return res.json({ success: true, message: 'Communication logs reseeded', logs });
+  } catch (err) {
+    console.error('Seed Communication Logs Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
