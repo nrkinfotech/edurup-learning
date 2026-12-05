@@ -122,6 +122,10 @@ PAGES_CONFIG = {
     'admin-communication-campaigns.html': 'comms-campaigns',
     'admin-communications-campaigns.html': 'comms-campaigns',
     'campaigns.html': 'comms-campaigns',
+    'admin-security.html': 'settings-security',
+    'admin-settings-security.html': 'settings-security',
+    'settings-security.html': 'settings-security',
+    'security.html': 'settings-security',
 }
 
 SIDEBAR_CSS = """
@@ -457,6 +461,18 @@ def build_sidebar_html(page_key):
     comms_automations_active = ' active-subitem' if page_key == 'comms-automations' else ''
     comms_logs_active = ' active-subitem' if page_key == 'comms-logs' else ''
 
+    # Settings & Access classes
+    is_settings = page_key.startswith('settings-')
+    settings_open = ' open' if is_settings else ''
+    settings_cat_active = ' active-category' if is_settings else ''
+    settings_users_active = ' active-subitem' if page_key == 'settings-users' else ''
+    settings_roles_active = ' active-subitem' if page_key == 'settings-roles' else ''
+    settings_org_active = ' active-subitem' if page_key == 'settings-org' else ''
+    settings_general_active = ' active-subitem' if page_key == 'settings-general' else ''
+    settings_integrations_active = ' active-subitem' if page_key == 'settings-integrations' else ''
+    settings_security_active = ' active-subitem' if page_key == 'settings-security' else ''
+    settings_audit_active = ' active-subitem' if page_key == 'settings-audit' else ''
+
     return f"""  <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="adminSidebar">
     <div class="sidebar-header">
@@ -674,8 +690,8 @@ def build_sidebar_html(page_key):
       </div>
 
       <!-- Settings & Access -->
-      <div class="nav-group" id="navGroupSettings">
-        <button type="button" class="nav-item-btn" onclick="toggleNavGroup('navGroupSettings')">
+      <div class="nav-group{settings_open}" id="navGroupSettings">
+        <button type="button" class="nav-item-btn{settings_cat_active}" onclick="toggleNavGroup('navGroupSettings')">
           <div class="nav-item-left">
             <i class="fa-solid fa-gear"></i>
             <span>Settings & Access</span>
@@ -683,7 +699,13 @@ def build_sidebar_html(page_key):
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Admin Roles: Super Admin (Active)')" class="nav-subitem">Roles & Permissions</a>
+          <a href="javascript:void(0)" onclick="showToast('Users & Access center opening soon')" class="nav-subitem{settings_users_active}"><i class="fa-solid fa-users" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Users & Access</a>
+          <a href="javascript:void(0)" onclick="showToast('Admin Roles: Super Admin (Active)')" class="nav-subitem{settings_roles_active}"><i class="fa-solid fa-user-shield" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Roles & Permissions</a>
+          <a href="javascript:void(0)" onclick="showToast('Organization profile settings opening soon')" class="nav-subitem{settings_org_active}"><i class="fa-solid fa-building" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Organization</a>
+          <a href="javascript:void(0)" onclick="showToast('General platform settings opening soon')" class="nav-subitem{settings_general_active}"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>General</a>
+          <a href="javascript:void(0)" onclick="showToast('Integrations directory opening soon')" class="nav-subitem{settings_integrations_active}"><i class="fa-solid fa-plug" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Integrations</a>
+          <a href="admin-security.html" class="nav-subitem{settings_security_active}"><i class="fa-solid fa-shield-halved" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Security</a>
+          <a href="javascript:void(0)" onclick="showToast('Audit Logs viewer opening soon')" class="nav-subitem{settings_audit_active}"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Audit Logs</a>
         </div>
       </div>
     </nav>

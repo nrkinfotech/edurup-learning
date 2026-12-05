@@ -47,6 +47,7 @@ const AutomationWorkflow = require('../models/AutomationWorkflow');
 const MessageTemplate = require('../models/MessageTemplate');
 const BroadcastCampaign = require('../models/BroadcastCampaign');
 const CommunicationCampaign = require('../models/CommunicationCampaign');
+const SecuritySetting = require('../models/SecuritySetting');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -10882,6 +10883,94 @@ router.post('/communications/campaigns/seed', async (req, res) => {
     return res.json({ success: true, message: 'Campaigns reseeded', campaigns });
   } catch (err) {
     console.error('Seed Campaigns Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== SETTINGS & ACCESS: SECURITY ====================
+
+function computeSecurityScore(doc) {
+  let score = 40;
+  if (doc.authentication?.loginCaptcha) score += 8;
+  if (doc.authentication?.enableSsoGoogle) score += 4;
+  if (doc.twoFactor?.enabled) score += 16;
+  if (doc.passwordPolicy?.enforceStrong) score += 6;
+  if (doc.passwordPolicy?.requireUppercase) score += 2;
+  if (doc.passwordPolicy?.requireLowercase) score += 2;
+  if (doc.passwordPolicy?.requireNumber) score += 2;
+  if (doc.passwordPolicy?.requireSpecial) score += 2;
+  if (doc.sessionManagement?.singleActiveSession) score += 4;
+  if (doc.sessionManagement?.showActiveSessions) score += 2;
+  if (doc.ipAccessControl?.whitelistEnabled) score += 4;
+  if (doc.dataProtection?.encryptionAtRest) score += 4;
+  if (doc.dataProtection?.httpsOnly) score += 4;
+  if (doc.dataProtection?.autoDbBackup) score += 4;
+  if (doc.accountSecurity?.emailAlertNewDevice) score += 2;
+  if (doc.accountSecurity?.notifySuspiciousLogin) score += 2;
+  return Math.min(100, Math.max(40, score));
+}
+
+// @route   GET /api/admin/settings/security
+// @desc    Get platform security settings & metrics
+router.get('/settings/security', async (req, res) => {
+  try {
+    let settings = await SecuritySetting.findOne();
+    if (!settings) {
+      settings = await SecuritySetting.create({});
+    }
+    return res.json({ success: true, settings });
+  } catch (err) {
+    console.error('Get Security Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/settings/security
+// @desc    Update platform security policies
+router.put('/settings/security', async (req, res) => {
+  try {
+    let settings = await SecuritySetting.findOne();
+    if (!settings) {
+      settings = await SecuritySetting.create({});
+    }
+
+    const sections = [
+      'authentication',
+      'twoFactor',
+      'passwordPolicy',
+      'sessionManagement',
+      'ipAccessControl',
+      'dataProtection',
+      'accountSecurity'
+    ];
+    for (const sec of sections) {
+      if (req.body[sec] && typeof req.body[sec] === 'object') {
+        settings[sec] = { ...(settings[sec].toObject ? settings[sec].toObject() : settings[sec]), ...req.body[sec] };
+      }
+    }
+
+    settings.securityScore = computeSecurityScore(settings);
+    await settings.save();
+    return res.json({
+      success: true,
+      message: `Security policies saved (Score: ${settings.securityScore}/100)`,
+      settings
+    });
+  } catch (err) {
+    console.error('Update Security Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/settings/security/seed
+// @desc    Reset security settings to defaults
+router.post('/settings/security/seed', async (req, res) => {
+  try {
+    await SecuritySetting.deleteMany({});
+    const settings = await SecuritySetting.create({});
+    return res.json({ success: true, message: 'Security settings reset to default', settings });
+  } catch (err) {
+    console.error('Seed Security Settings Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
