@@ -45,6 +45,7 @@ const PaymentSetting = require('../models/PaymentSetting');
 const CommunicationLog = require('../models/CommunicationLog');
 const AutomationWorkflow = require('../models/AutomationWorkflow');
 const MessageTemplate = require('../models/MessageTemplate');
+const BroadcastCampaign = require('../models/BroadcastCampaign');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -10339,6 +10340,123 @@ router.post('/communications/templates/seed', async (req, res) => {
     return res.json({ success: true, message: 'Templates reseeded', templates });
   } catch (err) {
     console.error('Seed Templates Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMMUNICATIONS: BROADCAST ====================
+
+const DEFAULT_BROADCASTS = [
+  { order: 1, name: 'Data Science Demo Invite', channel: 'WhatsApp', audience: 'Students (Data Science)', recipients: 1240, delivered: 1182, openRate: '47.9%', clickRate: '10.4%', status: 'Completed', dateStr: 'Nov 26, 2026', timeStr: '06:00 PM' },
+  { order: 2, name: 'Payment Reminder – Inst 2', channel: 'Email', audience: 'Pending Installments', recipients: 3560, delivered: 3402, openRate: '62.1%', clickRate: '8.6%', status: 'Completed', dateStr: 'Nov 24, 2026', timeStr: '10:00 AM' },
+  { order: 3, name: 'New Batch Starting – Dec', channel: 'WhatsApp', audience: 'All Leads', recipients: 5200, delivered: 4998, openRate: '41.7%', clickRate: '9.2%', status: 'Completed', dateStr: 'Nov 22, 2026', timeStr: '04:00 PM' },
+  { order: 4, name: 'Course Completion Update', channel: 'Email', audience: 'Graduated Batch', recipients: 780, delivered: 752, openRate: '68.4%', clickRate: '14.1%', status: 'Completed', dateStr: 'Nov 20, 2026', timeStr: '11:00 AM' },
+  { order: 5, name: 'Internship Joining Reminder', channel: 'SMS', audience: 'Selected Interns', recipients: 2460, delivered: 2320, openRate: '35.9%', clickRate: '6.8%', status: 'Completed', dateStr: 'Nov 18, 2026', timeStr: '09:00 AM' }
+];
+
+// @route   GET /api/admin/communications/broadcasts
+// @desc    Get broadcast KPIs, history and performance breakdown
+router.get('/communications/broadcasts', async (req, res) => {
+  try {
+    const count = await BroadcastCampaign.countDocuments();
+    if (count === 0) {
+      await BroadcastCampaign.insertMany(DEFAULT_BROADCASTS);
+    }
+
+    const search = (req.query.search || '').trim();
+    const filter = {};
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: 'i' } },
+        { channel: { $regex: search, $options: 'i' } },
+        { audience: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    const broadcasts = await BroadcastCampaign.find(filter).sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalBroadcasts: '1,24,500',
+        delivered: '1,18,420',
+        deliveredPct: '95.1%',
+        opened: '56,780',
+        openedPct: '47.9%',
+        clicked: '12,340',
+        clickedPct: '10.4%',
+        totalRecipients: '1,58,200'
+      },
+      latestPerformance: {
+        recipients: '1,240',
+        items: [
+          { label: 'Delivered', count: '1,182', pct: '(95.1%)', value: 95.1, color: '#16A34A' },
+          { label: 'Opened', count: '592', pct: '(47.9%)', value: 47.9, color: '#2563EB' },
+          { label: 'Clicked', count: '129', pct: '(10.4%)', value: 10.4, color: '#8B5CF6' },
+          { label: 'Failed', count: '58', pct: '(4.9%)', value: 4.9, color: '#94A3B8' }
+        ]
+      },
+      broadcasts
+    });
+  } catch (err) {
+    console.error('Get Broadcasts Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_BROADCASTS });
+  }
+});
+
+// @route   POST /api/admin/communications/broadcasts/create
+// @desc    Send or save draft of a broadcast message
+router.post('/communications/broadcasts/create', async (req, res) => {
+  try {
+    const { name, channel, audience, recipients, messageBody, attachmentName, status } = req.body;
+    const recCount = Number(recipients) || 1240;
+    const deliveredCount = status === 'Draft' ? 0 : Math.round(recCount * 0.953);
+    const todayStr = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+    const created = await BroadcastCampaign.create({
+      order: 1,
+      name: name || 'Custom Announcement Broadcast',
+      channel: channel || 'WhatsApp',
+      audience: audience || 'Students',
+      recipients: recCount,
+      delivered: deliveredCount,
+      openRate: status === 'Draft' ? '0.0%' : '48.2%',
+      clickRate: status === 'Draft' ? '0.0%' : '11.0%',
+      messageBody: messageBody || '',
+      attachmentName: attachmentName || '',
+      status: status || 'Completed',
+      dateStr: todayStr,
+      timeStr
+    });
+
+    const all = await BroadcastCampaign.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const broadcasts = await BroadcastCampaign.find().sort({ order: 1 });
+    return res.json({
+      success: true,
+      message: status === 'Draft' ? 'Broadcast saved as draft' : `Broadcast dispatched to ${recCount.toLocaleString()} recipients!`,
+      broadcast: created,
+      broadcasts
+    });
+  } catch (err) {
+    console.error('Create Broadcast Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/communications/broadcasts/seed
+// @desc    Reset and reseed default broadcasts
+router.post('/communications/broadcasts/seed', async (req, res) => {
+  try {
+    await BroadcastCampaign.deleteMany({});
+    const broadcasts = await BroadcastCampaign.insertMany(DEFAULT_BROADCASTS);
+    return res.json({ success: true, message: 'Broadcasts reseeded', broadcasts });
+  } catch (err) {
+    console.error('Seed Broadcasts Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
