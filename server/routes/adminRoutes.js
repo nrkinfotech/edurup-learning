@@ -46,6 +46,7 @@ const CommunicationLog = require('../models/CommunicationLog');
 const AutomationWorkflow = require('../models/AutomationWorkflow');
 const MessageTemplate = require('../models/MessageTemplate');
 const BroadcastCampaign = require('../models/BroadcastCampaign');
+const CommunicationCampaign = require('../models/CommunicationCampaign');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -10457,6 +10458,430 @@ router.post('/communications/broadcasts/seed', async (req, res) => {
     return res.json({ success: true, message: 'Broadcasts reseeded', broadcasts });
   } catch (err) {
     console.error('Seed Broadcasts Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMMUNICATIONS: CAMPAIGNS ====================
+
+const DEFAULT_CAMPAIGNS = [
+  {
+    order: 1,
+    name: 'Data Science Demo Invitation',
+    description: 'Invite leads to attend the free online demo class for Data Science course.',
+    channel: 'WhatsApp',
+    audience: 'Leads',
+    course: 'Data Science',
+    sent: 12840,
+    delivered: 11920,
+    opened: 5520,
+    clicked: 1088,
+    openRate: '46.3%',
+    clickRate: '9.1%',
+    status: 'Completed',
+    dateStr: 'Nov 26, 2026',
+    timeStr: '10:00 AM',
+    completedOn: 'Nov 26, 2026, 10:15 AM',
+    messagePreview: 'Hi {{First Name}},\n\nJoin our Free Data Science Demo Class 🎯\n📅 Date: Dec 1, 2026 | 🕒 Time: 6:00 PM | 💻 Mode: Online\nLearn the roadmap, tools, projects and career opportunities.\n✅ Limited seats. Register now!\n👉 https://edurup.com/demo'
+  },
+  {
+    order: 2,
+    name: 'Payment Reminder – Installment 2',
+    description: 'Automated multi-step reminder for upcoming 2nd installment fee due dates.',
+    channel: 'Email',
+    audience: 'Students',
+    course: 'Data Analytics',
+    sent: 6320,
+    delivered: 6080,
+    opened: 3168,
+    clicked: 693,
+    openRate: '52.1%',
+    clickRate: '11.4%',
+    status: 'Completed',
+    dateStr: 'Nov 25, 2026',
+    timeStr: '09:00 AM',
+    completedOn: 'Nov 25, 2026, 09:20 AM',
+    messagePreview: 'Hi {{First Name}},\n\nFriendly reminder that your 2nd course installment of ₹20,000 is due on Nov 28, 2026.\nComplete your payment quickly via UPI, Card or NetBanking on your Student Portal.'
+  },
+  {
+    order: 3,
+    name: 'New Batch Starting – Dec 1',
+    description: 'Broadcast announcement to warm leads regarding the December cohort launch.',
+    channel: 'WhatsApp',
+    audience: 'Leads',
+    course: 'Full Stack Developer',
+    sent: 15600,
+    delivered: 14110,
+    opened: 5616,
+    clicked: 1072,
+    openRate: '39.8%',
+    clickRate: '7.6%',
+    status: 'Completed',
+    dateStr: 'Nov 23, 2026',
+    timeStr: '05:00 PM',
+    completedOn: 'Nov 23, 2026, 05:25 PM',
+    messagePreview: 'Hi {{First Name}},\n\nOur New Batch kicks off Dec 1, 2026! Get live mentor support, hands-on projects & placement assistance.\n👉 Reserve your seat: https://edurup.com/enroll'
+  },
+  {
+    order: 4,
+    name: 'AI Workshop for College Students',
+    description: 'Campus outreach campaign inviting engineering students to the weekend AI bootcamp.',
+    channel: 'Email',
+    audience: 'College',
+    course: 'Python Full Stack',
+    sent: 8450,
+    delivered: 7980,
+    opened: 3328,
+    clicked: 1029,
+    openRate: '41.7%',
+    clickRate: '12.9%',
+    status: 'Completed',
+    dateStr: 'Nov 21, 2026',
+    timeStr: '11:00 AM',
+    completedOn: 'Nov 21, 2026, 11:30 AM',
+    messagePreview: 'Hi {{First Name}},\n\nJoin our Free Generative AI Workshop for College Students this Saturday at 11 AM IST. Includes Participation Certificate!'
+  },
+  {
+    order: 5,
+    name: 'Course Completion – Congrats!',
+    description: 'Congratulatory in-app milestone alert for learners completing 100% of modules.',
+    channel: 'In-App',
+    audience: 'Students',
+    course: 'Data Science',
+    sent: 2240,
+    delivered: 2230,
+    opened: 1753,
+    clicked: 500,
+    openRate: '78.6%',
+    clickRate: '22.4%',
+    status: 'Completed',
+    dateStr: 'Nov 20, 2026',
+    timeStr: '06:00 PM',
+    completedOn: 'Nov 20, 2026, 06:05 PM',
+    messagePreview: 'Congratulations {{First Name}}! 🎉\nYou have completed all core modules in {{Course Name}}. Apply for your final certificate & capstone review now.'
+  },
+  {
+    order: 6,
+    name: 'Internship Joining Update',
+    description: 'Orientation instructions and joining kit sent to shortlisted internship candidates.',
+    channel: 'WhatsApp',
+    audience: 'Students',
+    course: 'Data Analytics',
+    sent: 3960,
+    delivered: 3720,
+    opened: 2537,
+    clicked: 562,
+    openRate: '68.2%',
+    clickRate: '15.1%',
+    status: 'Completed',
+    dateStr: 'Nov 18, 2026',
+    timeStr: '04:00 PM',
+    completedOn: 'Nov 18, 2026, 04:18 PM',
+    messagePreview: 'Hi {{First Name}},\n\nYour Internship Joining Kit & mentor details are live! Join the onboarding call tomorrow at 10:30 AM.'
+  },
+  {
+    order: 7,
+    name: 'Assignment Submission Reminder',
+    description: 'SMS nudge sent 24 hours prior to weekly module project deadline.',
+    channel: 'SMS',
+    audience: 'Students',
+    course: 'Full Stack Developer',
+    sent: 4500,
+    delivered: 4280,
+    opened: 1498,
+    clicked: 223,
+    openRate: '35.0%',
+    clickRate: '5.2%',
+    status: 'Completed',
+    dateStr: 'Nov 16, 2026',
+    timeStr: '09:00 AM',
+    completedOn: 'Nov 16, 2026, 09:12 AM',
+    messagePreview: 'Edurup Alert: Hi {{First Name}}, Module 4 Assignment deadline is tomorrow 11:59 PM. Submit on portal: https://edurup.com/tasks'
+  },
+  {
+    order: 8,
+    name: 'Webinar: Career in Data Analytics',
+    description: 'Industry hiring trends webinar invite sent to prospective analytics learners.',
+    channel: 'Email',
+    audience: 'Leads',
+    course: 'Data Analytics',
+    sent: 9870,
+    delivered: 8920,
+    opened: 3613,
+    clicked: 785,
+    openRate: '40.5%',
+    clickRate: '8.8%',
+    status: 'Completed',
+    dateStr: 'Nov 15, 2026',
+    timeStr: '07:00 PM',
+    completedOn: 'Nov 15, 2026, 07:20 PM',
+    messagePreview: 'Hi {{First Name}},\n\nDiscover top hiring skills & salary benchmarks in Data Analytics for 2027. Save your spot for Sunday 7 PM.'
+  },
+  {
+    order: 9,
+    name: 'Limited Seats – Enroll Now',
+    description: 'Final enrollment urgency push for remaining scholarship seats in November cohort.',
+    channel: 'WhatsApp',
+    audience: 'Leads',
+    course: 'Digital Marketing',
+    sent: 18200,
+    delivered: 16780,
+    opened: 6192,
+    clicked: 1191,
+    openRate: '36.9%',
+    clickRate: '7.1%',
+    status: 'Completed',
+    dateStr: 'Nov 12, 2026',
+    timeStr: '06:00 PM',
+    completedOn: 'Nov 12, 2026, 06:35 PM',
+    messagePreview: 'Hi {{First Name}},\n\nOnly 12 seats left for the upcoming cohort with ₹5,000 early-bird scholarship! Enroll before midnight.'
+  },
+  {
+    order: 10,
+    name: 'Certificate Availability Notification',
+    description: 'In-app banner notifying eligible students that verified certificates are ready.',
+    channel: 'In-App',
+    audience: 'Students',
+    course: 'Cloud (AWS & Azure)',
+    sent: 3100,
+    delivered: 3060,
+    opened: 2518,
+    clicked: 869,
+    openRate: '82.3%',
+    clickRate: '28.4%',
+    status: 'Completed',
+    dateStr: 'Nov 10, 2026',
+    timeStr: '05:00 PM',
+    completedOn: 'Nov 10, 2026, 05:08 PM',
+    messagePreview: 'Hi {{First Name}},\n\nYour verified Course Completion Certificate is ready to download and share on LinkedIn!'
+  },
+  { order: 11, name: 'Mock Interview Drive – Dec Batch', description: 'Scheduling 1:1 mock technical interviews with industry mentors.', channel: 'WhatsApp', audience: 'Students', course: 'Full Stack Developer', sent: 4200, delivered: 3980, opened: 2100, clicked: 410, openRate: '52.8%', clickRate: '10.3%', status: 'Scheduled', dateStr: 'Dec 06, 2026', timeStr: '10:00 AM', completedOn: 'Pending', messagePreview: 'Hi {{First Name}}, Book your 1:1 Mock Interview slot for this weekend on the Placement Portal.' },
+  { order: 12, name: 'Placement Prep Bootcamp Invite', description: 'Resume review and ATS optimization session for final-month students.', channel: 'Email', audience: 'Students', course: 'Data Science', sent: 5100, delivered: 4720, opened: 2265, clicked: 390, openRate: '48.0%', clickRate: '8.3%', status: 'Completed', dateStr: 'Nov 08, 2026', timeStr: '03:00 PM', completedOn: 'Nov 08, 2026, 03:20 PM', messagePreview: 'Hi {{First Name}}, Join our ATS Resume Workshop with senior hiring managers from partner tech firms.' },
+  { order: 13, name: 'Fee Due Final Reminder – Nov', description: 'Urgent SMS reminder for overdue November fee installments.', channel: 'SMS', audience: 'Students', course: 'Python Full Stack', sent: 2800, delivered: 2650, opened: 980, clicked: 145, openRate: '37.0%', clickRate: '5.5%', status: 'Completed', dateStr: 'Nov 06, 2026', timeStr: '11:00 AM', completedOn: 'Nov 06, 2026, 11:10 AM', messagePreview: 'Edurup Notice: Kindly clear your pending Nov installment before Nov 09 to avoid late fee charges.' },
+  { order: 14, name: 'Campus Hackathon Registration', description: 'Annual 48-hour coding & analytics hackathon announcement for partner colleges.', channel: 'Email', audience: 'College', course: 'Java Full Stack', sent: 7600, delivered: 7050, opened: 2960, clicked: 612, openRate: '42.0%', clickRate: '8.7%', status: 'Scheduled', dateStr: 'Dec 08, 2026', timeStr: '09:30 AM', completedOn: 'Pending', messagePreview: 'Hi {{First Name}}, Form a team of 3 and register for the National Campus Innovation Hackathon!' },
+  { order: 15, name: 'Live SQL Doubt Clearing Session', description: 'Weekend live mentor clinic for SQL & Power BI practice modules.', channel: 'WhatsApp', audience: 'Students', course: 'Data Analytics', sent: 3420, delivered: 3250, opened: 1755, clicked: 342, openRate: '54.0%', clickRate: '10.5%', status: 'Completed', dateStr: 'Nov 04, 2026', timeStr: '05:00 PM', completedOn: 'Nov 04, 2026, 05:15 PM', messagePreview: 'Hi {{First Name}}, Got stuck on SQL Joins or Window Functions? Join today’s live mentor clinic at 7 PM!' },
+  { order: 16, name: 'Early Bird Scholarship Alert', description: 'SMS outreach to recent webinar attendees offering merit scholarship.', channel: 'SMS', audience: 'Leads', course: 'Data Science', sent: 6200, delivered: 5890, opened: 1884, clicked: 280, openRate: '32.0%', clickRate: '4.8%', status: 'Completed', dateStr: 'Nov 02, 2026', timeStr: '12:00 PM', completedOn: 'Nov 02, 2026, 12:20 PM', messagePreview: 'Edurup Scholarship: Congrats! You qualify for up to 20% fee waiver on our Dec Data Science cohort.' },
+  { order: 17, name: 'Mentor Feedback Released', description: 'In-app alert when mentors publish weekly code review grades.', channel: 'In-App', audience: 'Students', course: 'Java Full Stack', sent: 1950, delivered: 1940, opened: 1494, clicked: 420, openRate: '77.0%', clickRate: '21.6%', status: 'Completed', dateStr: 'Oct 30, 2026', timeStr: '06:30 PM', completedOn: 'Oct 30, 2026, 06:35 PM', messagePreview: 'Hi {{First Name}}, Your mentor has posted detailed feedback on your Spring Boot capstone submission.' },
+  { order: 18, name: 'Diwali Holiday Schedule Notice', description: 'Official holiday & recorded class access notice across cohorts.', channel: 'WhatsApp', audience: 'Students', course: 'All Courses', sent: 5120, delivered: 4890, opened: 3178, clicked: 210, openRate: '65.0%', clickRate: '4.3%', status: 'Completed', dateStr: 'Oct 28, 2026', timeStr: '10:00 AM', completedOn: 'Oct 28, 2026, 10:15 AM', messagePreview: 'Warm wishes from Edurup Learning! Live classes pause Oct 31–Nov 1; recorded lessons remain 24/7.' },
+  { order: 19, name: 'Cloud Architecture Masterclass', description: 'Guest session by AWS Solutions Architect on serverless scaling.', channel: 'Email', audience: 'Leads', course: 'Cloud (AWS & Azure)', sent: 4800, delivered: 4410, opened: 1764, clicked: 350, openRate: '40.0%', clickRate: '7.9%', status: 'Completed', dateStr: 'Oct 25, 2026', timeStr: '04:00 PM', completedOn: 'Oct 25, 2026, 04:15 PM', messagePreview: 'Hi {{First Name}}, Learn production cloud deployment patterns from a Principal AWS Architect this Sunday.' },
+  { order: 20, name: 'Attendance Recovery Nudge', description: 'SMS check-in for students with attendance below 75% in past 14 days.', channel: 'SMS', audience: 'Students', course: 'Digital Marketing', sent: 1450, delivered: 1390, opened: 556, clicked: 92, openRate: '40.0%', clickRate: '6.6%', status: 'Completed', dateStr: 'Oct 22, 2026', timeStr: '02:00 PM', completedOn: 'Oct 22, 2026, 02:10 PM', messagePreview: 'Hi {{First Name}}, We missed you in class this week! Catch up with recorded sessions so you stay on track.' },
+  { order: 21, name: 'Year-End Placement Drive', description: 'Scheduled notification for upcoming December campus & virtual hiring drive.', channel: 'WhatsApp', audience: 'Students', course: 'All Courses', sent: 3600, delivered: 0, opened: 0, clicked: 0, openRate: '0.0%', clickRate: '0.0%', status: 'Scheduled', dateStr: 'Dec 10, 2026', timeStr: '11:00 AM', completedOn: 'Scheduled', messagePreview: 'Hi {{First Name}}, 18 hiring partners are onboarding interns this month. Update your placement profile now!' },
+  { order: 22, name: 'Portfolio Project Showcase', description: 'Email showcase inviting alumni & leads to review top student capstones.', channel: 'Email', audience: 'College', course: 'Full Stack Developer', sent: 5300, delivered: 4920, opened: 1918, clicked: 440, openRate: '39.0%', clickRate: '8.9%', status: 'Completed', dateStr: 'Oct 18, 2026', timeStr: '01:00 PM', completedOn: 'Oct 18, 2026, 01:15 PM', messagePreview: 'Hi {{First Name}}, Explore real full-stack & analytics apps built by our recent graduates!' },
+  { order: 23, name: 'Quiz Leaderboard Unlocked', description: 'Weekly SMS summary for top 20% performers across assessment quizzes.', channel: 'SMS', audience: 'Students', course: 'Python Full Stack', sent: 2100, delivered: 2010, opened: 804, clicked: 125, openRate: '40.0%', clickRate: '6.2%', status: 'Completed', dateStr: 'Oct 15, 2026', timeStr: '05:30 PM', completedOn: 'Oct 15, 2026, 05:38 PM', messagePreview: 'Congrats {{First Name}}! You ranked in the Top 15% of this week’s Python Quiz Leaderboard.' },
+  { order: 24, name: 'Demo Feedback & Next Steps', description: 'Follow-up WhatsApp check-in sent 2 hours after free demo attendance.', channel: 'WhatsApp', audience: 'Leads', course: 'Data Science', sent: 4840, delivered: 4510, opened: 2255, clicked: 495, openRate: '50.0%', clickRate: '11.0%', status: 'Completed', dateStr: 'Oct 12, 2026', timeStr: '08:00 PM', completedOn: 'Oct 12, 2026, 08:15 PM', messagePreview: 'Hi {{First Name}}, Thanks for attending today’s demo! Reply with your questions or book a 1:1 counselor call.' }
+];
+
+// @route   GET /api/admin/communications/campaigns
+// @desc    Get campaigns dashboard KPIs, channel counts & list
+router.get('/communications/campaigns', async (req, res) => {
+  try {
+    const existingCount = await CommunicationCampaign.countDocuments();
+    if (existingCount === 0) {
+      await CommunicationCampaign.insertMany(DEFAULT_CAMPAIGNS);
+    }
+
+    const { channel, course, audience, status, search } = req.query;
+    const allDocs = await CommunicationCampaign.find().sort({ order: 1 });
+
+    const channelCounts = {
+      all: allDocs.length,
+      WhatsApp: allDocs.filter(c => c.channel === 'WhatsApp').length,
+      Email: allDocs.filter(c => c.channel === 'Email').length,
+      SMS: allDocs.filter(c => c.channel === 'SMS').length,
+      'In-App': allDocs.filter(c => c.channel === 'In-App').length
+    };
+
+    const filter = {};
+    if (channel && channel !== 'All') filter.channel = channel;
+    if (course && course !== 'All Courses') filter.course = course;
+    if (audience && audience !== 'All Audiences') filter.audience = audience;
+    if (status && status !== 'All Status') filter.status = status;
+    if (search && search.trim()) {
+      const q = search.trim();
+      filter.$or = [
+        { name: { $regex: q, $options: 'i' } },
+        { channel: { $regex: q, $options: 'i' } },
+        { course: { $regex: q, $options: 'i' } },
+        { audience: { $regex: q, $options: 'i' } }
+      ];
+    }
+
+    const campaigns = await CommunicationCampaign.find(filter).sort({ order: 1 });
+    const totalCount = allDocs.length;
+    const completedCount = allDocs.filter(c => c.status === 'Completed').length;
+    const scheduledCount = allDocs.filter(c => c.status === 'Scheduled').length;
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalCampaigns: totalCount,
+        completedCampaigns: completedCount,
+        completedPct: totalCount ? `${((completedCount / totalCount) * 100).toFixed(1)}%` : '0.0%',
+        scheduledCampaigns: scheduledCount,
+        scheduledPct: totalCount ? `${((scheduledCount / totalCount) * 100).toFixed(1)}%` : '0.0%',
+        messagesSent: '1,24,500',
+        delivered: '1,12,780',
+        deliveredPct: '90.6%',
+        opened: '42,180',
+        openedPct: '37.4%',
+        clicked: '8,950',
+        clickedPct: '8.0%'
+      },
+      channelCounts,
+      campaigns
+    });
+  } catch (err) {
+    console.error('Get Campaigns Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_CAMPAIGNS });
+  }
+});
+
+// @route   POST /api/admin/communications/campaigns/create
+// @desc    Create a new communication campaign
+router.post('/communications/campaigns/create', async (req, res) => {
+  try {
+    const { name, description, channel, audience, course, sent, status, messagePreview } = req.body;
+    const sentCount = Number(sent) || 2500;
+    const isScheduled = status === 'Scheduled';
+    const deliveredCount = isScheduled ? 0 : Math.round(sentCount * 0.94);
+    const openedCount = isScheduled ? 0 : Math.round(deliveredCount * 0.45);
+    const clickedCount = isScheduled ? 0 : Math.round(deliveredCount * 0.11);
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+    const created = await CommunicationCampaign.create({
+      order: 1,
+      name: name || 'New Communication Campaign',
+      description: description || 'Targeted multi-channel communication campaign.',
+      channel: channel || 'WhatsApp',
+      audience: audience || 'Students',
+      course: course || 'All Courses',
+      sent: sentCount,
+      delivered: deliveredCount,
+      opened: openedCount,
+      clicked: clickedCount,
+      openRate: isScheduled ? '0.0%' : '45.0%',
+      clickRate: isScheduled ? '0.0%' : '11.0%',
+      status: status || 'Completed',
+      dateStr,
+      timeStr,
+      completedOn: isScheduled ? 'Scheduled' : `${dateStr}, ${timeStr}`,
+      messagePreview: messagePreview || 'Hi {{First Name}},\n\nStay tuned for upcoming updates from Edurup Learning!'
+    });
+
+    const all = await CommunicationCampaign.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const campaigns = await CommunicationCampaign.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Campaign "${created.name}" created!`, campaign: created, campaigns });
+  } catch (err) {
+    console.error('Create Campaign Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/communications/campaigns/:id/duplicate
+// @desc    Duplicate an existing campaign
+router.post('/communications/campaigns/:id/duplicate', async (req, res) => {
+  try {
+    const src = await CommunicationCampaign.findById(req.params.id);
+    if (!src) return res.status(404).json({ success: false, message: 'Campaign not found' });
+
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+    const timeStr = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+    const dup = await CommunicationCampaign.create({
+      order: 1,
+      name: `${src.name} (Copy)`,
+      description: src.description,
+      channel: src.channel,
+      audience: src.audience,
+      course: src.course,
+      sent: src.sent,
+      delivered: 0,
+      opened: 0,
+      clicked: 0,
+      openRate: '0.0%',
+      clickRate: '0.0%',
+      status: 'Scheduled',
+      dateStr,
+      timeStr,
+      completedOn: 'Scheduled',
+      messagePreview: src.messagePreview
+    });
+
+    const all = await CommunicationCampaign.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const campaigns = await CommunicationCampaign.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Duplicated "${src.name}"`, campaign: dup, campaigns });
+  } catch (err) {
+    console.error('Duplicate Campaign Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/communications/campaigns/:id
+// @desc    Update a campaign
+router.put('/communications/campaigns/:id', async (req, res) => {
+  try {
+    const camp = await CommunicationCampaign.findById(req.params.id);
+    if (!camp) return res.status(404).json({ success: false, message: 'Campaign not found' });
+
+    const { name, description, channel, audience, course, status, messagePreview } = req.body;
+    if (name !== undefined) camp.name = name;
+    if (description !== undefined) camp.description = description;
+    if (channel !== undefined) camp.channel = channel;
+    if (audience !== undefined) camp.audience = audience;
+    if (course !== undefined) camp.course = course;
+    if (status !== undefined) camp.status = status;
+    if (messagePreview !== undefined) camp.messagePreview = messagePreview;
+
+    await camp.save();
+    const campaigns = await CommunicationCampaign.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Updated "${camp.name}"`, campaign: camp, campaigns });
+  } catch (err) {
+    console.error('Update Campaign Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/communications/campaigns/:id
+// @desc    Delete a campaign
+router.delete('/communications/campaigns/:id', async (req, res) => {
+  try {
+    const deleted = await CommunicationCampaign.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ success: false, message: 'Campaign not found' });
+
+    const all = await CommunicationCampaign.find().sort({ order: 1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const campaigns = await CommunicationCampaign.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Deleted "${deleted.name}"`, campaigns });
+  } catch (err) {
+    console.error('Delete Campaign Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/communications/campaigns/seed
+// @desc    Reset and reseed default campaigns
+router.post('/communications/campaigns/seed', async (req, res) => {
+  try {
+    await CommunicationCampaign.deleteMany({});
+    const campaigns = await CommunicationCampaign.insertMany(DEFAULT_CAMPAIGNS);
+    return res.json({ success: true, message: 'Campaigns reseeded', campaigns });
+  } catch (err) {
+    console.error('Seed Campaigns Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
