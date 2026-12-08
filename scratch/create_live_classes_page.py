@@ -1,2086 +1,1378 @@
-html_content = """<!doctype html>
+import os
+
+HTML_CONTENT = """<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Live Classes | Data Analytics Internship | Edurup Learning</title>
-  <meta name="description" content="Attend live interactive sessions, ask questions and learn directly from industry experts.">
-  <link rel="canonical" href="https://www.eduruplearning.com/live-classes.html">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Classes | Learning Management | Edurup Learning</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
-    /* -------------------------------------------------------------
-       BASE & RESET
-    -------------------------------------------------------------- */
-    *, *::before, *::after {
+    :root {
+      --bg-sidebar: #0B132B;
+      --bg-body: #F4F7FC;
+      --card-bg: #FFFFFF;
+      --border: #E2E8F0;
+      --border-light: #F1F5F9;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --text-sub: #94A3B8;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-light: #EFF6FF;
+      --success: #16A34A;
+      --success-light: #DCFCE7;
+    }
+
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-    }
-
-    :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-light: #eff6ff;
-      --primary-border: #bfdbfe;
-      --bg-dark: #0b1329;
-      --bg-body: #f8fafc;
-      --card-bg: #ffffff;
-      --border-color: #e2e8f0;
-      --border-light: #f1f5f9;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --text-light: #94a3b8;
-      --success: #10b981;
-      --success-light: #dcfce7;
-      --success-text: #166534;
-      --danger: #ef4444;
-      --danger-hover: #dc2626;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --radius-xl: 20px;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-body);
+      background: var(--bg-body);
       color: var(--text-main);
-      min-height: 100vh;
       display: flex;
-      flex-direction: column;
+      min-height: 100vh;
       overflow-x: hidden;
     }
 
-    /* -------------------------------------------------------------
-       LAYOUT STRUCTURE (SIDEBAR + MAIN)
-    -------------------------------------------------------------- */
-    .lc-layout {
-      display: flex;
-      min-height: 100vh;
-      width: 100%;
-    }
-
-    /* SIDEBAR */
-    .lc-sidebar {
-      width: 250px;
-      background-color: var(--bg-dark);
-      color: #94a3b8;
-      flex-shrink: 0;
+    main.main-content {
+      flex: 1;
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      background: var(--bg-body);
+    }
+
+    /* ---------------- TOP NAVBAR ---------------- */
+    .top-header {
+      background: #FFFFFF;
+      height: 68px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      height: 100vh;
-      overflow-y: auto;
-      padding: 20px 14px;
-      z-index: 100;
+      z-index: 40;
     }
 
-    .lc-sidebar::-webkit-scrollbar {
-      width: 5px;
-    }
-    .lc-sidebar::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 4px;
-    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
 
-    .lc-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 4px 8px 20px 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 16px;
-      text-decoration: none;
-    }
-    .lc-brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-    }
-    .lc-brand span {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: -0.2px;
-    }
-
-    .lc-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }}
-
-    .lc-nav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 10px;
-      color: #94a3b8;
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .lc-nav-item:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.06);
-    }
-    .lc-nav-item.active {
-      background: #2563eb;
-      color: #ffffff;
-      font-weight: 700;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
-    }
-
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .nav-icon {
-      font-size: 16px;
-      width: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Submenu groups */
-    .lc-nav-group {
-      display: flex;
-      flex-direction: column;
-    }
-    .lc-nav-group-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 10px;
-      color: #cbd5e1;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .lc-nav-group-header:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #ffffff;
-    }
-    .nav-chevron {
-      font-size: 11px;
-      transition: transform 0.2s ease;
-    }
-    .lc-nav-group.open .nav-chevron {
-      transform: rotate(180deg);
-    }
-
-    .lc-nav-submenu {
+    .mobile-toggle-btn {
       display: none;
-      flex-direction: column;
-      gap: 2px;
-      padding-left: 28px;
-      margin-top: 2px;
-      margin-bottom: 6px;
-    }
-    .lc-nav-group.open .lc-nav-submenu {
-      display: flex;
-    }
-
-    .lc-sub-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      color: #94a3b8;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.15s;
-    }
-    .lc-sub-item:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.06);
-    }
-    .lc-sub-item.active {
-      background: #2563eb;
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    /* MAIN CONTAINER */
-    .lc-main-container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
-      max-width: calc(100% - 250px);
-    }
-
-    /* TOP SEARCH BAR (MATCHING MOCKUP) */
-    .lc-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 32px;
-      background-color: var(--card-bg);
-      border-bottom: 1px solid var(--border-color);
-      gap: 20px;
-    }
-    .lc-search-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 8px 14px;
-      width: 440px;
-      max-width: 100%;
-    }
-    .lc-search-icon {
-      font-size: 14px;
-      color: #64748b;
-    }
-    .lc-search-input {
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 0.85rem;
-      color: var(--text-main);
-      width: 100%;
-    }
-    .lc-topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-    }
-    .lc-notif-btn {
-      position: relative;
       background: none;
-      border: none;
-      font-size: 18px;
-      cursor: pointer;
-      color: #475569;
-    }
-    .lc-notif-badge {
-      position: absolute;
-      top: -2px;
-      right: -2px;
-      width: 7px;
-      height: 7px;
-      background: #ef4444;
-      border-radius: 50%;
-    }
-    .lc-user-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .lc-user-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #8b5cf6;
-      color: #ffffff;
-      font-size: 0.85rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .lc-user-info {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.2;
-    }
-    .lc-user-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .lc-user-role {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    /* HEADER & BREADCRUMB */
-    .lc-header {
-      padding: 20px 32px 14px 32px;
-      background-color: var(--card-bg);
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .lc-header-left {
-      flex: 1;
-      min-width: 280px;
-    }
-    .lc-breadcrumb {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .lc-breadcrumb a {
-      color: var(--primary);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .lc-breadcrumb a:hover {
-      text-decoration: underline;
-    }
-    .lc-breadcrumb-sep {
-      color: #cbd5e1;
-      font-size: 11px;
-    }
-    .lc-page-title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--text-main);
-      letter-spacing: -0.4px;
-      margin-bottom: 4px;
-    }
-    .lc-page-desc {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-    }
-
-    /* COURSE SELECTOR PILL (TOP RIGHT) */
-    .course-selector-pill {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      cursor: pointer;
-    }
-    .course-selector-icon {
-      width: 36px;
-      height: 36px;
+      border: 1px solid var(--border);
       border-radius: 8px;
-      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-    .course-selector-name {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-    .course-selector-sub {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    /* SUB TABS BAR */
-    .lc-tabs-bar {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      padding: 0 32px;
-      background: var(--card-bg);
-      border-bottom: 1px solid var(--border-color);
-    }
-    .lc-tab-item {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      padding: 12px 4px 14px 4px;
-      cursor: pointer;
-      position: relative;
-      text-decoration: none;
-      transition: color 0.15s ease;
-    }
-    .lc-tab-item:hover {
-      color: var(--text-main);
-    }
-    .lc-tab-item.active {
-      color: var(--primary);
-    }
-    .lc-tab-item.active::after {
-      content: '';
-      position: absolute;
-      bottom: -1px;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background-color: var(--primary);
-      border-radius: 2px 2px 0 0;
-    }
-
-    /* BODY WRAPPER */
-    .lc-content-body {
-      padding: 24px 32px 40px 32px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    /* -------------------------------------------------------------
-       ROW 1: TOP 3 CARDS (NEXT CLASS, PROGRESS, UPCOMING)
-    -------------------------------------------------------------- */
-    .top-cards-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 20px;
-    }
-    .top-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    /* CARD 1: NEXT LIVE CLASS */
-    .tc-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 12px;
-    }
-    .tc-header-icon {
-      font-size: 16px;
-      color: var(--primary);
-    }
-    .next-class-time {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-    .next-class-topic {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 2px;
-    }
-    .next-class-module {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-    .next-class-mentor-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .mentor-avatar-img {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-    .mentor-name {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.2;
-    }
-    .mentor-role {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-    .btn-join-live {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      background: var(--primary);
-      color: #ffffff;
-      font-size: 0.88rem;
-      font-weight: 700;
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .btn-join-live:hover {
-      background: var(--primary-hover);
-    }
-
-    /* CARD 2: COURSE PROGRESS */
-    .cp-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .cp-link {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--primary);
-      text-decoration: none;
-    }
-    .cp-link:hover {
-      text-decoration: underline;
-    }
-    .cp-circle-row {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .donut-progress-box {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: conic-gradient(#2563eb 0% 60%, #e2e8f0 60% 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .donut-inner {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-    .cp-text-wrap {
-      flex: 1;
-    }
-    .cp-text-main {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-    .cp-bar-wrap {
-      width: 100%;
-      height: 6px;
-      background: #e2e8f0;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .cp-bar-fill {
-      width: 60%;
-      height: 100%;
-      background: #10b981;
-      border-radius: 10px;
-    }
-    .cp-stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-    }
-    .cp-stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
-      padding: 8px 4px;
-      text-align: center;
-    }
-    .cp-stat-num {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 2px;
-    }
-    .cp-stat-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    /* CARD 3: UPCOMING CLASSES (NEXT 7 DAYS) */
-    .uc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .uc-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-light);
-    }
-    .uc-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-    .uc-date-box {
       width: 38px;
       height: 38px;
-      border-radius: 8px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      display: flex;
-      flex-direction: column;
+      font-size: 16px;
+      color: var(--text-main);
+      cursor: pointer;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      line-height: 1.1;
-    }
-    .uc-month {
-      font-size: 0.62rem;
-      font-weight: 800;
-      color: #2563eb;
-      text-transform: uppercase;
-    }
-    .uc-day {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: #1e3a8a;
-    }
-    .uc-details {
-      flex: 1;
-      min-width: 0;
-    }
-    .uc-title {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .uc-time {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-    .badge-today {
-      background: #dcfce7;
-      color: #166534;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-    .btn-uc-join {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #2563eb;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .btn-uc-join:hover {
-      background: #2563eb;
-      color: #ffffff;
-    }
-    .badge-upcoming {
-      background: #f1f5f9;
-      color: #64748b;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
     }
 
-    /* -------------------------------------------------------------
-       ROW 2: INTERACTIVE LIVE CLASSROOM + LIVE CHAT SIDEBAR
-    -------------------------------------------------------------- */
-    .classroom-split-grid {
+    .search-bar-wrap { position: relative; width: 440px; max-width: 100%; }
+    .search-bar-wrap i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+    .search-bar-wrap input {
+      width: 100%;
+      padding: 10px 16px 10px 42px;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #F1F5F9;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .header-right { display: flex; align-items: center; gap: 18px; }
+    .header-icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: #FFFFFF;
+    }
+    .notif-dot {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #EF4444;
+      border: 2px solid #FFFFFF;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 10px;
+    }
+
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366F1, #4F46E5);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-info { line-height: 1.25; }
+    .user-info .name { font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+    .user-info .role { font-size: 11px; font-weight: 500; color: var(--text-muted); }
+
+    /* ---------------- PAGE CONTENT ---------------- */
+    .page-content {
+      padding: 18px 26px 48px;
+      max-width: 1580px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .breadcrumbs a {
+      color: var(--text-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .breadcrumbs .sep { font-size: 10px; color: var(--text-sub); }
+    .breadcrumbs .current { color: var(--primary); font-weight: 600; }
+
+    .header-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-box { display: flex; align-items: flex-start; gap: 12px; }
+    .page-icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #EFF6FF;
+      color: #2563EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .page-title-text h1 { font-size: 22px; font-weight: 800; color: var(--text-main); line-height: 1.2; }
+    .page-title-text p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    .title-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-range-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .date-range-pill select {
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    /* ---------------- 4 KPI CARDS ---------------- */
+    .kpi-grid-4 {
       display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 20px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 1180px) { .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 580px) { .kpi-grid-4 { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .kpi-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .kpi-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .kpi-blue { background: #DBEAFE; color: #2563EB; }
+    .kpi-green { background: #DCFCE7; color: #16A34A; }
+    .kpi-purple { background: #F3E8FF; color: #7C3AED; }
+    .kpi-orange { background: #FFEDD5; color: #EA580C; }
+
+    .kpi-val { font-size: 22px; font-weight: 800; color: var(--text-main); line-height: 1.15; }
+    .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+
+    .kpi-delta {
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: #DCFCE7;
+      color: #15803D;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16A34A;
+      box-shadow: 0 0 0 4px #DCFCE7;
+    }
+
+    /* ---------------- MAIN 2-COLUMN WORKSPACE ---------------- */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.85fr 1fr;
+      gap: 16px;
       align-items: start;
     }
 
-    /* LIVE CLASSROOM SCREEN (LEFT) */
-    .classroom-box {
-      background: #0b1329;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
+    @media (max-width: 1220px) { .workspace-grid { grid-template-columns: 1fr; } }
+
+    .left-col {
       display: flex;
       flex-direction: column;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      gap: 14px;
+      min-width: 0;
     }
-    .classroom-top-header {
-      background: rgba(15, 23, 42, 0.95);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 12px 18px;
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Status Tabs */
+    .status-tabs {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .st-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .st-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Panel Card */
+    .panel-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 17px 19px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: #ffffff;
-      font-size: 0.85rem;
+      gap: 10px;
+      margin-bottom: 13px;
+      flex-wrap: wrap;
     }
-    .cr-title-row {
+
+    .card-title {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      font-size: 15px;
       font-weight: 800;
+      color: var(--text-main);
     }
-    .live-pulse-badge {
+
+    .card-title i { color: var(--primary); }
+
+    .table-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-search {
+      position: relative;
+      width: 210px;
+    }
+
+    .mini-search i {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+
+    .mini-search input {
+      width: 100%;
+      padding: 7px 10px 7px 30px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      background: #FAFBFD;
+      outline: none;
+    }
+
+    .btn-filter {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: #ef4444;
-      color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      gap: 6px;
     }
-    .live-dot {
-      width: 6px;
-      height: 6px;
-      background: #ffffff;
-      border-radius: 50%;
-      animation: pulse 1.5s infinite;
+
+    /* Classes Table */
+    .table-wrap { overflow-x: auto; }
+    .lc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
     }
-    @keyframes pulse {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.3); }
-      100% { opacity: 1; transform: scale(1); }
+
+    .lc-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      background: #FAFBFD;
+      white-space: nowrap;
     }
-    .cr-stats-row {
+
+    .lc-table td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .date-cell {
       display: flex;
       align-items: center;
       gap: 14px;
-      color: #94a3b8;
-      font-size: 0.78rem;
-    }
-    .cr-stat-item {
-      display: flex;
-      align-items: center;
-      gap: 5px;
     }
 
-    /* Video stream area */
-    .classroom-stream-area {
-      position: relative;
-      width: 100%;
-      background: #000000;
-      overflow: hidden;
+    .day-blk strong { display: block; font-size: 12px; font-weight: 800; color: var(--text-main); }
+    .day-blk span { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+    .time-blk {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-main);
+      font-weight: 600;
     }
-    .stream-img {
-      width: 100%;
-      height: auto;
-      display: block;
-      object-fit: cover;
+    .time-blk small { display: block; color: var(--text-muted); font-weight: 500; font-size: 11px; }
+
+    .course-cell {
+      display: flex;
+      align-items: center;
+      gap: 9px;
     }
 
-    /* Bottom Meeting Controls Bar */
-    .classroom-controls-bar {
-      background: rgba(15, 23, 42, 0.95);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 10px 18px;
+    .c-badge-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #EFF6FF;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
     }
-    .ctrl-group-left {
+
+    .batch-pill {
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .faculty-cell {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      font-weight: 600;
     }
-    .ctrl-group-center {
+
+    .fac-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #60A5FA, #2563EB);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-view-row {
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-view-row:hover { background: #EFF6FF; color: var(--primary); border-color: #BFDBFE; }
+
+    /* Class Calendar 7-day Strip */
+    .cal-grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) { .cal-grid-7 { grid-template-columns: repeat(4, 1fr); } }
+
+    .cal-day-card {
+      border: 1px solid var(--border-light);
+      background: #FAFBFD;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cal-day-card.active {
+      background: #EFF6FF;
+      border-color: #93C5FD;
+    }
+
+    .cal-dow { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .cal-num { font-size: 16px; font-weight: 800; color: var(--text-main); margin: 2px 0 0; }
+    .cal-mon { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin: 6px auto 0;
+    }
+
+    /* Quick Actions */
+    .qa-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .qa-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FAFBFD;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: all 0.15s;
+    }
+
+    .qa-btn:hover { background: #EFF6FF; border-color: #93C5FD; color: var(--primary); }
+    .qa-btn i { color: var(--primary); }
+
+    /* Live Class Status Donut */
+    .donut-layout {
       display: flex;
       align-items: center;
       gap: 18px;
     }
-    .ctrl-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      transform: translateY(-1px);
-    }
-    .ctrl-btn.active {
-      background: #2563eb;
-      border-color: #3b82f6;
-    }
-    .btn-leave-class {
-      background: #ef4444;
-      border: 1px solid #ef4444;
-      color: #ffffff;
-      padding: 7px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .btn-leave-class:hover {
-      background: #dc2626;
-    }
 
-    /* LIVE CHAT SIDEBAR (RIGHT) */
-    .chat-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      height: 100%;
-      min-height: 400px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      overflow: hidden;
-    }
-    .chat-tabs-bar {
-      display: flex;
-      border-bottom: 1px solid var(--border-color);
-      background: #fafafa;
-    }
-    .chat-tab-btn {
-      flex: 1;
-      background: none;
-      border: none;
-      padding: 12px 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      cursor: pointer;
+    .donut-box {
       position: relative;
+      width: 114px;
+      height: 114px;
+      flex-shrink: 0;
     }
-    .chat-tab-btn.active {
-      color: var(--primary);
-      background: #ffffff;
-    }
-    .chat-tab-btn.active::after {
-      content: '';
+
+    .donut-center {
       position: absolute;
-      bottom: -1px;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: var(--primary);
-    }
-
-    .chat-messages-container {
-      flex: 1;
-      padding: 14px 16px;
-      overflow-y: auto;
-      max-height: 300px;
+      inset: 0;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-    }
-    .chat-messages-container::-webkit-scrollbar {
-      width: 4px;
-    }
-    .chat-messages-container::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
-
-    .chat-msg-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
-    .chat-avatar {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #e0e7ff;
-      color: #3730a3;
-      font-size: 0.72rem;
-      font-weight: 800;
-      display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      object-fit: cover;
-    }
-    .chat-msg-body {
-      flex: 1;
-    }
-    .chat-author-line {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 2px;
-    }
-    .chat-author-name {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-    .chat-author-name.mentor {
-      color: #2563eb;
-    }
-    .chat-timestamp {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-    }
-    .chat-text {
-      font-size: 0.8rem;
-      color: #334155;
-      line-height: 1.35;
+      pointer-events: none;
     }
 
-    .chat-input-bar {
-      border-top: 1px solid var(--border-color);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #ffffff;
-    }
-    .chat-text-input {
-      flex: 1;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.82rem;
-      outline: none;
-      font-family: inherit;
-    }
-    .chat-text-input:focus {
-      border-color: #3b82f6;
-    }
-    .btn-chat-send {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: var(--primary);
-      border: none;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 14px;
-      transition: background 0.15s;
-      flex-shrink: 0;
-    }
-    .btn-chat-send:hover {
-      background: var(--primary-hover);
-    }
+    .donut-center strong { font-size: 18px; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+    .donut-center span { font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
 
-    /* -------------------------------------------------------------
-       ROW 3: BOTTOM 3 CARDS (MATERIALS, DETAILS, NEXT CLASS)
-    -------------------------------------------------------------- */
-    .bottom-cards-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 20px;
-    }
-    .bottom-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    .donut-legend {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 9px;
     }
 
-    /* Materials list */
-    .materials-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .mat-item-row {
+    .leg-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      background: #f8fafc;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
+      font-size: 12.5px;
     }
-    .mat-item-left {
+
+    .leg-lbl { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-weight: 600; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .leg-val { font-weight: 800; color: var(--text-main); }
+
+    /* Promo Banner Card */
+    .promo-card {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      border-radius: 14px;
+      padding: 18px;
+      color: #FFFFFF;
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-width: 0;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
     }
-    .mat-badge-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 800;
-      flex-shrink: 0;
-    }
-    .mat-badge-pdf {
-      background: #fee2e2;
-      color: #dc2626;
-    }
-    .mat-badge-xlsx {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .mat-details {
-      min-width: 0;
-    }
-    .mat-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 170px;
-    }
-    .mat-size {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-    .btn-mat-download {
+
+    .promo-card h3 { font-size: 16px; font-weight: 800; line-height: 1.25; margin-bottom: 5px; }
+    .promo-card p { font-size: 11.5px; opacity: 0.9; line-height: 1.4; margin-bottom: 12px; }
+
+    .btn-promo {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: #ffffff;
-      border: 1px solid var(--primary-border);
-      color: var(--primary);
-      font-size: 0.74rem;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      text-decoration: none;
       cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-mat-download:hover {
-      background: #eff6ff;
     }
 
-    /* Class Details Meta */
-    .details-meta-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .dm-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 0.8rem;
-    }
-    .dm-icon {
-      font-size: 14px;
-      color: var(--primary);
-      margin-top: 1px;
-      flex-shrink: 0;
-    }
-    .dm-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-    .dm-val {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    /* Card 3: Next class + Have a question */
-    .nc-top-part {
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-light);
-      margin-bottom: 14px;
-    }
-    .nc-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .btn-calendar {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      color: var(--primary);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-calendar:hover {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-    }
-
-    .have-question-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.15s;
-    }
-    .have-question-box:hover {
-      background: #dbeafe;
-    }
-    .hq-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #2563eb;
-      color: #ffffff;
+    .promo-graphic {
+      width: 66px;
+      height: 66px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 28px;
       flex-shrink: 0;
     }
-    .hq-text h5 {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #1e3a8a;
-      margin-bottom: 1px;
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
     }
-    .hq-text p {
-      font-size: 0.72rem;
-      color: #1e40af;
-      line-height: 1.25;
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    /* -------------------------------------------------------------
-       RESPONSIVE BREAKPOINTS
-    -------------------------------------------------------------- */
-    @media (max-width: 1200px) {
-      .classroom-split-grid {
-        grid-template-columns: 1fr;
-      }
-      .top-cards-grid, .bottom-cards-grid {
-        grid-template-columns: 1fr;
-      }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 10px;
     }
+    .modal-head h3 { font-size: 16px; font-weight: 800; }
+    .modal-close { background: none; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; }
 
-    @media (max-width: 1024px) {
-      .lc-sidebar {
-        display: none;
-      }
-      .lc-main-container {
-        max-width: 100%;
-      }
-      .lc-topbar, .lc-header, .lc-tabs-bar, .lc-content-body {
-        padding-left: 18px;
-        padding-right: 18px;
-      }
-      .lc-search-box {
-        width: 100%;
-      }
+    .f-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .m-field { display: flex; flex-direction: column; gap: 5px; }
+    .m-field label { font-size: 11.5px; font-weight: 700; }
+    .m-field input, .m-field select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      outline: none;
     }
   </style>
 </head>
 <body>
 
-  <div class="lc-layout">
-    
-    <!-- -----------------------------------------------------------
-         LEFT SIDEBAR NAVIGATION
-    ------------------------------------------------------------ -->
-    <aside class="lc-sidebar">
-      <a href="dashboard.html" class="lc-brand">
-        <img src="assets/logo.png" alt="Edurup Learning">
-        <span>Edurup Learning</span>
-      </a>
+  <!-- ================= SIDEBAR PLACEHOLDER ================= -->
+  <aside class="sidebar" id="adminSidebar">
+    <!-- Populated by scratch/unify_admin_sidebar.py -->
+  </aside>
 
-      <nav class="lc-nav">
-        <!-- 1. Dashboard -->
-        <a href="dashboard.html" class="lc-nav-item">
-          <div class="nav-left">
-            <span class="nav-icon">🏠</span>
-            <span>Dashboard</span>
-          </div>
-        </a>
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="main-content">
 
-        <!-- 2. Learning Dropdown (Expanded) -->
-        <div class="lc-nav-group open">
-          <div class="lc-nav-group-header" onclick="toggleNavGroup(this)">
-            <div class="nav-left">
-              <span class="nav-icon">📖</span>
-              <span>Learning</span>
-            </div>
-            <span class="nav-chevron">⌄</span>
+    <!-- TOP NAVBAR -->
+    <header class="top-header">
+      <div class="header-left">
+        <button class="mobile-toggle-btn" onclick="toggleSidebarMobile()" aria-label="Toggle Sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="search-bar-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="topSearchInput" placeholder="Search students, courses, or anything..." onkeyup="onSearch(this.value)">
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="header-icon-btn" onclick="showToast('12 upcoming live classes scheduled this week')" title="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span class="notif-dot"></span>
+        </button>
+
+        <div class="user-profile" onclick="showToast('Signed in as Admin (Super Admin)')">
+          <div class="user-avatar">AD</div>
+          <div class="user-info">
+            <div class="name">Admin</div>
+            <div class="role">Super Admin</div>
           </div>
-          <div class="lc-nav-submenu">
-            <a href="recorded-classes.html" class="lc-sub-item">
-              <span>📹</span> Recorded Classes
-            </a>
-            <a href="live-classes.html" class="lc-sub-item active">
-              <span>🔴</span> Live Classes
-            </a>
-            <a href="javascript:void(0);" onclick="alert('Quizzes are updated after each live session!')" class="lc-sub-item">
-              <span>📝</span> Quizzes
-            </a>
-            <a href="javascript:void(0);" onclick="alert('Course resources, datasets and code files are ready for download.')" class="lc-sub-item">
-              <span>📁</span> Resources
-            </a>
+          <i class="fa-solid fa-chevron-down" style="font-size:11px; color:var(--text-muted); margin-left:4px;"></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <div class="page-content">
+
+      <!-- BREADCRUMBS -->
+      <div class="breadcrumbs">
+        <a href="admin-dashboard.html"><i class="fa-solid fa-house"></i></a>
+        <span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+        <a href="admin-courses.html">Learning Management</a>
+        <span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
+        <span class="current">Live Classes</span>
+      </div>
+
+      <!-- HEADER BAR -->
+      <div class="header-title-bar">
+        <div class="page-title-box">
+          <div class="page-icon-badge">
+            <i class="fa-solid fa-tower-broadcast"></i>
+          </div>
+          <div class="page-title-text">
+            <h1>Live Classes</h1>
+            <p>Schedule, manage and monitor live classes across all courses</p>
           </div>
         </div>
 
-        <!-- 3. Projects Dropdown -->
-        <div class="lc-nav-group">
-          <div class="lc-nav-group-header" onclick="toggleNavGroup(this)">
-            <div class="nav-left">
-              <span class="nav-icon">💼</span>
-              <span>Projects</span>
-            </div>
-            <span class="nav-chevron">⌄</span>
+        <div class="title-actions">
+          <div class="date-range-pill">
+            <i class="fa-regular fa-calendar" style="color:var(--text-muted);"></i>
+            <select onchange="showToast('Week selected: ' + this.value)">
+              <option>Mon, 01 Dec 2026 - Sun, 07 Dec 2026</option>
+              <option>Mon, 08 Dec 2026 - Sun, 14 Dec 2026</option>
+              <option>All Upcoming Weeks</option>
+            </select>
           </div>
-          <div class="lc-nav-submenu">
-            <a href="dashboard.html#my-projects-section" class="lc-sub-item"><span>📁</span> My Projects</a>
-            <a href="dashboard.html#my-projects-section" class="lc-sub-item"><span>📤</span> Project Submissions</a>
-            <a href="javascript:void(0);" onclick="alert('Mentor Feedback: Clean data cleaning queries submitted!')" class="lc-sub-item"><span>💬</span> Feedback</a>
-          </div>
-        </div>
 
-        <!-- 4. Internship Dropdown -->
-        <div class="lc-nav-group">
-          <div class="lc-nav-group-header" onclick="toggleNavGroup(this)">
-            <div class="nav-left">
-              <span class="nav-icon">📄</span>
-              <span>Internship</span>
-            </div>
-            <span class="nav-chevron">⌄</span>
-          </div>
-          <div class="lc-nav-submenu">
-            <a href="javascript:void(0);" onclick="alert('Corporate Internship Allocation in progress.')" class="lc-sub-item"><span>📄</span> Application</a>
-            <a href="javascript:void(0);" onclick="alert('Internship Details: 6 Months with Certificate & LOR.')" class="lc-sub-item"><span>📋</span> Internship Details</a>
-            <a href="dashboard.html#my-tasks-section" class="lc-sub-item"><span>📌</span> My Tasks</a>
-            <a href="javascript:void(0);" onclick="alert('Weekly Reports portal opens upon corporate internship allocation.')" class="lc-sub-item"><span>📊</span> Weekly Reports</a>
-            <a href="javascript:void(0);" onclick="alert('Live Class Attendance: 92% active.')" class="lc-sub-item"><span>📅</span> Attendance</a>
-          </div>
-        </div>
-
-        <!-- 5. Certificates Dropdown -->
-        <div class="lc-nav-group">
-          <div class="lc-nav-group-header" onclick="toggleNavGroup(this)">
-            <div class="nav-left">
-              <span class="nav-icon">🎖️</span>
-              <span>Certificates</span>
-            </div>
-            <span class="nav-chevron">⌄</span>
-          </div>
-          <div class="lc-nav-submenu">
-            <a href="dashboard.html#certificates-progress-section" class="lc-sub-item"><span>🎖️</span> My Certificates</a>
-            <a href="javascript:void(0);" onclick="alert('Offer Letter available in your student portal.')" class="lc-sub-item"><span>📄</span> Offer Letter</a>
-            <a href="javascript:void(0);" onclick="alert('Letter of Recommendation (LOR) issued after capstone evaluation.')" class="lc-sub-item"><span>📜</span> Letter of Recommendation</a>
-          </div>
-        </div>
-
-        <!-- 6. Messages -->
-        <a href="javascript:void(0);" onclick="alert('Live Class Chat is active! Type your question in the chat box on the right.')" class="lc-nav-item">
-          <div class="nav-left">
-            <span class="nav-icon">💬</span>
-            <span>Messages</span>
-          </div>
-        </a>
-
-        <!-- 7. Support -->
-        <a href="support.html" class="lc-nav-item">
-          <div class="nav-left">
-            <span class="nav-icon">❓</span>
-            <span>Support</span>
-          </div>
-        </a>
-
-        <!-- 8. My Profile -->
-        <a href="profile.html" class="lc-nav-item">
-          <div class="nav-left">
-            <span class="nav-icon">👤</span>
-            <span>My Profile</span>
-          </div>
-        </a>
-
-        <!-- 9. Sign Out -->
-        <a href="javascript:void(0);" onclick="signOutUser()" class="lc-nav-item" style="color:#ef4444; font-weight:700; margin-top:8px;">
-          <div class="nav-left">
-            <span class="nav-icon">🚪</span>
-            <span>Sign Out</span>
-          </div>
-        </a>
-      </nav>
-    </aside>
-
-    <!-- -----------------------------------------------------------
-         MAIN CONTAINER
-    ------------------------------------------------------------ -->
-    <main class="lc-main-container">
-      
-      <!-- Top Search & User Bar -->
-      <header class="lc-topbar">
-        <div class="lc-search-box">
-          <span class="lc-search-icon">🔍</span>
-          <input type="text" class="lc-search-input" placeholder="Search for videos, projects, tasks, resources..." onkeyup="handleLiveSearch(this.value)">
-        </div>
-
-        <div class="lc-topbar-right">
-          <button type="button" class="lc-notif-btn" title="Notifications" onclick="alert('Live Class Notification: Arjun Kumar started Data Cleaning Techniques session!')">
-            🔔
-            <span class="lc-notif-badge"></span>
+          <button class="btn-primary" onclick="openScheduleModal()">
+            <i class="fa-solid fa-plus"></i> Schedule Class
           </button>
-
-          <a href="profile.html" class="lc-user-pill">
-            <div class="lc-user-avatar" id="topAvatar">RK</div>
-            <div class="lc-user-info">
-              <span class="lc-user-name" id="topUserName">Rahul Kumar</span>
-              <span class="lc-user-role">Student ⌄</span>
-            </div>
-          </a>
-        </div>
-      </header>
-
-      <!-- Page Header & Course Selector -->
-      <div class="lc-header">
-        <div class="lc-header-left">
-          <div class="lc-breadcrumb">
-            <a href="dashboard.html">🏠 Dashboard</a>
-            <span class="lc-breadcrumb-sep">></span>
-            <span>Learning</span>
-            <span class="lc-breadcrumb-sep">></span>
-            <span style="color:var(--text-main); font-weight:700;">Live Classes</span>
-          </div>
-          <h1 class="lc-page-title">Live Classes</h1>
-          <p class="lc-page-desc">Attend live interactive sessions, ask questions and learn directly from industry experts.</p>
-        </div>
-
-        <div class="course-selector-pill" onclick="alert('Current Program: Data Analytics with Excel & Power BI (6 Months)')">
-          <div class="course-selector-icon">📊</div>
-          <div>
-            <div class="course-selector-name">Data Analytics with Excel &amp; Power BI</div>
-            <div class="course-selector-sub">6 Months | Live + Recorded | Beginner</div>
-          </div>
-          <span style="color:#64748b; font-size:12px;">⌄</span>
         </div>
       </div>
 
-      <!-- Sub Tabs Bar -->
-      <div class="lc-tabs-bar">
-        <a href="javascript:void(0);" class="lc-tab-item active" onclick="switchNavTab(this, 'upcoming')">Upcoming Classes</a>
-        <a href="javascript:void(0);" class="lc-tab-item" onclick="switchNavTab(this, 'schedule')">Class Schedule</a>
-        <a href="javascript:void(0);" class="lc-tab-item" onclick="switchNavTab(this, 'attendance')">My Attendance</a>
-        <a href="recorded-classes.html" class="lc-tab-item">Recordings</a>
-        <a href="javascript:void(0);" class="lc-tab-item" onclick="switchNavTab(this, 'resources')">Class Resources</a>
-      </div>
-
-      <!-- Main Content Body -->
-      <div class="lc-content-body">
-        
-        <!-- ================= ROW 1: TOP 3 CARDS ================= -->
-        <div class="top-cards-grid">
-          
-          <!-- Card 1: Next Live Class -->
-          <div class="top-card">
+      <!-- 4 KPI CARDS -->
+      <div class="kpi-grid-4">
+        <div class="kpi-card">
+          <div class="kpi-left">
+            <div class="kpi-icon-box kpi-blue"><i class="fa-solid fa-video"></i></div>
             <div>
-              <div class="tc-header">
-                <span class="tc-header-icon">📅</span>
-                <span>Next Live Class</span>
-              </div>
-              <div class="next-class-time">Today, 7:00 PM - 8:00 PM</div>
-              <div class="next-class-topic">Data Cleaning Techniques</div>
-              <div class="next-class-module">Module 2: Data Analysis with Excel</div>
-              
-              <div class="next-class-mentor-row">
-                <img src="assets/arjun_avatar.png" class="mentor-avatar-img" alt="Arjun Kumar">
-                <div>
-                  <div class="mentor-name">Arjun Kumar</div>
-                  <div class="mentor-role">Data Analytics Mentor</div>
-                </div>
-              </div>
+              <div class="kpi-val" id="kpiTotal">24</div>
+              <div class="kpi-lbl">Total Classes</div>
             </div>
+          </div>
+          <span class="kpi-delta" id="kpiTotalDelta">+12%</span>
+        </div>
 
-            <button type="button" class="btn-join-live" onclick="focusClassroom()">
-              <span>📹</span> Join Live Class
+        <div class="kpi-card">
+          <div class="kpi-left">
+            <div class="kpi-icon-box kpi-green"><i class="fa-solid fa-circle-play"></i></div>
+            <div>
+              <div class="kpi-val" id="kpiOngoing">6</div>
+              <div class="kpi-lbl">Ongoing Classes</div>
+            </div>
+          </div>
+          <span class="live-dot"></span>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-left">
+            <div class="kpi-icon-box kpi-purple"><i class="fa-regular fa-calendar-check"></i></div>
+            <div>
+              <div class="kpi-val" id="kpiUpcoming">12</div>
+              <div class="kpi-lbl">Upcoming Classes</div>
+            </div>
+          </div>
+          <span class="kpi-delta" id="kpiUpcomingDelta">+8%</span>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-left">
+            <div class="kpi-icon-box kpi-orange"><i class="fa-solid fa-chart-column"></i></div>
+            <div>
+              <div class="kpi-val" id="kpiAttendance">98%</div>
+              <div class="kpi-lbl">Attendance Rate</div>
+            </div>
+          </div>
+          <span class="kpi-delta" id="kpiAttendanceDelta">+2%</span>
+        </div>
+      </div>
+
+      <!-- MAIN 2-COL WORKSPACE -->
+      <div class="workspace-grid">
+
+        <!-- LEFT COL -->
+        <div class="left-col">
+
+          <!-- TABS -->
+          <div class="status-tabs">
+            <button class="st-tab active" onclick="switchTab(this, 'Upcoming')">
+              <i class="fa-regular fa-calendar"></i> Upcoming (<span id="cntUpcoming">12</span>)
+            </button>
+            <button class="st-tab" onclick="switchTab(this, 'Ongoing')">
+              <i class="fa-solid fa-tower-broadcast"></i> Ongoing (<span id="cntOngoing">6</span>)
+            </button>
+            <button class="st-tab" onclick="switchTab(this, 'Past')">
+              <i class="fa-regular fa-clock"></i> Past Classes (<span id="cntPast">45</span>)
+            </button>
+            <button class="st-tab" onclick="switchTab(this, 'Recording')">
+              <i class="fa-regular fa-circle-play"></i> Recordings (<span id="cntRecording">45</span>)
             </button>
           </div>
 
-          <!-- Card 2: Course Progress -->
-          <div class="top-card">
-            <div>
-              <div class="cp-top-row">
-                <div class="tc-header" style="margin-bottom:0;">
-                  <span class="tc-header-icon">🛡️</span>
-                  <span>Course Progress</span>
-                </div>
-                <a href="javascript:void(0);" onclick="alert('Live Class Attendance History: 12 Attended, 3 Missed, 5 Upcoming.')" class="cp-link">View Attendance →</a>
+          <!-- TABLE CARD -->
+          <div class="panel-card">
+            <div class="card-head">
+              <div class="card-title">
+                <i class="fa-regular fa-calendar"></i> <span id="tableHeading">Upcoming Classes</span>
               </div>
 
-              <div class="cp-circle-row">
-                <div class="donut-progress-box">
-                  <div class="donut-inner">60%</div>
+              <div class="table-tools">
+                <div class="mini-search">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <input type="text" id="tableSearchInput" placeholder="Search classes..." onkeyup="onSearch(this.value)">
                 </div>
-                <div class="cp-text-wrap">
-                  <div class="cp-text-main">12 of 20 Live Classes Attended</div>
-                  <div class="cp-bar-wrap">
-                    <div class="cp-bar-fill"></div>
-                  </div>
-                </div>
+                <button class="btn-filter" onclick="toggleModeFilter()">
+                  <i class="fa-solid fa-filter"></i> <span id="modeFilterLabel">Filter</span>
+                </button>
               </div>
             </div>
 
-            <div class="cp-stats-row">
-              <div class="cp-stat-box">
-                <div class="cp-stat-num">12</div>
-                <div class="cp-stat-label">Attended</div>
-              </div>
-              <div class="cp-stat-box">
-                <div class="cp-stat-num">3</div>
-                <div class="cp-stat-label">Missed</div>
-              </div>
-              <div class="cp-stat-box">
-                <div class="cp-stat-num">5</div>
-                <div class="cp-stat-label">Upcoming</div>
-              </div>
+            <div class="table-wrap">
+              <table class="lc-table">
+                <thead>
+                  <tr>
+                    <th>Date & Time</th>
+                    <th>Course</th>
+                    <th>Batch</th>
+                    <th>Faculty</th>
+                    <th>Mode</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="classesTableBody"></tbody>
+              </table>
             </div>
           </div>
 
-          <!-- Card 3: Upcoming Classes (Next 7 Days) -->
-          <div class="top-card">
-            <div class="cp-top-row">
-              <div class="tc-header" style="margin-bottom:0;">
-                <span class="tc-header-icon">📅</span>
-                <span>Upcoming Classes (Next 7 Days)</span>
-              </div>
-              <a href="javascript:void(0);" onclick="alert('Full 6-Month Live Class Schedule: Mon, Wed, Fri & Sat batches available.')" class="cp-link">View All →</a>
-            </div>
-
-            <div class="uc-list">
-              <!-- Class 1 -->
-              <div class="uc-item">
-                <div class="uc-date-box">
-                  <span class="uc-month">OCT</span>
-                  <span class="uc-day">10</span>
-                </div>
-                <img src="assets/arjun_avatar.png" class="mentor-avatar-img" alt="Arjun Kumar">
-                <div class="uc-details">
-                  <div class="uc-title" title="Data Cleaning Techniques">Data Cleaning Techniques</div>
-                  <div class="uc-time">7:00 PM - 8:00 PM • Arjun Kumar</div>
-                </div>
-                <span class="badge-today">Today</span>
-              </div>
-
-              <!-- Class 2 -->
-              <div class="uc-item">
-                <div class="uc-date-box">
-                  <span class="uc-month">OCT</span>
-                  <span class="uc-day">12</span>
-                </div>
-                <img src="assets/priya_mentor_avatar.jpg" class="mentor-avatar-img" alt="Priya Sharma">
-                <div class="uc-details">
-                  <div class="uc-title" title="SQL for Data Analysis">SQL for Data Analysis</div>
-                  <div class="uc-time">7:00 PM - 8:00 PM • Priya Sharma</div>
-                </div>
-                <button type="button" class="btn-uc-join" onclick="alert('Class starts on Oct 12 at 7:00 PM.')">Join</button>
-              </div>
-
-              <!-- Class 3 -->
-              <div class="uc-item">
-                <div class="uc-date-box">
-                  <span class="uc-month">OCT</span>
-                  <span class="uc-day">15</span>
-                </div>
-                <img src="assets/neeraj_mentor_avatar.png" class="mentor-avatar-img" alt="Neeraj Singh">
-                <div class="uc-details">
-                  <div class="uc-title" title="Power BI Dashboard Creation">Power BI Dashboard Creation</div>
-                  <div class="uc-time">7:00 PM - 8:00 PM • Neeraj Singh</div>
-                </div>
-                <span class="badge-upcoming">Upcoming</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- ================= ROW 2: LIVE CLASSROOM + CHAT ================= -->
-        <div class="classroom-split-grid" id="classroomSection">
-          
-          <!-- LIVE CLASSROOM CONTAINER (LEFT) -->
-          <div class="classroom-box" id="liveClassroomBox">
-            
-            <!-- Classroom Top Bar -->
-            <div class="classroom-top-header">
-              <div class="cr-title-row">
-                <span>Live Class: Data Cleaning Techniques</span>
-                <span class="live-pulse-badge">
-                  <span class="live-dot"></span> LIVE
-                </span>
-              </div>
-
-              <div class="cr-stats-row">
-                <div class="cr-stat-item">
-                  <span>👥</span> <span id="studentCount">102 Students</span>
-                </div>
-                <div class="cr-stat-item">
-                  <span>⏱</span> <span id="liveTimer">00:32:15</span>
-                </div>
-                <button type="button" style="background:none; border:none; color:#ffffff; font-weight:700; cursor:pointer;" onclick="alert('Stream Quality: 1080p 60fps HD')">HD</button>
-                <button type="button" style="background:none; border:none; color:#ffffff; font-size:14px; cursor:pointer;" onclick="toggleRoomFullscreen()">⛶</button>
-              </div>
-            </div>
-
-            <!-- Live Video Stream Area -->
-            <div class="classroom-stream-area" id="streamArea">
-              <img src="assets/live_class_screen_stream.png" class="stream-img" alt="Live Stream with Mentor Arjun Kumar and Data Cleaning Screen">
-            </div>
-
-            <!-- Bottom Meeting Controls Bar -->
-            <div class="classroom-controls-bar">
-              <div class="ctrl-group-left">
-                <button type="button" class="ctrl-btn" id="btnMic" onclick="toggleMic()">
-                  <span id="micIcon">🎙️</span> <span id="micText">Unmute</span>
-                </button>
-                <button type="button" class="ctrl-btn" id="btnCam" onclick="toggleCam()">
-                  <span id="camIcon">📹</span> <span id="camText">Start Video</span>
-                </button>
-              </div>
-
-              <div class="ctrl-group-center">
-                <button type="button" class="ctrl-btn" onclick="alert('Screen sharing is active by Mentor Arjun Kumar.')">
-                  <span>🖥️</span> <span>Share</span>
-                </button>
-                <button type="button" class="ctrl-btn" id="btnHand" onclick="toggleRaiseHand()">
-                  <span>✋</span> <span id="handText">Raise Hand</span>
-                </button>
-                <button type="button" class="ctrl-btn" onclick="alert('Meeting Options:\\n• Switch Layout (Grid / Spotlight)\\n• Audio Settings\\n• Report Issue')">
-                  <span>···</span> <span>More</span>
-                </button>
-              </div>
-
-              <button type="button" class="btn-leave-class" onclick="confirmLeaveClass()">
-                Leave Class
+          <!-- CLASS CALENDAR -->
+          <div class="panel-card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div class="card-title"><i class="fa-regular fa-calendar-days"></i> Class Calendar</div>
+              <button style="background:none;border:none;color:var(--primary);font-size:12px;font-weight:700;cursor:pointer;" onclick="selectedDay=''; renderTable()">
+                View Full Calendar <i class="fa-solid fa-arrow-right"></i>
               </button>
             </div>
 
-          </div>
-
-          <!-- LIVE CHAT SIDEBAR (RIGHT) -->
-          <div class="chat-box">
-            
-            <!-- Chat Tabs -->
-            <div class="chat-tabs-bar">
-              <button type="button" class="chat-tab-btn active" onclick="switchChatTab(this, 'chat')">Live Chat</button>
-              <button type="button" class="chat-tab-btn" onclick="switchChatTab(this, 'qa')">Q&amp;A</button>
-              <button type="button" class="chat-tab-btn" onclick="switchChatTab(this, 'participants')">Participants (102)</button>
-            </div>
-
-            <!-- Messages List -->
-            <div class="chat-messages-container" id="chatFeed">
-              
-              <!-- Message 1 -->
-              <div class="chat-msg-item">
-                <div class="chat-avatar" style="background:#dbeafe; color:#1e40af;">PS</div>
-                <div class="chat-msg-body">
-                  <div class="chat-author-line">
-                    <span class="chat-author-name">Priya Sharma</span>
-                    <span class="chat-timestamp">7:15 PM</span>
-                  </div>
-                  <div class="chat-text">Can you please explain forward fill with an example?</div>
-                </div>
+            <div class="cal-grid-7">
+              <div class="cal-day-card active" onclick="selectCalDay(this, 'Dec 01')">
+                <div class="cal-dow">Mon</div>
+                <div class="cal-num">01</div>
+                <div class="cal-mon">Dec</div>
+                <div class="cal-dot" style="background:#16A34A;"></div>
               </div>
-
-              <!-- Message 2 (Mentor Reply) -->
-              <div class="chat-msg-item">
-                <img src="assets/arjun_avatar.png" class="chat-avatar" alt="Arjun Kumar">
-                <div class="chat-msg-body">
-                  <div class="chat-author-line">
-                    <span class="chat-author-name mentor">Arjun Kumar (Mentor)</span>
-                    <span class="chat-timestamp">7:16 PM</span>
-                  </div>
-                  <div class="chat-text">Sure, I will show it in the next example.</div>
-                </div>
+              <div class="cal-day-card" onclick="selectCalDay(this, 'Dec 02')">
+                <div class="cal-dow">Tue</div>
+                <div class="cal-num">02</div>
+                <div class="cal-mon">Dec</div>
+                <div class="cal-dot" style="background:#2563EB;"></div>
               </div>
-
-              <!-- Message 3 -->
-              <div class="chat-msg-item">
-                <div class="chat-avatar" style="background:#fce7f3; color:#be185d;">SK</div>
-                <div class="chat-msg-body">
-                  <div class="chat-author-line">
-                    <span class="chat-author-name">Suresh K</span>
-                    <span class="chat-timestamp">7:18 PM</span>
-                  </div>
-                  <div class="chat-text">Can we use median for income column?</div>
-                </div>
+              <div class="cal-day-card" onclick="selectCalDay(this, 'Dec 03')">
+                <div class="cal-dow">Wed</div>
+                <div class="cal-num">03</div>
+                <div class="cal-mon">Dec</div>
+                <div class="cal-dot" style="background:#7C3AED;"></div>
               </div>
-
-              <!-- Message 4 (Mentor Reply) -->
-              <div class="chat-msg-item">
-                <img src="assets/arjun_avatar.png" class="chat-avatar" alt="Arjun Kumar">
-                <div class="chat-msg-body">
-                  <div class="chat-author-line">
-                    <span class="chat-author-name mentor">Arjun Kumar (Mentor)</span>
-                    <span class="chat-timestamp">7:19 PM</span>
-                  </div>
-                  <div class="chat-text">Yes, median is better for numerical columns with outliers.</div>
-                </div>
+              <div class="cal-day-card" onclick="selectCalDay(this, 'Dec 04')">
+                <div class="cal-dow">Thu</div>
+                <div class="cal-num">04</div>
+                <div class="cal-mon">Dec</div>
+                <div class="cal-dot" style="background:#F59E0B;"></div>
               </div>
-
-            </div>
-
-            <!-- Chat Input -->
-            <div class="chat-input-bar">
-              <input type="text" class="chat-text-input" id="chatInput" placeholder="Type your question..." onkeypress="handleChatKey(event)">
-              <button type="button" class="btn-chat-send" onclick="sendChatMessage()" title="Send">➤</button>
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- ================= ROW 3: BOTTOM 3 CARDS ================= -->
-        <div class="bottom-cards-grid">
-          
-          <!-- Card 1: Class Materials -->
-          <div class="bottom-card">
-            <div>
-              <div class="tc-header">
-                <span class="tc-header-icon">📁</span>
-                <span>Class Materials</span>
+              <div class="cal-day-card" onclick="selectCalDay(this, 'Dec 05')">
+                <div class="cal-dow">Fri</div>
+                <div class="cal-num">05</div>
+                <div class="cal-mon">Dec</div>
+                <div class="cal-dot" style="background:#2563EB;"></div>
               </div>
-
-              <div class="materials-stack">
-                <div class="mat-item-row">
-                  <div class="mat-item-left">
-                    <div class="mat-badge-icon mat-badge-pdf">PDF</div>
-                    <div class="mat-details">
-                      <div class="mat-title">Session Slides - Data Cleaning Techniques</div>
-                      <div class="mat-size">2.4 MB</div>
-                    </div>
-                  </div>
-                  <a href="javascript:void(0);" onclick="downloadMaterial('Session Slides - Data Cleaning Techniques.pdf')" class="btn-mat-download">
-                    <span>⬇</span> Download
-                  </a>
-                </div>
-
-                <div class="mat-item-row">
-                  <div class="mat-item-left">
-                    <div class="mat-badge-icon mat-badge-xlsx">XLS</div>
-                    <div class="mat-details">
-                      <div class="mat-title">Practice Dataset (Sales Data)</div>
-                      <div class="mat-size">320 KB</div>
-                    </div>
-                  </div>
-                  <a href="javascript:void(0);" onclick="downloadMaterial('Practice Dataset - Sales Data.xlsx')" class="btn-mat-download">
-                    <span>⬇</span> Download
-                  </a>
-                </div>
-
-                <div class="mat-item-row">
-                  <div class="mat-item-left">
-                    <div class="mat-badge-icon mat-badge-pdf">PY</div>
-                    <div class="mat-details">
-                      <div class="mat-title">Code Examples (Python &amp; Excel)</div>
-                      <div class="mat-size">1.1 MB</div>
-                    </div>
-                  </div>
-                  <a href="javascript:void(0);" onclick="downloadMaterial('Code Examples - Python and Excel.zip')" class="btn-mat-download">
-                    <span>⬇</span> Download
-                  </a>
-                </div>
+              <div class="cal-day-card" onclick="selectCalDay(this, 'Dec 06')">
+                <div class="cal-dow">Sat</div>
+                <div class="cal-num">06</div>
+                <div class="cal-mon">Dec</div>
+                <div class="cal-dot" style="background:#16A34A;"></div>
               </div>
-            </div>
-          </div>
-
-          <!-- Card 2: Class Details -->
-          <div class="bottom-card">
-            <div>
-              <div class="tc-header">
-                <span class="tc-header-icon">📋</span>
-                <span>Class Details</span>
-              </div>
-
-              <div class="details-meta-list">
-                <div class="dm-item">
-                  <span class="dm-icon">📅</span>
-                  <div>
-                    <div class="dm-label">Date &amp; Time</div>
-                    <div class="dm-val">10 Oct 2026, 7:00 PM - 8:00 PM</div>
-                  </div>
-                </div>
-
-                <div class="dm-item">
-                  <span class="dm-icon">📖</span>
-                  <div>
-                    <div class="dm-label">Module</div>
-                    <div class="dm-val">Module 2: Data Analysis with Excel</div>
-                  </div>
-                </div>
-
-                <div class="dm-item">
-                  <span class="dm-icon">🎯</span>
-                  <div>
-                    <div class="dm-label">Topic</div>
-                    <div class="dm-val">Data Cleaning Techniques</div>
-                  </div>
-                </div>
-
-                <div class="dm-item">
-                  <span class="dm-icon">👤</span>
-                  <div>
-                    <div class="dm-label">Mentor</div>
-                    <div class="dm-val">Arjun Kumar (Data Analytics Expert)</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Card 3: Next Class & Have a Question? -->
-          <div class="bottom-card">
-            <div>
-              <div class="nc-top-part">
-                <div class="cp-top-row">
-                  <div class="tc-header" style="margin-bottom:0;">
-                    <span class="tc-header-icon">📅</span>
-                    <span>Next Class</span>
-                  </div>
-                  <a href="javascript:void(0);" onclick="alert('Viewing all scheduled live classes for October 2026.')" class="cp-link">View All →</a>
-                </div>
-
-                <div class="nc-row">
-                  <div style="display:flex; align-items:center; gap:10px;">
-                    <div class="uc-date-box">
-                      <span class="uc-month">OCT</span>
-                      <span class="uc-day">12</span>
-                    </div>
-                    <img src="assets/priya_mentor_avatar.jpg" class="mentor-avatar-img" alt="Priya Sharma">
-                    <div>
-                      <div style="font-size:0.84rem; font-weight:800; color:#0f172a;">SQL for Data Analysis</div>
-                      <div style="font-size:0.72rem; color:#64748b;">7:00 PM - 8:00 PM • Priya Sharma</div>
-                    </div>
-                  </div>
-                  <button type="button" class="btn-calendar" onclick="alert('📅 Added SQL for Data Analysis with Priya Sharma to Google Calendar!')">
-                    Add to Calendar
-                  </button>
-                </div>
-              </div>
-
-              <!-- Have a question box -->
-              <div class="have-question-box" onclick="focusChat()">
-                <div class="hq-icon">❓</div>
-                <div class="hq-text">
-                  <h5>Have a Question?</h5>
-                  <p>Post your doubt here and get answers from mentors during the live class. →</p>
-                </div>
+              <div class="cal-day-card" onclick="selectCalDay(this, '')">
+                <div class="cal-dow">Sun</div>
+                <div class="cal-num">07</div>
+                <div class="cal-mon">Dec</div>
               </div>
             </div>
           </div>
 
         </div>
 
+        <!-- RIGHT COL -->
+        <div class="right-col">
+
+          <!-- QUICK ACTIONS -->
+          <div class="panel-card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div class="card-title"><i class="fa-solid fa-bolt"></i> Quick Actions</div>
+            </div>
+
+            <div class="qa-stack">
+              <button class="qa-btn" onclick="openScheduleModal()">
+                <i class="fa-regular fa-calendar-plus"></i> Schedule a Class
+              </button>
+              <button class="qa-btn" onclick="switchTab(document.querySelectorAll('.st-tab')[3], 'Recording')">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload Recording
+              </button>
+              <button class="qa-btn" onclick="showToast('Class notes attachment dialog opened')">
+                <i class="fa-regular fa-file-lines"></i> Add Class Notes
+              </button>
+              <button class="qa-btn" onclick="window.location.href='admin-course-reports.html'">
+                <i class="fa-solid fa-chart-column"></i> View Reports
+              </button>
+            </div>
+          </div>
+
+          <!-- LIVE CLASS STATUS -->
+          <div class="panel-card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div class="card-title"><i class="fa-regular fa-circle-dot"></i> Live Class Status</div>
+            </div>
+
+            <div class="donut-layout">
+              <div class="donut-box">
+                <canvas id="liveStatusDonut"></canvas>
+                <div class="donut-center">
+                  <strong id="onTrackPct">76%</strong>
+                  <span>On Track</span>
+                </div>
+              </div>
+
+              <div class="donut-legend">
+                <div class="leg-row">
+                  <span class="leg-lbl"><span class="leg-dot" style="background:#16A34A;"></span> On Time</span>
+                  <span class="leg-val" id="legOnTime">18</span>
+                </div>
+                <div class="leg-row">
+                  <span class="leg-lbl"><span class="leg-dot" style="background:#F59E0B;"></span> Delayed</span>
+                  <span class="leg-val" id="legDelayed">3</span>
+                </div>
+                <div class="leg-row">
+                  <span class="leg-lbl"><span class="leg-dot" style="background:#CBD5E1;"></span> Missed</span>
+                  <span class="leg-val" id="legMissed">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROMO BANNER -->
+          <div class="promo-card">
+            <div>
+              <h3>Live Learning Made Better</h3>
+              <p>Engage with students through interactive live classes.</p>
+              <button class="btn-promo" onclick="showToast('Live Classroom & Attendance Guide opened')">
+                Learn More <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+            <div class="promo-graphic">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+          </div>
+
+        </div>
       </div>
-    </main>
+    </div>
+  </main>
+
+  <!-- SCHEDULE CLASS MODAL -->
+  <div class="modal-backdrop" id="scheduleModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Schedule a Live Class</h3>
+        <button class="modal-close" onclick="closeModal('scheduleModal')">&times;</button>
+      </div>
+      <div class="f-grid-2">
+        <div class="m-field">
+          <label>Course *</label>
+          <input type="text" id="mCourse" placeholder="e.g., Data Analytics" value="Data Analytics">
+        </div>
+        <div class="m-field">
+          <label>Topic *</label>
+          <input type="text" id="mTopic" placeholder="e.g., Power Query Deep Dive">
+        </div>
+        <div class="m-field">
+          <label>Day Label</label>
+          <select id="mDay">
+            <option>Mon</option>
+            <option>Tue</option>
+            <option>Wed</option>
+            <option>Thu</option>
+            <option selected>Fri</option>
+            <option>Sat</option>
+          </select>
+        </div>
+        <div class="m-field">
+          <label>Date Label</label>
+          <input type="text" id="mDate" value="Dec 05">
+        </div>
+        <div class="m-field">
+          <label>Time Range</label>
+          <input type="text" id="mTime" value="07:00 PM - 08:00 PM">
+        </div>
+        <div class="m-field">
+          <label>Batch Code</label>
+          <input type="text" id="mBatch" value="DA-2026-01">
+        </div>
+        <div class="m-field">
+          <label>Faculty Name</label>
+          <input type="text" id="mFaculty" value="Priya Sharma">
+        </div>
+        <div class="m-field">
+          <label>Mode</label>
+          <select id="mMode">
+            <option value="Google Meet">Google Meet</option>
+            <option value="Zoom">Zoom</option>
+          </select>
+        </div>
+      </div>
+      <div class="m-field">
+        <label>Meeting Join Link</label>
+        <input type="text" id="mLink" value="https://meet.google.com/edu-live-2026">
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button class="btn-filter" onclick="closeModal('scheduleModal')">Cancel</button>
+        <button class="btn-primary" onclick="submitSchedule()">Schedule Class</button>
+      </div>
+    </div>
   </div>
 
-  <!-- SCRIPT -->
+  <!-- VIEW CLASS MODAL -->
+  <div class="modal-backdrop" id="viewModal">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <h3>Live Class Details</h3>
+        <button class="modal-close" onclick="closeModal('viewModal')">&times;</button>
+      </div>
+      <div id="viewBody" style="font-size:13px;line-height:1.6;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button class="btn-filter" onclick="closeModal('viewModal')">Close</button>
+        <button class="btn-primary" id="btnCopyJoin">Copy Join Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
   <script>
-    // Toggle Nav Group
-    function toggleNavGroup(el) {
-      const group = el.parentElement;
-      group.classList.toggle('open');
+    let allClasses = [];
+    let activeTab = 'Upcoming';
+    let searchTerm = '';
+    let modeFilter = 'All';
+    let selectedDay = '';
+    let statusChart = null;
+
+    function getInitials(name) {
+      return (name || 'ED').split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
     }
 
-    // Live Timer Counter
-    let seconds = 1935; // 00:32:15
-    setInterval(() => {
-      seconds++;
-      const hrs = Math.floor(seconds / 3600);
-      const mins = Math.floor((seconds % 3600) / 60);
-      const secs = seconds % 60;
-      const fmt = `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-      const timerEl = document.getElementById('liveTimer');
-      if (timerEl) timerEl.innerText = fmt;
-    }, 1000);
-
-    // Meeting Controls
-    let isMicOn = false;
-    let isCamOn = false;
-    let isHandRaised = false;
-
-    function toggleMic() {
-      isMicOn = !isMicOn;
-      const btn = document.getElementById('btnMic');
-      const icon = document.getElementById('micIcon');
-      const txt = document.getElementById('micText');
-      if (isMicOn) {
-        btn.classList.add('active');
-        icon.innerText = '🔊';
-        txt.innerText = 'Mute';
-        alert('Microphone unmuted. You can speak to Mentor Arjun Kumar.');
-      } else {
-        btn.classList.remove('active');
-        icon.innerText = '🎙️';
-        txt.innerText = 'Unmute';
+    function getModeBadge(mode) {
+      if (mode === 'Zoom') {
+        return `<span class="mode-pill"><i class="fa-solid fa-video" style="color:#2563EB;"></i> Zoom</span>`;
       }
+      return `<span class="mode-pill"><i class="fa-solid fa-video" style="color:#16A34A;"></i> Google Meet</span>`;
     }
 
-    function toggleCam() {
-      isCamOn = !isCamOn;
-      const btn = document.getElementById('btnCam');
-      const icon = document.getElementById('camIcon');
-      const txt = document.getElementById('camText');
-      if (isCamOn) {
-        btn.classList.add('active');
-        icon.innerText = '⏹';
-        txt.innerText = 'Stop Video';
-        alert('Your camera is turned ON for the live class.');
-      } else {
-        btn.classList.remove('active');
-        icon.innerText = '📹';
-        txt.innerText = 'Start Video';
-      }
+    function switchTab(btn, tab) {
+      document.querySelectorAll('.st-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      activeTab = tab;
+      selectedDay = '';
+      document.getElementById('tableHeading').textContent =
+        tab === 'Past' ? 'Past Classes' : (tab === 'Recording' ? 'Class Recordings' : `${tab} Classes`);
+      renderTable();
     }
 
-    function toggleRaiseHand() {
-      isHandRaised = !isHandRaised;
-      const btn = document.getElementById('btnHand');
-      const txt = document.getElementById('handText');
-      if (isHandRaised) {
-        btn.classList.add('active');
-        txt.innerText = 'Hand Raised (1)';
-        alert('✋ Hand Raised! Arjun Kumar will call on you shortly.');
-      } else {
-        btn.classList.remove('active');
-        txt.innerText = 'Raise Hand';
-      }
+    function selectCalDay(el, dateLabel) {
+      document.querySelectorAll('.cal-day-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      selectedDay = dateLabel;
+      renderTable();
+      if (dateLabel) showToast(`Filtered calendar for ${dateLabel}`);
     }
 
-    function confirmLeaveClass() {
-      if (confirm('Are you sure you want to leave the live class session?')) {
-        alert('You have left the live class. The recording will be available in Recorded Classes within 2 hours.');
-        window.location.href = 'dashboard.html';
-      }
+    function onSearch(val) {
+      searchTerm = (val || '').trim().toLowerCase();
+      document.getElementById('topSearchInput').value = val;
+      document.getElementById('tableSearchInput').value = val;
+      renderTable();
     }
 
-    function toggleRoomFullscreen() {
-      const box = document.getElementById('liveClassroomBox');
-      if (!document.fullscreenElement) {
-        if (box.requestFullscreen) box.requestFullscreen();
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-      }
+    function toggleModeFilter() {
+      const order = ['All', 'Google Meet', 'Zoom'];
+      modeFilter = order[(order.indexOf(modeFilter) + 1) % order.length];
+      document.getElementById('modeFilterLabel').textContent = modeFilter === 'All' ? 'Filter' : modeFilter;
+      renderTable();
     }
 
-    // Focus / Scroll Helpers
-    function focusClassroom() {
-      const box = document.getElementById('classroomSection');
-      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    function renderTable() {
+      const rows = allClasses.filter(c => {
+        if (c.tabStatus !== activeTab) return false;
+        if (selectedDay && c.dateLabel !== selectedDay) return false;
+        if (modeFilter !== 'All' && c.mode !== modeFilter) return false;
+        if (searchTerm) {
+          const hay = `${c.course} ${c.topic} ${c.batch} ${c.faculty} ${c.mode} ${c.dateLabel}`.toLowerCase();
+          if (!hay.includes(searchTerm)) return false;
+        }
+        return true;
+      });
 
-    function focusChat() {
-      const input = document.getElementById('chatInput');
-      if (input) {
-        input.focus();
-        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }
-
-    // Live Chat Functions
-    function handleChatKey(e) {
-      if (e.key === 'Enter') {
-        sendChatMessage();
-      }
-    }
-
-    function sendChatMessage() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text) return;
-
-      const feed = document.getElementById('chatFeed');
-      const now = new Date();
-      let hours = now.getHours();
-      const minutes = now.getMinutes().toString().padStart(2, '0');
-      const ampm = hours >= 12 ? 'PM' : 'AM';
-      hours = hours % 12;
-      hours = hours ? hours : 12;
-      const timeStr = `${hours}:${minutes} ${ampm}`;
-
-      // Get user name from session
-      let studentName = 'Rahul Kumar';
-      let initials = 'RK';
-      const sessionStr = localStorage.getItem('edurup_user_session');
-      if (sessionStr) {
-        try {
-          const u = JSON.parse(sessionStr);
-          studentName = u.fullName || u.name || 'Student';
-          const p = studentName.split(' ');
-          initials = p.length > 1 ? (p[0][0] + p[1][0]).toUpperCase() : p[0].slice(0, 2).toUpperCase();
-        } catch(e) {}
+      const tbody = document.getElementById('classesTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">No live classes found for this selection.</td></tr>';
+        return;
       }
 
-      const msgDiv = document.createElement('div');
-      msgDiv.className = 'chat-msg-item';
-      msgDiv.innerHTML = `
-        <div class="chat-avatar" style="background:#8b5cf6; color:#ffffff;">${initials}</div>
-        <div class="chat-msg-body">
-          <div class="chat-author-line">
-            <span class="chat-author-name">${studentName}</span>
-            <span class="chat-timestamp">${timeStr}</span>
-          </div>
-          <div class="chat-text">${text}</div>
+      tbody.innerHTML = rows.map(c => `
+        <tr>
+          <td>
+            <div class="date-cell">
+              <div class="day-blk">
+                <strong>${c.dayLabel}</strong>
+                <span>${c.dateLabel}</span>
+              </div>
+              <div class="time-blk">
+                <i class="fa-regular fa-clock" style="color:var(--text-muted);margin-top:2px;"></i>
+                <div>
+                  ${c.timeRange}
+                  <small>${c.durationLabel}</small>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="course-cell">
+              <div class="c-badge-icon"><i class="fa-solid ${c.courseIcon || 'fa-laptop'}" style="color:${c.courseColor || '#2563EB'};"></i></div>
+              <div><strong>${c.course}</strong> <span style="color:var(--text-muted);font-weight:500;">${c.topic}</span></div>
+            </div>
+          </td>
+          <td><span class="batch-pill">${c.batch}</span></td>
+          <td>
+            <div class="faculty-cell">
+              <span class="fac-avatar">${getInitials(c.faculty)}</span>
+              <span>${c.faculty}</span>
+            </div>
+          </td>
+          <td>${getModeBadge(c.mode)}</td>
+          <td>
+            <button class="btn-view-row" onclick="viewClass('${c._id}')">View</button>
+            <button style="background:none;border:none;color:var(--text-muted);cursor:pointer;margin-left:4px;" onclick="viewClass('${c._id}')"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderDonut(bd) {
+      const ctx = document.getElementById('liveStatusDonut').getContext('2d');
+      if (statusChart) statusChart.destroy();
+      statusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['On Time', 'Delayed', 'Missed'],
+          datasets: [{
+            data: [bd.onTime, bd.delayed, bd.missed],
+            backgroundColor: ['#16A34A', '#F59E0B', '#CBD5E1'],
+            borderWidth: 0
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } }
+      });
+
+      document.getElementById('onTrackPct').textContent = `${bd.onTrackPct}%`;
+      document.getElementById('legOnTime').textContent = bd.onTime;
+      document.getElementById('legDelayed').textContent = bd.delayed;
+      document.getElementById('legMissed').textContent = bd.missed;
+    }
+
+    function viewClass(id) {
+      const c = allClasses.find(x => x._id === id);
+      if (!c) return;
+      document.getElementById('viewBody').innerHTML = `
+        <div style="font-size:15px;font-weight:800;margin-bottom:8px;">${c.course} ${c.topic}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#F8FAFC;padding:12px;border-radius:10px;border:1px solid var(--border-light);">
+          <div><strong>Schedule:</strong> ${c.dayLabel}, ${c.dateLabel}</div>
+          <div><strong>Time:</strong> ${c.timeRange}</div>
+          <div><strong>Batch:</strong> ${c.batch}</div>
+          <div><strong>Faculty:</strong> ${c.faculty}</div>
+          <div><strong>Mode:</strong> ${c.mode}</div>
+          <div><strong>Attendance:</strong> ${c.attendancePct}%</div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">
+          Join Link: <a href="${c.meetingLink || '#'}" target="_blank" style="color:var(--primary);font-weight:600;">${c.meetingLink || 'https://meet.google.com/edu-live'}</a>
         </div>
       `;
-      feed.appendChild(msgDiv);
-      feed.scrollTop = feed.scrollHeight;
-      input.value = '';
-
-      // Simulated mentor reply after 3 seconds
-      setTimeout(() => {
-        const replyDiv = document.createElement('div');
-        replyDiv.className = 'chat-msg-item';
-        replyDiv.innerHTML = `
-          <img src="assets/arjun_avatar.png" class="chat-avatar" alt="Arjun Kumar">
-          <div class="chat-msg-body">
-            <div class="chat-author-line">
-              <span class="chat-author-name mentor">Arjun Kumar (Mentor)</span>
-              <span class="chat-timestamp">${timeStr}</span>
-            </div>
-            <div class="chat-text">Great question, ${studentName.split(' ')[0]}! I've noted this down and will address it on screen.</div>
-          </div>
-        `;
-        feed.appendChild(replyDiv);
-        feed.scrollTop = feed.scrollHeight;
-      }, 3000);
+      document.getElementById('btnCopyJoin').onclick = () => {
+        navigator.clipboard?.writeText(c.meetingLink || '');
+        showToast('Join link copied to clipboard');
+      };
+      document.getElementById('viewModal').classList.add('open');
     }
 
-    // Switch Chat Tab
-    function switchChatTab(btn, tab) {
-      document.querySelectorAll('.chat-tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const feed = document.getElementById('chatFeed');
-      if (tab === 'qa') {
-        feed.innerHTML = `
-          <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:12px; font-size:0.8rem; color:#1e40af;">
-            <strong>Live Q&A Queue:</strong> Ask questions that require detailed coding demonstrations.
-          </div>
-          <div class="chat-msg-item">
-            <div class="chat-avatar" style="background:#dbeafe; color:#1e40af;">PS</div>
-            <div class="chat-msg-body">
-              <div class="chat-author-line"><span class="chat-author-name">Priya Sharma</span><span class="chat-timestamp">7:20 PM</span></div>
-              <div class="chat-text">How do we handle missing values in time-series data with seasonal gaps?</div>
-              <span style="font-size:0.7rem; color:#10b981; font-weight:700;">✓ Answered live by Arjun Kumar</span>
-            </div>
-          </div>
-        `;
-      } else if (tab === 'participants') {
-        feed.innerHTML = `
-          <div style="font-size:0.82rem; font-weight:800; color:#0f172a; margin-bottom:8px;">Online Mentors &amp; Students (102)</div>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem;">
-              <img src="assets/arjun_avatar.png" style="width:24px; height:24px; border-radius:50%;">
-              <strong>Arjun Kumar (Host • Mentor)</strong> <span style="font-size:10px; color:#10b981;">🟢 Live</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem;">
-              <div style="width:24px; height:24px; border-radius:50%; background:#dbeafe; color:#1e40af; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center;">PS</div>
-              <span>Priya Sharma (Teaching Assistant)</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem;">
-              <div style="width:24px; height:24px; border-radius:50%; background:#8b5cf6; color:#ffffff; font-size:10px; font-weight:800; display:flex; align-items:center; justify-content:center;">RK</div>
-              <span>Rahul Kumar (You)</span>
-            </div>
-            <div style="font-size:0.74rem; color:#64748b;">+ 99 other active students online</div>
-          </div>
-        `;
-      } else {
-        location.reload(); // restore chat
+    function openScheduleModal() { document.getElementById('scheduleModal').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function submitSchedule() {
+      const course = document.getElementById('mCourse').value.trim();
+      const topic = document.getElementById('mTopic').value.trim();
+      if (!course || !topic) {
+        showToast('Please enter course and topic');
+        return;
       }
+
+      fetch('/api/admin/learning/live-classes/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          course,
+          topic,
+          dayLabel: document.getElementById('mDay').value,
+          dateLabel: document.getElementById('mDate').value.trim(),
+          timeRange: document.getElementById('mTime').value.trim(),
+          batch: document.getElementById('mBatch').value.trim(),
+          faculty: document.getElementById('mFaculty').value.trim(),
+          mode: document.getElementById('mMode').value,
+          meetingLink: document.getElementById('mLink').value.trim(),
+          tabStatus: 'Upcoming'
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success) {
+          closeModal('scheduleModal');
+          showToast(res.message);
+          loadLiveClasses();
+        }
+      });
     }
 
-    // Switch Navigation Tabs
-    function switchNavTab(el, tabKey) {
-      document.querySelectorAll('.lc-tab-item').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      if (tabKey === 'schedule') {
-        alert('📅 Live Class Schedule: Classes are held Mon, Wed, Fri & Sat from 7:00 PM to 8:00 PM IST.');
-      } else if (tabKey === 'attendance') {
-        alert('📊 Attendance: 12 Attended, 3 Missed, 5 Upcoming. Overall attendance rate: 80% (Above 75% required for certificate).');
-      } else if (tabKey === 'resources') {
-        alert('📁 Class Resources: Download session slides, datasets, and Jupyter notebooks from the Class Materials card below.');
-      }
+    function loadLiveClasses() {
+      fetch('/api/admin/learning/live-classes')
+        .then(r => r.json())
+        .then(res => {
+          if (res.success) {
+            allClasses = res.classes || [];
+            if (res.kpis) {
+              document.getElementById('kpiTotal').textContent = res.kpis.totalClasses;
+              document.getElementById('kpiOngoing').textContent = res.kpis.ongoingClasses;
+              document.getElementById('kpiUpcoming').textContent = res.kpis.upcomingClasses;
+              document.getElementById('kpiAttendance').textContent = res.kpis.attendanceRate;
+            }
+            if (res.tabCounts) {
+              document.getElementById('cntUpcoming').textContent = res.tabCounts.Upcoming;
+              document.getElementById('cntOngoing').textContent = res.tabCounts.Ongoing;
+              document.getElementById('cntPast').textContent = res.tabCounts.Past;
+              document.getElementById('cntRecording').textContent = res.tabCounts.Recording;
+            }
+            if (res.statusBreakdown) renderDonut(res.statusBreakdown);
+            renderTable();
+          }
+        });
     }
 
-    function downloadMaterial(name) {
-      alert(`📥 Downloading: ${name}\\nYour download will begin immediately.`);
-    }
-
-    // Search filter
-    function handleLiveSearch(val) {
-      val = (val || '').toLowerCase();
-      const topic = document.querySelector('.next-class-topic');
-      if (topic && topic.innerText.toLowerCase().includes(val)) {
-        focusClassroom();
-      }
-    }
-
-    // Sync logged in user profile
-    document.addEventListener('DOMContentLoaded', () => {
-      const sessionStr = localStorage.getItem('edurup_user_session');
-      if (sessionStr) {
-        try {
-          const user = JSON.parse(sessionStr);
-          const name = user.fullName || user.name || 'Rahul Kumar';
-          const parts = name.split(' ');
-          const initials = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
-          const topUserName = document.getElementById('topUserName');
-          const topAvatar = document.getElementById('topAvatar');
-          if (topUserName) topUserName.innerText = name;
-          if (topAvatar) topAvatar.innerText = initials;
-        } catch(e) {}
-      }
-    });
+    window.addEventListener('DOMContentLoaded', loadLiveClasses);
   </script>
-  <script src="assets/js/nav-auth.js?v=2"></script>
 </body>
 </html>
 """
 
-with open('live-classes.html', 'w', encoding='utf-8') as f:
-    f.write(html_content)
+for fname in [
+    'admin-live-classes.html',
+    'admin-learning-live-classes.html',
+    'learning-live-classes.html'
+]:
+    with open(fname, 'w', encoding='utf-8') as f:
+        f.write(HTML_CONTENT)
 
-print('live-classes.html generated successfully!')
+print("Generated admin-live-classes.html and aliases successfully!")

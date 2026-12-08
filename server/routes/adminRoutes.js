@@ -52,6 +52,7 @@ const IntegrationItem = require('../models/IntegrationItem');
 const GeneralSetting = require('../models/GeneralSetting');
 const OrganizationSetting = require('../models/OrganizationSetting');
 const RolePermission = require('../models/RolePermission');
+const LiveClass = require('../models/LiveClass');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -11520,6 +11521,288 @@ router.post('/settings/roles/seed', async (req, res) => {
     return res.json({ success: true, message: 'Roles & Permissions reseeded', roles });
   } catch (err) {
     console.error('Seed Roles Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== LEARNING MANAGEMENT: LIVE CLASSES ====================
+
+const DEFAULT_LIVE_CLASSES = [
+  {
+    order: 1,
+    dayLabel: 'Mon',
+    dateLabel: 'Dec 01',
+    timeRange: '07:00 PM - 08:00 PM',
+    durationLabel: '(1 hr)',
+    course: 'Data Analytics',
+    topic: '- SQL Advanced',
+    courseIcon: 'fa-chart-simple',
+    courseColor: '#2563EB',
+    batch: 'DA-2026-01',
+    faculty: 'Priya Sharma',
+    mode: 'Google Meet',
+    tabStatus: 'Upcoming',
+    trackStatus: 'On Time',
+    meetingLink: 'https://meet.google.com/da-sql-2026',
+    attendancePct: 98
+  },
+  {
+    order: 2,
+    dayLabel: 'Tue',
+    dateLabel: 'Dec 02',
+    timeRange: '06:00 PM - 07:00 PM',
+    durationLabel: '(1 hr)',
+    course: 'Python Programming',
+    topic: '- Advanced',
+    courseIcon: 'fa-brands fa-python',
+    courseColor: '#EAB308',
+    batch: 'PY-2026-01',
+    faculty: 'Rupesh Kumar',
+    mode: 'Zoom',
+    tabStatus: 'Upcoming',
+    trackStatus: 'On Time',
+    meetingLink: 'https://zoom.us/j/982341022',
+    attendancePct: 97
+  },
+  {
+    order: 3,
+    dayLabel: 'Wed',
+    dateLabel: 'Dec 03',
+    timeRange: '07:00 PM - 08:30 PM',
+    durationLabel: '(1.5 hrs)',
+    course: 'Power BI',
+    topic: '- Dashboard Design',
+    courseIcon: 'fa-chart-bar',
+    courseColor: '#0284C7',
+    batch: 'PB-2026-01',
+    faculty: 'Sirija Devi',
+    mode: 'Google Meet',
+    tabStatus: 'Upcoming',
+    trackStatus: 'On Time',
+    meetingLink: 'https://meet.google.com/pb-dash-01',
+    attendancePct: 99
+  },
+  {
+    order: 4,
+    dayLabel: 'Thu',
+    dateLabel: 'Dec 04',
+    timeRange: '06:00 PM - 07:00 PM',
+    durationLabel: '(1 hr)',
+    course: 'Digital Marketing',
+    topic: '- SEO & Content',
+    courseIcon: 'fa-bullhorn',
+    courseColor: '#2563EB',
+    batch: 'DM-2026-01',
+    faculty: 'Mukesh Kumar',
+    mode: 'Google Meet',
+    tabStatus: 'Upcoming',
+    trackStatus: 'On Time',
+    meetingLink: 'https://meet.google.com/dm-seo-01',
+    attendancePct: 96
+  },
+  {
+    order: 5,
+    dayLabel: 'Mon',
+    dateLabel: 'Dec 01',
+    timeRange: '04:00 PM - 05:30 PM',
+    durationLabel: '(1.5 hrs)',
+    course: 'Full Stack Developer',
+    topic: '- React State & Hooks',
+    courseIcon: 'fa-code',
+    courseColor: '#7C3AED',
+    batch: 'FS-2026-02',
+    faculty: 'Arjun Mehta',
+    mode: 'Zoom',
+    tabStatus: 'Ongoing',
+    trackStatus: 'On Time',
+    meetingLink: 'https://zoom.us/j/884120955',
+    attendancePct: 99
+  },
+  {
+    order: 6,
+    dayLabel: 'Mon',
+    dateLabel: 'Dec 01',
+    timeRange: '04:30 PM - 06:00 PM',
+    durationLabel: '(1.5 hrs)',
+    course: 'Data Science',
+    topic: '- Feature Engineering',
+    courseIcon: 'fa-brain',
+    courseColor: '#16A34A',
+    batch: 'DS-2026-01',
+    faculty: 'Priya Sharma',
+    mode: 'Google Meet',
+    tabStatus: 'Ongoing',
+    trackStatus: 'On Time',
+    meetingLink: 'https://meet.google.com/ds-fe-01',
+    attendancePct: 98
+  },
+  {
+    order: 7,
+    dayLabel: 'Fri',
+    dateLabel: 'Nov 28',
+    timeRange: '07:00 PM - 08:00 PM',
+    durationLabel: '(1 hr)',
+    course: 'Data Analytics',
+    topic: '- Window Functions',
+    courseIcon: 'fa-chart-simple',
+    courseColor: '#2563EB',
+    batch: 'DA-2026-01',
+    faculty: 'Priya Sharma',
+    mode: 'Google Meet',
+    tabStatus: 'Past',
+    trackStatus: 'On Time',
+    recordingUrl: 'https://cdn.edurup.com/rec/da-window-fn.mp4',
+    attendancePct: 98
+  },
+  {
+    order: 8,
+    dayLabel: 'Thu',
+    dateLabel: 'Nov 27',
+    timeRange: '06:00 PM - 07:30 PM',
+    durationLabel: '(1.5 hrs)',
+    course: 'Cloud (AWS & Azure)',
+    topic: '- VPC & IAM Lab',
+    courseIcon: 'fa-cloud',
+    courseColor: '#0284C7',
+    batch: 'CL-2026-01',
+    faculty: 'Karthik Nair',
+    mode: 'Zoom',
+    tabStatus: 'Recording',
+    trackStatus: 'On Time',
+    recordingUrl: 'https://cdn.edurup.com/rec/cloud-vpc-lab.mp4',
+    attendancePct: 97
+  }
+];
+
+// @route   GET /api/admin/learning/live-classes
+// @desc    Get live classes schedule, KPIs & breakdown
+router.get('/learning/live-classes', async (req, res) => {
+  try {
+    const count = await LiveClass.countDocuments();
+    if (count === 0) {
+      await LiveClass.insertMany(DEFAULT_LIVE_CLASSES);
+    }
+
+    const classes = await LiveClass.find().sort({ order: 1 });
+    const extraUpcoming = Math.max(0, classes.filter(c => c.tabStatus === 'Upcoming').length - 4);
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalClasses: 24 + extraUpcoming,
+        totalDelta: '+12%',
+        ongoingClasses: 6,
+        upcomingClasses: 12 + extraUpcoming,
+        upcomingDelta: '+8%',
+        attendanceRate: '98%',
+        attendanceDelta: '+2%'
+      },
+      tabCounts: {
+        Upcoming: 12 + extraUpcoming,
+        Ongoing: 6,
+        Past: 45,
+        Recording: 45
+      },
+      statusBreakdown: {
+        onTrackPct: 76,
+        onTime: 18,
+        delayed: 3,
+        missed: 1
+      },
+      classes
+    });
+  } catch (err) {
+    console.error('Get Live Classes Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_LIVE_CLASSES });
+  }
+});
+
+// @route   POST /api/admin/learning/live-classes/create
+// @desc    Schedule a new live class
+router.post('/learning/live-classes/create', async (req, res) => {
+  try {
+    const { dayLabel, dateLabel, timeRange, durationLabel, course, topic, batch, faculty, mode, tabStatus, meetingLink } = req.body;
+    const created = await LiveClass.create({
+      order: 1,
+      dayLabel: dayLabel || 'Fri',
+      dateLabel: dateLabel || 'Dec 05',
+      timeRange: timeRange || '07:00 PM - 08:00 PM',
+      durationLabel: durationLabel || '(1 hr)',
+      course: course || 'Data Analytics',
+      topic: topic ? (topic.startsWith('-') ? topic : `- ${topic}`) : '- Live Workshop',
+      courseIcon: 'fa-chart-simple',
+      courseColor: '#2563EB',
+      batch: batch || 'DA-2026-01',
+      faculty: faculty || 'Priya Sharma',
+      mode: mode || 'Google Meet',
+      tabStatus: tabStatus || 'Upcoming',
+      trackStatus: 'On Time',
+      meetingLink: meetingLink || 'https://meet.google.com/edu-live-new',
+      attendancePct: 98
+    });
+
+    const all = await LiveClass.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const classes = await LiveClass.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Scheduled "${created.course} ${created.topic}"`, liveClass: created, classes });
+  } catch (err) {
+    console.error('Create Live Class Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/learning/live-classes/:id
+// @desc    Update a live class status or meeting info
+router.put('/learning/live-classes/:id', async (req, res) => {
+  try {
+    const cls = await LiveClass.findById(req.params.id);
+    if (!cls) return res.status(404).json({ success: false, message: 'Live class not found' });
+
+    const { tabStatus, trackStatus, faculty, mode, meetingLink, recordingUrl } = req.body;
+    if (tabStatus !== undefined) cls.tabStatus = tabStatus;
+    if (trackStatus !== undefined) cls.trackStatus = trackStatus;
+    if (faculty !== undefined) cls.faculty = faculty;
+    if (mode !== undefined) cls.mode = mode;
+    if (meetingLink !== undefined) cls.meetingLink = meetingLink;
+    if (recordingUrl !== undefined) cls.recordingUrl = recordingUrl;
+
+    await cls.save();
+    const classes = await LiveClass.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Updated "${cls.course} ${cls.topic}"`, liveClass: cls, classes });
+  } catch (err) {
+    console.error('Update Live Class Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/learning/live-classes/:id
+// @desc    Cancel / remove a scheduled live class
+router.delete('/learning/live-classes/:id', async (req, res) => {
+  try {
+    const deleted = await LiveClass.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ success: false, message: 'Live class not found' });
+
+    const classes = await LiveClass.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Cancelled "${deleted.course} ${deleted.topic}"`, classes });
+  } catch (err) {
+    console.error('Delete Live Class Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/learning/live-classes/seed
+// @desc    Reset and reseed default live classes
+router.post('/learning/live-classes/seed', async (req, res) => {
+  try {
+    await LiveClass.deleteMany({});
+    const classes = await LiveClass.insertMany(DEFAULT_LIVE_CLASSES);
+    return res.json({ success: true, message: 'Live classes reseeded', classes });
+  } catch (err) {
+    console.error('Seed Live Classes Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

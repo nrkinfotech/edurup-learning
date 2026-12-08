@@ -142,6 +142,9 @@ PAGES_CONFIG = {
     'admin-settings-roles.html': 'settings-roles',
     'settings-roles.html': 'settings-roles',
     'roles-permissions.html': 'settings-roles',
+    'admin-live-classes.html': 'learning-live',
+    'admin-learning-live-classes.html': 'learning-live',
+    'learning-live-classes.html': 'learning-live',
 }
 
 SIDEBAR_CSS = """
@@ -383,6 +386,7 @@ def build_sidebar_html(page_key):
     courses_active = ' active-subitem' if page_key == 'learning-courses' else ''
     modules_active = ' active-subitem' if page_key == 'learning-modules' else ''
     recorded_active = ' active-subitem' if page_key == 'learning-recorded' else ''
+    live_active = ' active-subitem' if page_key == 'learning-live' else ''
     quizzes_active = ' active-subitem' if page_key == 'learning-quizzes' else ''
     resources_active = ' active-subitem' if page_key == 'learning-resources' else ''
 
@@ -539,7 +543,7 @@ def build_sidebar_html(page_key):
           <a href="admin-courses.html" class="nav-subitem{courses_active}">Courses</a>
           <a href="admin-modules.html" class="nav-subitem{modules_active}">Modules & Content</a>
           <a href="admin-recorded-classes.html" class="nav-subitem{recorded_active}">Recorded Classes</a>
-          <a href="live-classes.html" class="nav-subitem">Live Classes</a>
+          <a href="admin-live-classes.html" class="nav-subitem{live_active}">Live Classes</a>
           <a href="admin-quizzes.html" class="nav-subitem{quizzes_active}">Quizzes & Assessments</a>
           <a href="admin-resources.html" class="nav-subitem{resources_active}">Learning Resources</a>
         </div>
