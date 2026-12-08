@@ -50,6 +50,7 @@ const CommunicationCampaign = require('../models/CommunicationCampaign');
 const SecuritySetting = require('../models/SecuritySetting');
 const IntegrationItem = require('../models/IntegrationItem');
 const GeneralSetting = require('../models/GeneralSetting');
+const OrganizationSetting = require('../models/OrganizationSetting');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -11161,6 +11162,60 @@ router.post('/settings/general/seed', async (req, res) => {
     return res.json({ success: true, message: 'General settings reset to default', settings });
   } catch (err) {
     console.error('Seed General Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== SETTINGS & ACCESS: ORGANIZATION ====================
+
+// @route   GET /api/admin/settings/organization
+// @desc    Get organization profile, branding and contact settings
+router.get('/settings/organization', async (req, res) => {
+  try {
+    let settings = await OrganizationSetting.findOne();
+    if (!settings) {
+      settings = await OrganizationSetting.create({});
+    }
+    return res.json({ success: true, settings });
+  } catch (err) {
+    console.error('Get Organization Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/settings/organization
+// @desc    Save organization profile, branding, contact and operational settings
+router.put('/settings/organization', async (req, res) => {
+  try {
+    let settings = await OrganizationSetting.findOne();
+    if (!settings) {
+      settings = await OrganizationSetting.create({});
+    }
+
+    const sections = ['profile', 'branding', 'contact', 'addresses', 'legal', 'operational'];
+    for (const sec of sections) {
+      if (req.body[sec] && typeof req.body[sec] === 'object') {
+        settings[sec] = { ...(settings[sec].toObject ? settings[sec].toObject() : settings[sec]), ...req.body[sec] };
+      }
+    }
+
+    await settings.save();
+    return res.json({ success: true, message: 'Organization settings saved successfully!', settings });
+  } catch (err) {
+    console.error('Save Organization Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/settings/organization/seed
+// @desc    Reset organization settings to defaults
+router.post('/settings/organization/seed', async (req, res) => {
+  try {
+    await OrganizationSetting.deleteMany({});
+    const settings = await OrganizationSetting.create({});
+    return res.json({ success: true, message: 'Organization settings reset to default', settings });
+  } catch (err) {
+    console.error('Seed Organization Settings Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

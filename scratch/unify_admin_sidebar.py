@@ -134,6 +134,10 @@ PAGES_CONFIG = {
     'admin-settings-general.html': 'settings-general',
     'settings-general.html': 'settings-general',
     'general-settings.html': 'settings-general',
+    'admin-organization.html': 'settings-org',
+    'admin-settings-organization.html': 'settings-org',
+    'settings-organization.html': 'settings-org',
+    'organization.html': 'settings-org',
 }
 
 SIDEBAR_CSS = """
@@ -709,7 +713,7 @@ def build_sidebar_html(page_key):
         <div class="nav-sublist">
           <a href="javascript:void(0)" onclick="showToast('Users & Access center opening soon')" class="nav-subitem{settings_users_active}"><i class="fa-solid fa-users" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Users & Access</a>
           <a href="javascript:void(0)" onclick="showToast('Admin Roles: Super Admin (Active)')" class="nav-subitem{settings_roles_active}"><i class="fa-solid fa-user-shield" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Roles & Permissions</a>
-          <a href="javascript:void(0)" onclick="showToast('Organization profile settings opening soon')" class="nav-subitem{settings_org_active}"><i class="fa-solid fa-building" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Organization</a>
+          <a href="admin-organization.html" class="nav-subitem{settings_org_active}"><i class="fa-solid fa-building" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Organization</a>
           <a href="admin-general-settings.html" class="nav-subitem{settings_general_active}"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>General</a>
           <a href="admin-integrations.html" class="nav-subitem{settings_integrations_active}"><i class="fa-solid fa-plug" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Integrations</a>
           <a href="admin-security.html" class="nav-subitem{settings_security_active}"><i class="fa-solid fa-shield-halved" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Security</a>
