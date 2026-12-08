@@ -126,6 +126,10 @@ PAGES_CONFIG = {
     'admin-settings-security.html': 'settings-security',
     'settings-security.html': 'settings-security',
     'security.html': 'settings-security',
+    'admin-integrations.html': 'settings-integrations',
+    'admin-settings-integrations.html': 'settings-integrations',
+    'settings-integrations.html': 'settings-integrations',
+    'integrations.html': 'settings-integrations',
 }
 
 SIDEBAR_CSS = """
@@ -703,7 +707,7 @@ def build_sidebar_html(page_key):
           <a href="javascript:void(0)" onclick="showToast('Admin Roles: Super Admin (Active)')" class="nav-subitem{settings_roles_active}"><i class="fa-solid fa-user-shield" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Roles & Permissions</a>
           <a href="javascript:void(0)" onclick="showToast('Organization profile settings opening soon')" class="nav-subitem{settings_org_active}"><i class="fa-solid fa-building" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Organization</a>
           <a href="javascript:void(0)" onclick="showToast('General platform settings opening soon')" class="nav-subitem{settings_general_active}"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>General</a>
-          <a href="javascript:void(0)" onclick="showToast('Integrations directory opening soon')" class="nav-subitem{settings_integrations_active}"><i class="fa-solid fa-plug" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Integrations</a>
+          <a href="admin-integrations.html" class="nav-subitem{settings_integrations_active}"><i class="fa-solid fa-plug" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Integrations</a>
           <a href="admin-security.html" class="nav-subitem{settings_security_active}"><i class="fa-solid fa-shield-halved" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Security</a>
           <a href="javascript:void(0)" onclick="showToast('Audit Logs viewer opening soon')" class="nav-subitem{settings_audit_active}"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Audit Logs</a>
         </div>

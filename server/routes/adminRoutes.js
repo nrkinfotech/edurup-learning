@@ -48,6 +48,7 @@ const MessageTemplate = require('../models/MessageTemplate');
 const BroadcastCampaign = require('../models/BroadcastCampaign');
 const CommunicationCampaign = require('../models/CommunicationCampaign');
 const SecuritySetting = require('../models/SecuritySetting');
+const IntegrationItem = require('../models/IntegrationItem');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -10971,6 +10972,140 @@ router.post('/settings/security/seed', async (req, res) => {
     return res.json({ success: true, message: 'Security settings reset to default', settings });
   } catch (err) {
     console.error('Seed Security Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== SETTINGS & ACCESS: INTEGRATIONS ====================
+
+const DEFAULT_INTEGRATIONS = [
+  { order: 1, key: 'whatsapp', name: 'WhatsApp Business', category: 'Communication', description: 'Send notifications, campaigns and broadcasts via WhatsApp.', status: 'Connected', secondaryAction: 'Sync Now', apiKey: 'wa_live_••••8921', webhookUrl: 'https://edurup.com/api/hooks/whatsapp', lastSyncedAt: '2 mins ago' },
+  { order: 2, key: 'google-workspace', name: 'Google Workspace', category: 'Communication', description: 'Send emails, manage calendars and use Google Meet for live classes.', status: 'Connected', secondaryAction: 'Sync Now', apiKey: 'gws_oauth_••••4320', webhookUrl: 'https://edurup.com/api/hooks/google', lastSyncedAt: '5 mins ago' },
+  { order: 3, key: 'razorpay', name: 'Razorpay', category: 'Payments', description: 'Collect course fees, manage payments and automate confirmations.', status: 'Connected', secondaryAction: 'Sync Now', apiKey: 'rzp_live_••••7719', webhookUrl: 'https://edurup.com/api/hooks/razorpay', lastSyncedAt: '10 mins ago' },
+  { order: 4, key: 'zoom', name: 'Zoom', category: 'Communication', description: 'Conduct live classes and webinars with automatic class creation.', status: 'Connected', secondaryAction: 'Sync Now', apiKey: 'zm_sdk_••••5501', webhookUrl: 'https://edurup.com/api/hooks/zoom', lastSyncedAt: '18 mins ago' },
+  { order: 5, key: 'google-ads', name: 'Google Ads', category: 'Marketing & Ads', description: 'Track leads and campaign performance from Google Ads.', status: 'Connected', secondaryAction: 'View Report', apiKey: 'gads_cid_••••9102', webhookUrl: '', lastSyncedAt: '1 hr ago' },
+  { order: 6, key: 'meta-ads', name: 'Meta Ads', category: 'Marketing & Ads', description: 'Track leads and conversions from Facebook and Instagram ads.', status: 'Connected', secondaryAction: 'View Report', apiKey: 'meta_px_••••6304', webhookUrl: '', lastSyncedAt: '45 mins ago' },
+  { order: 7, key: 'google-sheets', name: 'Google Sheets', category: 'CRM & Leads', description: 'Sync leads, admissions and reports to Google Sheets automatically.', status: 'Connected', secondaryAction: 'Sync Now', apiKey: 'gsheet_sa_••••1184', webhookUrl: '', lastSyncedAt: '12 mins ago' },
+  { order: 8, key: 'google-analytics', name: 'Google Analytics', category: 'Analytics & Reports', description: 'Track website traffic, lead sources and user behavior.', status: 'Connected', secondaryAction: 'View Report', apiKey: 'G-EDURUP482', webhookUrl: '', lastSyncedAt: '25 mins ago' },
+  { order: 9, key: 'telegram', name: 'Telegram', category: 'Communication', description: 'Send alerts and notifications to your team or student groups.', status: 'In Progress', secondaryAction: 'Continue Setup', apiKey: '', webhookUrl: 'https://edurup.com/api/hooks/telegram', lastSyncedAt: 'Pending setup' },
+  { order: 10, key: 'tally', name: 'Tally (Accounting)', category: 'Payments', description: 'Sync payments and financial data.', status: 'Not Connected', secondaryAction: 'Connect', apiKey: '', webhookUrl: '', lastSyncedAt: 'Never' },
+  { order: 11, key: 'slack', name: 'Slack', category: 'Productivity', description: 'Team notifications and updates.', status: 'Not Connected', secondaryAction: 'Connect', apiKey: '', webhookUrl: '', lastSyncedAt: 'Never' },
+  { order: 12, key: 'notion', name: 'Notion', category: 'Productivity', description: 'Manage knowledge and content.', status: 'Not Connected', secondaryAction: 'Connect', apiKey: '', webhookUrl: '', lastSyncedAt: 'Never' },
+  { order: 13, key: 'mailchimp', name: 'Mailchimp', category: 'Marketing & Ads', description: 'Email marketing and automation.', status: 'Not Connected', secondaryAction: 'Connect', apiKey: '', webhookUrl: '', lastSyncedAt: 'Never' }
+];
+
+// @route   GET /api/admin/settings/integrations
+// @desc    Get all integrations & status KPIs
+router.get('/settings/integrations', async (req, res) => {
+  try {
+    const count = await IntegrationItem.countDocuments();
+    if (count === 0) {
+      await IntegrationItem.insertMany(DEFAULT_INTEGRATIONS);
+    }
+
+    const items = await IntegrationItem.find().sort({ order: 1 });
+    const connected = items.filter(i => i.status === 'Connected').length;
+    const inProgress = items.filter(i => i.status === 'In Progress').length;
+    const notConnected = items.filter(i => i.status === 'Not Connected').length;
+
+    return res.json({
+      success: true,
+      kpis: {
+        total: items.length,
+        connected,
+        inProgress,
+        notConnected
+      },
+      integrations: items
+    });
+  } catch (err) {
+    console.error('Get Integrations Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_INTEGRATIONS });
+  }
+});
+
+// @route   POST /api/admin/settings/integrations/create
+// @desc    Add a custom developer/webhook integration
+router.post('/settings/integrations/create', async (req, res) => {
+  try {
+    const { name, category, description, apiKey, webhookUrl, status } = req.body;
+    const key = `${(name || 'custom').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`;
+    const count = await IntegrationItem.countDocuments();
+    const created = await IntegrationItem.create({
+      order: count + 1,
+      key,
+      name: name || 'Custom Webhook',
+      category: category || 'Developer',
+      description: description || 'Custom platform API & webhook integration.',
+      status: status || 'Connected',
+      secondaryAction: 'Sync Now',
+      apiKey: apiKey || '',
+      webhookUrl: webhookUrl || '',
+      lastSyncedAt: 'Just now'
+    });
+
+    const integrations = await IntegrationItem.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Added "${created.name}" integration`, integration: created, integrations });
+  } catch (err) {
+    console.error('Create Integration Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/settings/integrations/:id
+// @desc    Configure or connect/disconnect an integration
+router.put('/settings/integrations/:id', async (req, res) => {
+  try {
+    const item = await IntegrationItem.findById(req.params.id);
+    if (!item) return res.status(404).json({ success: false, message: 'Integration not found' });
+
+    const { status, apiKey, webhookUrl, description } = req.body;
+    if (status !== undefined) item.status = status;
+    if (apiKey !== undefined) item.apiKey = apiKey;
+    if (webhookUrl !== undefined) item.webhookUrl = webhookUrl;
+    if (description !== undefined) item.description = description;
+    if (status === 'Connected') {
+      item.lastSyncedAt = 'Just now';
+      if (item.secondaryAction === 'Connect' || item.secondaryAction === 'Continue Setup') {
+        item.secondaryAction = 'Sync Now';
+      }
+    }
+
+    await item.save();
+    const integrations = await IntegrationItem.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Updated ${item.name} (${item.status})`, integration: item, integrations });
+  } catch (err) {
+    console.error('Update Integration Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/settings/integrations/:id/sync
+// @desc    Trigger a manual sync for an integration
+router.post('/settings/integrations/:id/sync', async (req, res) => {
+  try {
+    const item = await IntegrationItem.findById(req.params.id);
+    if (!item) return res.status(404).json({ success: false, message: 'Integration not found' });
+
+    item.lastSyncedAt = 'Synced just now';
+    await item.save();
+    const integrations = await IntegrationItem.find().sort({ order: 1 });
+    return res.json({ success: true, message: `${item.name} synced successfully!`, integration: item, integrations });
+  } catch (err) {
+    console.error('Sync Integration Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/settings/integrations/seed
+// @desc    Reset and reseed default integrations
+router.post('/settings/integrations/seed', async (req, res) => {
+  try {
+    await IntegrationItem.deleteMany({});
+    const integrations = await IntegrationItem.insertMany(DEFAULT_INTEGRATIONS);
+    return res.json({ success: true, message: 'Integrations reseeded', integrations });
+  } catch (err) {
+    console.error('Seed Integrations Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
