@@ -145,6 +145,9 @@ PAGES_CONFIG = {
     'admin-live-classes.html': 'learning-live',
     'admin-learning-live-classes.html': 'learning-live',
     'learning-live-classes.html': 'learning-live',
+    'admin-internship-certificates.html': 'internships-certificates',
+    'admin-internships-certificates.html': 'internships-certificates',
+    'internship-certificates.html': 'internships-certificates',
 }
 
 SIDEBAR_CSS = """
@@ -397,6 +400,7 @@ def build_sidebar_html(page_key):
     projects_active = ' active-subitem' if page_key == 'internships-projects' else ''
     mentors_active = ' active-subitem' if page_key == 'internships-mentors' else ''
     applications_active = ' active-subitem' if page_key == 'internships-applications' else ''
+    internships_certs_active = ' active-subitem' if page_key == 'internships-certificates' else ''
 
     # Tasks & Projects classes
     tasks_open = ' open' if is_tasks else ''
@@ -563,7 +567,7 @@ def build_sidebar_html(page_key):
           <a href="admin-projects.html" class="nav-subitem{projects_active}">Projects</a>
           <a href="admin-mentors.html" class="nav-subitem{mentors_active}">Mentors</a>
           <a href="admin-applications.html" class="nav-subitem{applications_active}">Applications</a>
-          <a href="javascript:void(0)" onclick="showToast('Certificates section opening soon')" class="nav-subitem">Certificates</a>
+          <a href="admin-internship-certificates.html" class="nav-subitem{internships_certs_active}">Certificates</a>
         </div>
       </div>
 
