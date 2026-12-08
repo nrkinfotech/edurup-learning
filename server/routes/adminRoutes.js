@@ -49,6 +49,7 @@ const BroadcastCampaign = require('../models/BroadcastCampaign');
 const CommunicationCampaign = require('../models/CommunicationCampaign');
 const SecuritySetting = require('../models/SecuritySetting');
 const IntegrationItem = require('../models/IntegrationItem');
+const GeneralSetting = require('../models/GeneralSetting');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -11106,6 +11107,60 @@ router.post('/settings/integrations/seed', async (req, res) => {
     return res.json({ success: true, message: 'Integrations reseeded', integrations });
   } catch (err) {
     console.error('Seed Integrations Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== SETTINGS & ACCESS: GENERAL ====================
+
+// @route   GET /api/admin/settings/general
+// @desc    Get global platform general settings
+router.get('/settings/general', async (req, res) => {
+  try {
+    let settings = await GeneralSetting.findOne();
+    if (!settings) {
+      settings = await GeneralSetting.create({});
+    }
+    return res.json({ success: true, settings });
+  } catch (err) {
+    console.error('Get General Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/settings/general
+// @desc    Save global platform general settings
+router.put('/settings/general', async (req, res) => {
+  try {
+    let settings = await GeneralSetting.findOne();
+    if (!settings) {
+      settings = await GeneralSetting.create({});
+    }
+
+    const sections = ['platform', 'dateTime', 'academic', 'communication', 'notifications', 'preferences'];
+    for (const sec of sections) {
+      if (req.body[sec] && typeof req.body[sec] === 'object') {
+        settings[sec] = { ...(settings[sec].toObject ? settings[sec].toObject() : settings[sec]), ...req.body[sec] };
+      }
+    }
+
+    await settings.save();
+    return res.json({ success: true, message: 'General settings saved successfully!', settings });
+  } catch (err) {
+    console.error('Save General Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/settings/general/seed
+// @desc    Reset general settings to defaults
+router.post('/settings/general/seed', async (req, res) => {
+  try {
+    await GeneralSetting.deleteMany({});
+    const settings = await GeneralSetting.create({});
+    return res.json({ success: true, message: 'General settings reset to default', settings });
+  } catch (err) {
+    console.error('Seed General Settings Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
