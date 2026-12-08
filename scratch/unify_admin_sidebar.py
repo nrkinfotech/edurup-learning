@@ -14,7 +14,7 @@ PAGES_CONFIG = {
     'admin-quizzes.html': 'learning-quizzes',
     'admin-resources.html': 'learning-resources',
     'admin-companies.html': 'companies-all',
-    'admin-internships.html': 'companies-internships',
+    'admin-internships.html': 'internships-all',
     'admin-internship-postings.html': 'companies-internships',
     'admin-projects.html': 'internships-projects',
     'admin-mentors.html': 'companies-mentors',
@@ -600,7 +600,7 @@ def build_sidebar_html(page_key):
           <a href="admin-companies.html" class="nav-subitem{companies_all_active}">All Companies</a>
           <a href="admin-mentors.html" class="nav-subitem{companies_mentors_active}">All Mentors</a>
           <a href="javascript:void(0)" onclick="showToast('Corporate Partnerships')" class="nav-subitem{companies_partnerships_active}">Partnerships</a>
-          <a href="admin-internships.html" class="nav-subitem{companies_postings_active}">Internship Postings</a>
+          <a href="admin-internship-postings.html" class="nav-subitem{companies_postings_active}">Internship Postings</a>
           <a href="admin-applications.html" class="nav-subitem{companies_apps_active}">Applications</a>
           <a href="javascript:void(0)" onclick="showToast('Campus & Virtual Hiring Drives')" class="nav-subitem{companies_drives_active}">Hiring Drives</a>
           <a href="javascript:void(0)" onclick="showToast('Corporate Interactions')" class="nav-subitem{companies_interactions_active}">Interactions</a>
