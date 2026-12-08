@@ -559,7 +559,6 @@ def build_sidebar_html(page_key):
           <a href="admin-projects.html" class="nav-subitem{projects_active}">Projects</a>
           <a href="admin-mentors.html" class="nav-subitem{mentors_active}">Mentors</a>
           <a href="admin-applications.html" class="nav-subitem{applications_active}">Applications</a>
-          <a href="admin-progress.html" class="nav-subitem">Student Progress</a>
           <a href="javascript:void(0)" onclick="showToast('Certificates section opening soon')" class="nav-subitem">Certificates</a>
         </div>
       </div>
