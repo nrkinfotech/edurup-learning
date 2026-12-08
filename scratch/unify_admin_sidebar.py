@@ -138,6 +138,10 @@ PAGES_CONFIG = {
     'admin-settings-organization.html': 'settings-org',
     'settings-organization.html': 'settings-org',
     'organization.html': 'settings-org',
+    'admin-roles-permissions.html': 'settings-roles',
+    'admin-settings-roles.html': 'settings-roles',
+    'settings-roles.html': 'settings-roles',
+    'roles-permissions.html': 'settings-roles',
 }
 
 SIDEBAR_CSS = """
@@ -712,7 +716,7 @@ def build_sidebar_html(page_key):
         </button>
         <div class="nav-sublist">
           <a href="javascript:void(0)" onclick="showToast('Users & Access center opening soon')" class="nav-subitem{settings_users_active}"><i class="fa-solid fa-users" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Users & Access</a>
-          <a href="javascript:void(0)" onclick="showToast('Admin Roles: Super Admin (Active)')" class="nav-subitem{settings_roles_active}"><i class="fa-solid fa-user-shield" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Roles & Permissions</a>
+          <a href="admin-roles-permissions.html" class="nav-subitem{settings_roles_active}"><i class="fa-solid fa-user-shield" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Roles & Permissions</a>
           <a href="admin-organization.html" class="nav-subitem{settings_org_active}"><i class="fa-solid fa-building" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Organization</a>
           <a href="admin-general-settings.html" class="nav-subitem{settings_general_active}"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>General</a>
           <a href="admin-integrations.html" class="nav-subitem{settings_integrations_active}"><i class="fa-solid fa-plug" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Integrations</a>

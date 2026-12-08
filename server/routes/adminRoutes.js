@@ -51,6 +51,7 @@ const SecuritySetting = require('../models/SecuritySetting');
 const IntegrationItem = require('../models/IntegrationItem');
 const GeneralSetting = require('../models/GeneralSetting');
 const OrganizationSetting = require('../models/OrganizationSetting');
+const RolePermission = require('../models/RolePermission');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -11216,6 +11217,309 @@ router.post('/settings/organization/seed', async (req, res) => {
     return res.json({ success: true, message: 'Organization settings reset to default', settings });
   } catch (err) {
     console.error('Seed Organization Settings Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== SETTINGS & ACCESS: ROLES & PERMISSIONS ====================
+
+const ROLE_MODULES = [
+  'Students Management',
+  'Learning Management (LMS)',
+  'Courses & Batches',
+  'Tasks & Projects',
+  'Internship Management',
+  'Companies & Mentors',
+  'Attendance & Reports',
+  'Certificates & LOR',
+  'Reports & Analytics',
+  'Finance',
+  'Communications',
+  'Settings & Access'
+];
+
+function buildModuleMatrix(overrides = {}) {
+  return ROLE_MODULES.map(mod => ({
+    module: mod,
+    view: false,
+    create: false,
+    edit: false,
+    delete: false,
+    approve: false,
+    export: false,
+    ...(overrides[mod] || {})
+  }));
+}
+
+function allTrueMatrix(exclude = []) {
+  const m = {};
+  for (const mod of ROLE_MODULES) {
+    if (!exclude.includes(mod)) {
+      m[mod] = { view: true, create: true, edit: true, delete: true, approve: true, export: true };
+    }
+  }
+  return buildModuleMatrix(m);
+}
+
+const DEFAULT_ROLES = [
+  {
+    order: 1,
+    key: 'super-admin',
+    name: 'Super Admin',
+    description: 'Full unrestricted administrative access across all modules and security settings.',
+    usersCount: 1,
+    assignedUsers: ['Admin (admin@eduruplearning.com)'],
+    status: 'Active',
+    icon: 'fa-crown',
+    iconBg: '#FEF3C7',
+    iconColor: '#D97706',
+    modulePermissions: allTrueMatrix([])
+  },
+  {
+    order: 2,
+    key: 'admin',
+    name: 'Admin',
+    description: 'High-level platform governance and day-to-day operations across departments.',
+    usersCount: 3,
+    assignedUsers: ['Rohan Verma', 'Meera Iyer', 'Karthik Nair'],
+    status: 'Active',
+    icon: 'fa-regular fa-user',
+    iconBg: '#EFF6FF',
+    iconColor: '#2563EB',
+    modulePermissions: allTrueMatrix(['Settings & Access'])
+  },
+  {
+    order: 3,
+    key: 'academic-manager',
+    name: 'Academic Manager',
+    description: 'Manage permissions for course, batch, student and academic operations.',
+    usersCount: 2,
+    assignedUsers: ['Ananya Sharma (ananya@edurup.com)', 'Vikram Rao (vikram@edurup.com)'],
+    status: 'Active',
+    icon: 'fa-graduation-cap',
+    iconBg: '#DCFCE7',
+    iconColor: '#16A34A',
+    modulePermissions: buildModuleMatrix({
+      'Students Management': { view: true, create: true, edit: true, delete: false, approve: true, export: true },
+      'Learning Management (LMS)': { view: true, create: true, edit: true, delete: true, approve: false, export: true },
+      'Courses & Batches': { view: true, create: true, edit: true, delete: true, approve: true, export: true },
+      'Tasks & Projects': { view: true, create: true, edit: true, delete: false, approve: true, export: false },
+      'Internship Management': { view: true, create: true, edit: true, delete: false, approve: false, export: true },
+      'Companies & Mentors': { view: true, create: true, edit: false, delete: false, approve: true, export: true },
+      'Attendance & Reports': { view: true, create: true, edit: false, delete: false, approve: false, export: true },
+      'Certificates & LOR': { view: true, create: true, edit: true, delete: false, approve: true, export: true },
+      'Reports & Analytics': { view: true, create: false, edit: false, delete: false, approve: false, export: true },
+      'Finance': { view: false, create: false, edit: false, delete: false, approve: false, export: false },
+      'Communications': { view: true, create: true, edit: true, delete: false, approve: false, export: true },
+      'Settings & Access': { view: false, create: false, edit: false, delete: false, approve: false, export: false }
+    })
+  },
+  {
+    order: 4,
+    key: 'trainer-faculty',
+    name: 'Trainer / Faculty',
+    description: 'Deliver classes, review student tasks/projects, and mark batch attendance.',
+    usersCount: 8,
+    assignedUsers: ['Arjun Mehta', 'Divya Nair', 'Suresh Kumar', 'Priya Menon'],
+    status: 'Active',
+    icon: 'fa-chalkboard-user',
+    iconBg: '#EFF6FF',
+    iconColor: '#2563EB',
+    modulePermissions: buildModuleMatrix({
+      'Students Management': { view: true },
+      'Learning Management (LMS)': { view: true, create: true, edit: true },
+      'Courses & Batches': { view: true },
+      'Tasks & Projects': { view: true, create: true, edit: true, approve: true },
+      'Attendance & Reports': { view: true, create: true, export: true }
+    })
+  },
+  {
+    order: 5,
+    key: 'sales-admissions',
+    name: 'Sales / Admissions',
+    description: 'Manage student leads, admissions pipeline, demo invitations, and follow-ups.',
+    usersCount: 6,
+    assignedUsers: ['Neha Kapoor', 'Siddharth Jain', 'Riya Das'],
+    status: 'Active',
+    icon: 'fa-bullseye',
+    iconBg: '#FEE2E2',
+    iconColor: '#DC2626',
+    modulePermissions: buildModuleMatrix({
+      'Students Management': { view: true, create: true, edit: true, export: true },
+      'Communications': { view: true, create: true, edit: true },
+      'Reports & Analytics': { view: true, export: true },
+      'Finance': { view: true, create: true }
+    })
+  },
+  {
+    order: 6,
+    key: 'internship-manager',
+    name: 'Internship Manager',
+    description: 'Coordinate partner companies, internship postings, applications, and mentor reviews.',
+    usersCount: 2,
+    assignedUsers: ['Nikhil Bansal', 'Shruti Patel'],
+    status: 'Active',
+    icon: 'fa-briefcase',
+    iconBg: '#DBEAFE',
+    iconColor: '#1D4ED8',
+    modulePermissions: buildModuleMatrix({
+      'Internship Management': { view: true, create: true, edit: true, approve: true, export: true },
+      'Companies & Mentors': { view: true, create: true, edit: true, approve: true, export: true },
+      'Certificates & LOR': { view: true, create: true, approve: true },
+      'Reports & Analytics': { view: true, export: true }
+    })
+  },
+  {
+    order: 7,
+    key: 'finance-manager',
+    name: 'Finance Manager',
+    description: 'Manage fee collections, invoices, refunds, expenses, and financial reporting.',
+    usersCount: 1,
+    assignedUsers: ['Rajesh Gupta (finance@edurup.com)'],
+    status: 'Active',
+    icon: 'fa-coins',
+    iconBg: '#FEF3C7',
+    iconColor: '#D97706',
+    modulePermissions: buildModuleMatrix({
+      'Finance': { view: true, create: true, edit: true, delete: true, approve: true, export: true },
+      'Reports & Analytics': { view: true, export: true },
+      'Students Management': { view: true, export: true }
+    })
+  },
+  {
+    order: 8,
+    key: 'marketing-manager',
+    name: 'Marketing Manager',
+    description: 'Run broadcast campaigns, templates, automations, and track engagement metrics.',
+    usersCount: 1,
+    assignedUsers: ['Kavya Krishnan (marketing@edurup.com)'],
+    status: 'Active',
+    icon: 'fa-bullhorn',
+    iconBg: '#F3E8FF',
+    iconColor: '#7C3AED',
+    modulePermissions: buildModuleMatrix({
+      'Communications': { view: true, create: true, edit: true, delete: true, approve: true, export: true },
+      'Reports & Analytics': { view: true, export: true }
+    })
+  },
+  {
+    order: 9,
+    key: 'support-executive',
+    name: 'Support Executive',
+    description: 'Assist students with portal access, tickets, certificates, and batch schedules.',
+    usersCount: 2,
+    assignedUsers: ['Pooja Verma', 'Manish Tiwari'],
+    status: 'Active',
+    icon: 'fa-headset',
+    iconBg: '#EDE9FE',
+    iconColor: '#6D28D9',
+    modulePermissions: buildModuleMatrix({
+      'Students Management': { view: true, edit: true },
+      'Certificates & LOR': { view: true, export: true },
+      'Communications': { view: true, create: true }
+    })
+  }
+];
+
+// @route   GET /api/admin/settings/roles
+// @desc    Get all admin roles & permission matrices
+router.get('/settings/roles', async (req, res) => {
+  try {
+    const count = await RolePermission.countDocuments();
+    if (count === 0) {
+      await RolePermission.insertMany(DEFAULT_ROLES);
+    }
+    const roles = await RolePermission.find().sort({ order: 1 });
+    return res.json({ success: true, roles });
+  } catch (err) {
+    console.error('Get Roles Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_ROLES });
+  }
+});
+
+// @route   POST /api/admin/settings/roles/create
+// @desc    Create a new custom admin role
+router.post('/settings/roles/create', async (req, res) => {
+  try {
+    const { name, description, status } = req.body;
+    const count = await RolePermission.countDocuments();
+    const key = `${(name || 'custom-role').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`;
+
+    const created = await RolePermission.create({
+      order: count + 1,
+      key,
+      name: name || 'Custom Role',
+      description: description || 'Custom department access role.',
+      usersCount: 0,
+      assignedUsers: [],
+      status: status || 'Active',
+      icon: 'fa-user-shield',
+      iconBg: '#EFF6FF',
+      iconColor: '#2563EB',
+      modulePermissions: buildModuleMatrix({ 'Students Management': { view: true } })
+    });
+
+    const roles = await RolePermission.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Created role "${created.name}"`, role: created, roles });
+  } catch (err) {
+    console.error('Create Role Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/settings/roles/:id
+// @desc    Update role status, details, and permission matrix
+router.put('/settings/roles/:id', async (req, res) => {
+  try {
+    const role = await RolePermission.findById(req.params.id);
+    if (!role) return res.status(404).json({ success: false, message: 'Role not found' });
+
+    const { name, description, status, modulePermissions } = req.body;
+    if (name !== undefined) role.name = name;
+    if (description !== undefined) role.description = description;
+    if (status !== undefined) role.status = status;
+    if (Array.isArray(modulePermissions)) role.modulePermissions = modulePermissions;
+
+    await role.save();
+    const roles = await RolePermission.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Saved permissions for ${role.name}`, role, roles });
+  } catch (err) {
+    console.error('Update Role Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/settings/roles/:id/reset
+// @desc    Reset a role to its default permissions
+router.post('/settings/roles/:id/reset', async (req, res) => {
+  try {
+    const role = await RolePermission.findById(req.params.id);
+    if (!role) return res.status(404).json({ success: false, message: 'Role not found' });
+
+    const def = DEFAULT_ROLES.find(r => r.key === role.key);
+    if (def) {
+      role.modulePermissions = def.modulePermissions;
+      role.status = def.status;
+      role.description = def.description;
+      await role.save();
+    }
+    const roles = await RolePermission.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Reset "${role.name}" to default permissions`, role, roles });
+  } catch (err) {
+    console.error('Reset Role Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/settings/roles/seed
+// @desc    Reset and reseed all default roles
+router.post('/settings/roles/seed', async (req, res) => {
+  try {
+    await RolePermission.deleteMany({});
+    const roles = await RolePermission.insertMany(DEFAULT_ROLES);
+    return res.json({ success: true, message: 'Roles & Permissions reseeded', roles });
+  } catch (err) {
+    console.error('Seed Roles Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
