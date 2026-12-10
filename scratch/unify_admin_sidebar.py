@@ -17,7 +17,8 @@ PAGES_CONFIG = {
     'admin-internships.html': 'internships-all',
     'admin-internship-postings.html': 'companies-internships',
     'admin-projects.html': 'internships-projects',
-    'admin-mentors.html': 'companies-mentors',
+    'admin-mentors.html': 'internships-mentors',
+    'admin-internship-mentors.html': 'internships-mentors',
     'admin-all-mentors.html': 'companies-mentors',
     'admin-applications.html': 'internships-applications',
     'admin-tasks.html': 'tasks-all',
@@ -602,7 +603,7 @@ def build_sidebar_html(page_key):
         </button>
         <div class="nav-sublist">
           <a href="admin-companies.html" class="nav-subitem{companies_all_active}">All Companies</a>
-          <a href="admin-mentors.html" class="nav-subitem{companies_mentors_active}">All Mentors</a>
+          <a href="admin-all-mentors.html" class="nav-subitem{companies_mentors_active}">All Mentors</a>
           <a href="javascript:void(0)" onclick="showToast('Corporate Partnerships')" class="nav-subitem{companies_partnerships_active}">Partnerships</a>
           <a href="admin-internship-postings.html" class="nav-subitem{companies_postings_active}">Internship Postings</a>
           <a href="admin-applications.html" class="nav-subitem{companies_apps_active}">Applications</a>

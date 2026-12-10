@@ -54,6 +54,7 @@ const OrganizationSetting = require('../models/OrganizationSetting');
 const RolePermission = require('../models/RolePermission');
 const LiveClass = require('../models/LiveClass');
 const InternshipCertificate = require('../models/InternshipCertificate');
+const InternshipMentor = require('../models/InternshipMentor');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -2010,6 +2011,145 @@ router.post('/internships/certificates/seed', async (req, res) => {
     return res.json({ success: true, message: 'Internship certificates reseeded', certificates });
   } catch (err) {
     console.error('Seed Internship Certificates Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== INTERNSHIP MANAGEMENT: MENTORS ====================
+
+const DEFAULT_INTERNSHIP_MENTORS = [
+  { order: 1, name: 'Rajesh Verma', email: 'rajesh@nrkinfotech.com', initials: 'RV', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', domain: 'Data Analytics', assignedInterns: 15, activeProjects: 3, status: 'Active', designation: 'Lead Data Analyst' },
+  { order: 2, name: 'Priya Nair', email: 'priya@nrkinfotech.com', initials: 'PN', avatarBg: '#F3E8FF', avatarColor: '#7C3AED', domain: 'Data Science', assignedInterns: 12, activeProjects: 2, status: 'Active', designation: 'Principal Data Scientist' },
+  { order: 3, name: 'Arun Kumar', email: 'arun@nrkinfotech.com', initials: 'AK', avatarBg: '#FEF3C7', avatarColor: '#B45309', domain: 'Digital Marketing', assignedInterns: 18, activeProjects: 4, status: 'Active', designation: 'Growth Marketing Director' },
+  { order: 4, name: 'Sneha Reddy', email: 'sneha@nrkinfotech.com', initials: 'SR', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', domain: 'Full Stack Development', assignedInterns: 10, activeProjects: 2, status: 'Active', designation: 'Staff Software Architect' },
+  { order: 5, name: 'Vikram Rao', email: 'vikram@nrkinfotech.com', initials: 'VR', avatarBg: '#EDE9FE', avatarColor: '#6D28D9', domain: 'AI / ML', assignedInterns: 8, activeProjects: 2, status: 'On Leave', designation: 'ML Research Lead' },
+  { order: 6, name: 'Ananya Sharma', email: 'ananya@nrkinfotech.com', initials: 'AS', avatarBg: '#DCFCE7', avatarColor: '#15803D', domain: 'Data Analytics', assignedInterns: 7, activeProjects: 2, status: 'Active' },
+  { order: 7, name: 'Karthik Iyer', email: 'karthik@nrkinfotech.com', initials: 'KI', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', domain: 'Full Stack Development', assignedInterns: 6, activeProjects: 2, status: 'Active' },
+  { order: 8, name: 'Divya Menon', email: 'divya@nrkinfotech.com', initials: 'DM', avatarBg: '#FCE7F3', avatarColor: '#BE185D', domain: 'HR Management', assignedInterns: 5, activeProjects: 1, status: 'Active' },
+  { order: 9, name: 'Siddharth Joshi', email: 'siddharth@nrkinfotech.com', initials: 'SJ', avatarBg: '#F3E8FF', avatarColor: '#7C3AED', domain: 'Data Science', assignedInterns: 6, activeProjects: 2, status: 'Active' },
+  { order: 10, name: 'Neha Kapoor', email: 'neha@nrkinfotech.com', initials: 'NK', avatarBg: '#FEF3C7', avatarColor: '#B45309', domain: 'Sales & Marketing', assignedInterns: 5, activeProjects: 1, status: 'Active' },
+  { order: 11, name: 'Rohan Malhotra', email: 'rohan@nrkinfotech.com', initials: 'RM', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', domain: 'Cloud & DevOps', assignedInterns: 4, activeProjects: 1, status: 'Active' },
+  { order: 12, name: 'Meera Krishnan', email: 'meera@nrkinfotech.com', initials: 'MK', avatarBg: '#DCFCE7', avatarColor: '#15803D', domain: 'Data Analytics', assignedInterns: 4, activeProjects: 1, status: 'Active' },
+  { order: 13, name: 'Deepak Choudhary', email: 'deepak@nrkinfotech.com', initials: 'DC', avatarBg: '#EDE9FE', avatarColor: '#6D28D9', domain: 'AI / ML', assignedInterns: 3, activeProjects: 1, status: 'Active' },
+  { order: 14, name: 'Pooja Nair', email: 'pooja@nrkinfotech.com', initials: 'PN', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', domain: 'Full Stack Development', assignedInterns: 3, activeProjects: 1, status: 'Active' },
+  { order: 15, name: 'Amitabh Kulkarni', email: 'amitabh@nrkinfotech.com', initials: 'AK', avatarBg: '#FEF3C7', avatarColor: '#B45309', domain: 'Entrepreneurship', assignedInterns: 3, activeProjects: 1, status: 'Active' },
+  { order: 16, name: 'Kavya Bhat', email: 'kavya@nrkinfotech.com', initials: 'KB', avatarBg: '#FCE7F3', avatarColor: '#BE185D', domain: 'Digital Marketing', assignedInterns: 3, activeProjects: 1, status: 'Active' },
+  { order: 17, name: 'Suresh Menon', email: 'suresh@nrkinfotech.com', initials: 'SM', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', domain: 'Data Science', assignedInterns: 3, activeProjects: 1, status: 'Active' },
+  { order: 18, name: 'Nikhil Bansal', email: 'nikhil@nrkinfotech.com', initials: 'NB', avatarBg: '#DCFCE7', avatarColor: '#15803D', domain: 'Full Stack Development', assignedInterns: 2, activeProjects: 1, status: 'Active' },
+  { order: 19, name: 'Shruti Patel', email: 'shruti@nrkinfotech.com', initials: 'SP', avatarBg: '#F3E8FF', avatarColor: '#7C3AED', domain: 'AI / ML', assignedInterns: 2, activeProjects: 1, status: 'Active' },
+  { order: 20, name: 'Harish Deshmukh', email: 'harish@nrkinfotech.com', initials: 'HD', avatarBg: '#FEF3C7', avatarColor: '#B45309', domain: 'Sales & Marketing', assignedInterns: 1, activeProjects: 1, status: 'On Leave' },
+  { order: 21, name: 'Gaurav Saxena', email: 'gaurav@nrkinfotech.com', initials: 'GS', avatarBg: '#F1F5F9', avatarColor: '#475569', domain: 'Data Analytics', assignedInterns: 0, activeProjects: 0, status: 'Inactive' },
+  { order: 22, name: 'Aditi Sen', email: 'aditi@nrkinfotech.com', initials: 'AS', avatarBg: '#F1F5F9', avatarColor: '#475569', domain: 'HR Management', assignedInterns: 0, activeProjects: 0, status: 'Inactive' },
+  { order: 23, name: 'Manish Tiwari', email: 'manish@nrkinfotech.com', initials: 'MT', avatarBg: '#F1F5F9', avatarColor: '#475569', domain: 'Digital Marketing', assignedInterns: 0, activeProjects: 0, status: 'Inactive' },
+  { order: 24, name: 'Ritu Verma', email: 'ritu@nrkinfotech.com', initials: 'RV', avatarBg: '#F1F5F9', avatarColor: '#475569', domain: 'Data Science', assignedInterns: 0, activeProjects: 0, status: 'Inactive' }
+];
+
+// @route   GET /api/admin/internships/mentors
+// @desc    Get internship mentors list, KPIs & insights
+router.get('/internships/mentors', async (req, res) => {
+  try {
+    const count = await InternshipMentor.countDocuments();
+    if (count === 0) {
+      await InternshipMentor.insertMany(DEFAULT_INTERNSHIP_MENTORS);
+    }
+
+    const mentors = await InternshipMentor.find().sort({ order: 1 });
+    const total = mentors.length;
+    const active = mentors.filter(m => m.status === 'Active').length;
+    const onLeave = mentors.filter(m => m.status === 'On Leave').length;
+    const inactive = mentors.filter(m => m.status === 'Inactive').length;
+    const assignedInterns = mentors.reduce((sum, m) => sum + (m.assignedInterns || 0), 0);
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalMentors: total,
+        activeMentors: active,
+        assignedInterns,
+        engagementRate: '92%'
+      },
+      insights: {
+        active,
+        onLeave,
+        inactive,
+        activePct: total ? Math.round((active / total) * 100) : 75
+      },
+      mentors
+    });
+  } catch (err) {
+    console.error('Get Internship Mentors Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_INTERNSHIP_MENTORS });
+  }
+});
+
+// @route   POST /api/admin/internships/mentors/create
+// @desc    Add a new internship mentor
+router.post('/internships/mentors/create', async (req, res) => {
+  try {
+    const { name, email, domain, assignedInterns, activeProjects, status, designation } = req.body;
+    const parts = (name || 'New Mentor').trim().split(/\s+/);
+    const initials = parts.map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'NM';
+
+    const created = await InternshipMentor.create({
+      order: 1,
+      name: name || 'New Mentor',
+      email: email || `${initials.toLowerCase()}@nrkinfotech.com`,
+      initials,
+      domain: domain || 'Data Analytics',
+      assignedInterns: Number(assignedInterns) || 0,
+      activeProjects: Number(activeProjects) || 1,
+      status: status || 'Active',
+      designation: designation || 'Industry Mentor'
+    });
+
+    const all = await InternshipMentor.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const mentors = await InternshipMentor.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Added mentor "${created.name}"`, mentor: created, mentors });
+  } catch (err) {
+    console.error('Create Internship Mentor Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/internships/mentors/:id
+// @desc    Update an internship mentor record
+router.put('/internships/mentors/:id', async (req, res) => {
+  try {
+    const m = await InternshipMentor.findById(req.params.id);
+    if (!m) return res.status(404).json({ success: false, message: 'Mentor not found' });
+
+    const { name, email, domain, assignedInterns, activeProjects, status, nextSession } = req.body;
+    if (name !== undefined) m.name = name;
+    if (email !== undefined) m.email = email;
+    if (domain !== undefined) m.domain = domain;
+    if (assignedInterns !== undefined) m.assignedInterns = Number(assignedInterns);
+    if (activeProjects !== undefined) m.activeProjects = Number(activeProjects);
+    if (status !== undefined) m.status = status;
+    if (nextSession !== undefined) m.nextSession = nextSession;
+
+    await m.save();
+    const mentors = await InternshipMentor.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Updated ${m.name}`, mentor: m, mentors });
+  } catch (err) {
+    console.error('Update Internship Mentor Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/internships/mentors/seed
+// @desc    Reset and reseed default internship mentors
+router.post('/internships/mentors/seed', async (req, res) => {
+  try {
+    await InternshipMentor.deleteMany({});
+    const mentors = await InternshipMentor.insertMany(DEFAULT_INTERNSHIP_MENTORS);
+    return res.json({ success: true, message: 'Internship mentors reseeded', mentors });
+  } catch (err) {
+    console.error('Seed Internship Mentors Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
