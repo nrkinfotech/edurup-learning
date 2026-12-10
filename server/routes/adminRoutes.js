@@ -56,6 +56,7 @@ const LiveClass = require('../models/LiveClass');
 const InternshipCertificate = require('../models/InternshipCertificate');
 const InternshipMentor = require('../models/InternshipMentor');
 const TaskTemplate = require('../models/TaskTemplate');
+const PartnershipRecord = require('../models/PartnershipRecord');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -12270,6 +12271,135 @@ router.post('/learning/live-classes/seed', async (req, res) => {
     return res.json({ success: true, message: 'Live classes reseeded', classes });
   } catch (err) {
     console.error('Seed Live Classes Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMPANIES & MENTORS: PARTNERSHIPS ====================
+
+const DEFAULT_PARTNERSHIPS = [
+  { order: 1, tabType: 'Company', name: 'TCS (Tata Consultancy Services)', subtitle: 'Bengaluru, India', logoCode: 'tcs', logoBg: '#FCE7F3', logoColor: '#DB2777', industry: 'IT Services', partnershipType: 'Hiring & Internship', status: 'Active', opportunities: 'Internships • Placements', contactPerson: 'Rohan Deshmukh', contactEmail: 'campus@tcs.com' },
+  { order: 2, tabType: 'Company', name: 'Infosys Limited', subtitle: 'Bengaluru, India', logoCode: 'infosys', logoBg: '#EFF6FF', logoColor: '#2563EB', industry: 'IT Services', partnershipType: 'Internship Program', status: 'Active', opportunities: 'Internships', contactPerson: 'Meera Nair', contactEmail: 'university@infosys.com' },
+  { order: 3, tabType: 'Company', name: 'Accenture', subtitle: 'Bengaluru, India', logoCode: '>', logoBg: '#F3E8FF', logoColor: '#7C3AED', industry: 'Consulting', partnershipType: 'Hiring Partner', status: 'Active', opportunities: 'Internships • Placements', contactPerson: 'Arjun Verma', contactEmail: 'talent@accenture.com' },
+  { order: 4, tabType: 'Company', name: 'Flipkart', subtitle: 'Bengaluru, India', logoCode: 'f', logoBg: '#FEF08A', logoColor: '#1D4ED8', industry: 'E-commerce', partnershipType: 'Project Collaboration', status: 'Active', opportunities: 'Live Projects • Mentoring', contactPerson: 'Priya Menon', contactEmail: 'tech-campus@flipkart.com' },
+  { order: 5, tabType: 'Company', name: 'Amazon Development Center', subtitle: 'Bengaluru, India', logoCode: 'a', logoBg: '#F1F5F9', logoColor: '#0F172A', industry: 'Technology', partnershipType: 'Hiring & Internship', status: 'In Progress', opportunities: 'Internships • Placements', contactPerson: 'Vikram Kapoor', contactEmail: 'university-jobs@amazon.com' },
+  { order: 6, tabType: 'Company', name: 'Wipro Technologies', subtitle: 'Bengaluru, India', logoCode: 'W', logoBg: '#DBEAFE', logoColor: '#1D4ED8', industry: 'IT Services', partnershipType: 'Hiring Partner', status: 'Active', opportunities: 'Placements', contactPerson: 'Siddharth Rao', contactEmail: 'earlycareer@wipro.com' },
+  { order: 7, tabType: 'Company', name: 'Zoho Corporation', subtitle: 'Chennai, India', logoCode: 'Z', logoBg: '#FEE2E2', logoColor: '#DC2626', industry: 'SaaS Product', partnershipType: 'Internship Program', status: 'Active', opportunities: 'Internships • Live Projects', contactPerson: 'Karthik Subramanian', contactEmail: 'zohoschools@zoho.com' },
+  { order: 8, tabType: 'Mentor', name: 'Rajesh Verma', subtitle: 'Principal Data Architect, Amazon', logoCode: 'RV', logoBg: '#DBEAFE', logoColor: '#1D4ED8', industry: 'Data Analytics', partnershipType: 'Industry Mentor', status: 'Active', opportunities: 'Project Reviews • Mock Interviews', contactPerson: 'Rajesh Verma', contactEmail: 'rajesh@nrkinfotech.com' },
+  { order: 9, tabType: 'Mentor', name: 'Priya Nair', subtitle: 'Lead ML Scientist, Flipkart', logoCode: 'PN', logoBg: '#F3E8FF', logoColor: '#7C3AED', industry: 'Data Science', partnershipType: 'Capstone Mentor', status: 'Active', opportunities: 'Live Workshops • Capstone Reviews', contactPerson: 'Priya Nair', contactEmail: 'priya@nrkinfotech.com' },
+  { order: 10, tabType: 'Request', name: 'Razorpay Software Pvt Ltd', subtitle: 'Bengaluru, India', logoCode: 'R', logoBg: '#DBEAFE', logoColor: '#1D4ED8', industry: 'FinTech', partnershipType: 'Hiring & Internship', status: 'Pending', opportunities: 'Backend Internships • Placements', contactPerson: 'Neha Singh', contactEmail: 'campus@razorpay.com' },
+  { order: 11, tabType: 'Request', name: 'Swiggy Engineering', subtitle: 'Bengaluru, India', logoCode: 'S', logoBg: '#FFEDD5', logoColor: '#EA580C', industry: 'Consumer Tech', partnershipType: 'Project Collaboration', status: 'Pending', opportunities: 'Analytics Case Studies', contactPerson: 'Ankit Sharma', contactEmail: 'talent@swiggy.in' },
+  { order: 12, tabType: 'MoU', name: 'TCS Academic & Hiring MoU 2026', subtitle: 'Valid: Jan 2026 – Dec 2027', logoCode: 'MoU', logoBg: '#DCFCE7', logoColor: '#15803D', industry: 'IT Services', partnershipType: 'Annual Campus MoU', status: 'Signed', opportunities: '45 Annual Placements', contactPerson: 'Rohan Deshmukh', contactEmail: 'campus@tcs.com' },
+  { order: 13, tabType: 'MoU', name: 'Infosys Springboard Collaboration', subtitle: 'Valid: Mar 2026 – Feb 2027', logoCode: 'MoU', logoBg: '#DCFCE7', logoColor: '#15803D', industry: 'IT Services', partnershipType: 'Internship Alliance', status: 'Signed', opportunities: '60 Internship Seats', contactPerson: 'Meera Nair', contactEmail: 'university@infosys.com' }
+];
+
+// @route   GET /api/admin/partnerships
+// @desc    Get partnerships overview, KPIs and tab data
+router.get('/partnerships', async (req, res) => {
+  try {
+    const count = await PartnershipRecord.countDocuments();
+    if (count === 0) {
+      await PartnershipRecord.insertMany(DEFAULT_PARTNERSHIPS);
+    }
+
+    const records = await PartnershipRecord.find().sort({ order: 1 });
+    const extraComp = Math.max(0, records.filter(r => r.tabType === 'Company').length - 7);
+    const extraMentor = Math.max(0, records.filter(r => r.tabType === 'Mentor').length - 2);
+    const companyPartners = 180 + extraComp;
+    const mentorPartners = 70 + extraMentor;
+    const activeCollabs = 28 + extraComp;
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalPartnersLabel: `${companyPartners + mentorPartners}+`,
+        companyPartners,
+        mentorPartners,
+        activeCollaborations: activeCollabs
+      },
+      tabCounts: {
+        Company: companyPartners,
+        Mentor: mentorPartners,
+        Request: 12 + Math.max(0, records.filter(r => r.tabType === 'Request').length - 2),
+        MoU: activeCollabs
+      },
+      records
+    });
+  } catch (err) {
+    console.error('Get Partnerships Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_PARTNERSHIPS });
+  }
+});
+
+// @route   POST /api/admin/partnerships/create
+// @desc    Add a company, mentor, request or MoU partnership
+router.post('/partnerships/create', async (req, res) => {
+  try {
+    const { tabType, name, subtitle, industry, partnershipType, status, opportunities, contactPerson, contactEmail } = req.body;
+    const words = (name || 'PR').trim().split(/\s+/);
+    const logoCode = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : (name || 'PR').slice(0, 2).toUpperCase();
+
+    const created = await PartnershipRecord.create({
+      order: 1,
+      tabType: tabType || 'Company',
+      name: name || 'New Industry Partner',
+      subtitle: subtitle || 'Bengaluru, India',
+      logoCode,
+      industry: industry || 'Technology',
+      partnershipType: partnershipType || 'Hiring & Internship',
+      status: status || 'Active',
+      opportunities: opportunities || 'Internships • Placements',
+      contactPerson: contactPerson || 'Partnerships Desk',
+      contactEmail: contactEmail || 'partners@company.com'
+    });
+
+    const all = await PartnershipRecord.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const records = await PartnershipRecord.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Added "${created.name}" partnership`, record: created, records });
+  } catch (err) {
+    console.error('Create Partnership Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/partnerships/:id
+// @desc    Update partnership details or status
+router.put('/partnerships/:id', async (req, res) => {
+  try {
+    const item = await PartnershipRecord.findById(req.params.id);
+    if (!item) return res.status(404).json({ success: false, message: 'Partnership not found' });
+
+    const { name, subtitle, industry, partnershipType, status, opportunities } = req.body;
+    if (name !== undefined) item.name = name;
+    if (subtitle !== undefined) item.subtitle = subtitle;
+    if (industry !== undefined) item.industry = industry;
+    if (partnershipType !== undefined) item.partnershipType = partnershipType;
+    if (status !== undefined) item.status = status;
+    if (opportunities !== undefined) item.opportunities = opportunities;
+
+    await item.save();
+    const records = await PartnershipRecord.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Updated "${item.name}"`, record: item, records });
+  } catch (err) {
+    console.error('Update Partnership Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/partnerships/seed
+// @desc    Reset and reseed default partnerships
+router.post('/partnerships/seed', async (req, res) => {
+  try {
+    await PartnershipRecord.deleteMany({});
+    const records = await PartnershipRecord.insertMany(DEFAULT_PARTNERSHIPS);
+    return res.json({ success: true, message: 'Partnerships reseeded', records });
+  } catch (err) {
+    console.error('Seed Partnerships Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

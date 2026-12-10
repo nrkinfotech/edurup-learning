@@ -152,6 +152,9 @@ PAGES_CONFIG = {
     'admin-task-templates.html': 'tasks-templates',
     'admin-tasks-templates.html': 'tasks-templates',
     'task-templates.html': 'tasks-templates',
+    'admin-partnerships.html': 'companies-partnerships',
+    'admin-companies-partnerships.html': 'companies-partnerships',
+    'partnerships.html': 'companies-partnerships',
 }
 
 SIDEBAR_CSS = """
@@ -608,7 +611,7 @@ def build_sidebar_html(page_key):
         <div class="nav-sublist">
           <a href="admin-companies.html" class="nav-subitem{companies_all_active}">All Companies</a>
           <a href="admin-all-mentors.html" class="nav-subitem{companies_mentors_active}">All Mentors</a>
-          <a href="javascript:void(0)" onclick="showToast('Corporate Partnerships')" class="nav-subitem{companies_partnerships_active}">Partnerships</a>
+          <a href="admin-partnerships.html" class="nav-subitem{companies_partnerships_active}">Partnerships</a>
           <a href="admin-internship-postings.html" class="nav-subitem{companies_postings_active}">Internship Postings</a>
           <a href="admin-applications.html" class="nav-subitem{companies_apps_active}">Applications</a>
           <a href="javascript:void(0)" onclick="showToast('Campus & Virtual Hiring Drives')" class="nav-subitem{companies_drives_active}">Hiring Drives</a>
