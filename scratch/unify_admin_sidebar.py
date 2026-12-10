@@ -149,6 +149,9 @@ PAGES_CONFIG = {
     'admin-internship-certificates.html': 'internships-certificates',
     'admin-internships-certificates.html': 'internships-certificates',
     'internship-certificates.html': 'internships-certificates',
+    'admin-task-templates.html': 'tasks-templates',
+    'admin-tasks-templates.html': 'tasks-templates',
+    'task-templates.html': 'tasks-templates',
 }
 
 SIDEBAR_CSS = """
@@ -411,6 +414,7 @@ def build_sidebar_html(page_key):
     tasks_submissions_active = ' active-subitem' if page_key == 'tasks-submissions' else ''
     tasks_proj_submissions_active = ' active-subitem' if page_key == 'tasks-project-submissions' else ''
     tasks_assign_active = ' active-subitem' if page_key == 'tasks-assign' else ''
+    tasks_templates_active = ' active-subitem' if page_key == 'tasks-templates' else ''
     tasks_recurring_active = ' active-subitem' if page_key == 'tasks-recurring' else ''
 
     # Companies & Mentors classes
@@ -587,7 +591,7 @@ def build_sidebar_html(page_key):
           <a href="admin-task-submissions.html" class="nav-subitem{tasks_submissions_active}">Task Submissions</a>
           <a href="admin-project-submissions.html" class="nav-subitem{tasks_proj_submissions_active}">Project Submissions</a>
           <a href="admin-assign-tasks.html" class="nav-subitem{tasks_assign_active}">Assign Tasks</a>
-          <a href="javascript:void(0)" onclick="showToast('Task Templates library opening soon')" class="nav-subitem">Task Templates</a>
+          <a href="admin-task-templates.html" class="nav-subitem{tasks_templates_active}">Task Templates</a>
           <a href="admin-recurring-tasks.html" class="nav-subitem{tasks_recurring_active}">Recurring Tasks</a>
         </div>
       </div>

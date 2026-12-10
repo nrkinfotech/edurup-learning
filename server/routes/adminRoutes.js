@@ -55,6 +55,7 @@ const RolePermission = require('../models/RolePermission');
 const LiveClass = require('../models/LiveClass');
 const InternshipCertificate = require('../models/InternshipCertificate');
 const InternshipMentor = require('../models/InternshipMentor');
+const TaskTemplate = require('../models/TaskTemplate');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -3190,6 +3191,199 @@ router.get('/tasks', async (req, res) => {
     });
   } catch (err) {
     console.error('Get Tasks Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== TASKS & PROJECTS: TASK TEMPLATES ====================
+
+const DEFAULT_CHECKLIST = [
+  { text: 'Connect and load data', done: true },
+  { text: 'Clean and transform data', done: true },
+  { text: 'Build data model and relationships', done: false },
+  { text: 'Create interactive dashboards', done: false },
+  { text: 'Add insights and submit report', done: false }
+];
+
+const DEFAULT_TASK_TEMPLATES = [
+  { order: 1, name: 'Data Cleaning & Preparation', category: 'Data Analytics', type: 'Task', scope: 'Course', estimatedTime: '4 Hours', usage: 12, status: 'Active', difficulty: 'Intermediate', tags: ['Pandas', 'Excel', 'ETL'], description: 'Clean raw datasets, handle missing values and normalize schema columns.', checklist: [{ text: 'Inspect null values & duplicates', done: true }, { text: 'Standardize date & currency types', done: true }, { text: 'Export cleaned CSV report', done: false }] },
+  { order: 2, name: 'Power BI Dashboard Build', category: 'Data Analytics', type: 'Project', scope: 'Project', estimatedTime: '2 Days', usage: 8, status: 'Active', difficulty: 'Intermediate', tags: ['Power BI', 'Dashboard', 'DAX'], description: 'Build an interactive Power BI dashboard using real-world data.', checklist: DEFAULT_CHECKLIST },
+  { order: 3, name: 'ML Model Implementation', category: 'Data Science', type: 'Task', scope: 'Course', estimatedTime: '6 Hours', usage: 6, status: 'Active', difficulty: 'Advanced', tags: ['Scikit-Learn', 'Python', 'Classification'], description: 'Train, tune and evaluate supervised ML classifiers with cross-validation.', checklist: [{ text: 'Split train/test datasets', done: true }, { text: 'Train baseline Random Forest', done: true }, { text: 'Log F1-score & ROC curve', done: false }] },
+  { order: 4, name: 'End-to-End ML Project', category: 'Data Science', type: 'Project', scope: 'Project', estimatedTime: '1 Week', usage: 4, status: 'Active', difficulty: 'Advanced', tags: ['MLOps', 'FastAPI', 'Docker'], description: 'Deploy a trained machine learning pipeline behind a REST API endpoint.', checklist: [{ text: 'Finalize feature pipeline', done: true }, { text: 'Package model pickle artifact', done: false }, { text: 'Deploy inference service', done: false }] },
+  { order: 5, name: 'SEO Audit & Optimization', category: 'Digital Marketing', type: 'Task', scope: 'Course', estimatedTime: '3 Hours', usage: 10, status: 'Active', difficulty: 'Beginner', tags: ['SEO', 'Search Console', 'Keywords'], description: 'Run a full technical & on-page SEO audit for a sample SaaS landing page.', checklist: [{ text: 'Crawl broken links & meta tags', done: true }, { text: 'Compile keyword gap list', done: false }, { text: 'Submit prioritized audit sheet', done: false }] },
+  { order: 6, name: 'Google Ads Campaign Setup', category: 'Digital Marketing', type: 'Project', scope: 'Project', estimatedTime: '2 Days', usage: 7, status: 'Active', difficulty: 'Intermediate', tags: ['Google Ads', 'SEM', 'CPC'], description: 'Design search & display ad groups with keyword bidding and UTM tracking.', checklist: [{ text: 'Define target audience & geo', done: true }, { text: 'Draft 3 responsive search ads', done: false }, { text: 'Configure conversion pixel', done: false }] },
+  { order: 7, name: 'Full Stack Feature Development', category: 'Full Stack Dev', type: 'Task', scope: 'Internship', estimatedTime: '1 Day', usage: 5, status: 'Active', difficulty: 'Intermediate', tags: ['React', 'Express', 'MongoDB'], description: 'Implement a full CRUD feature with client validation and API persistence.', checklist: [{ text: 'Build Mongoose schema & route', done: true }, { text: 'Connect frontend fetch actions', done: false }, { text: 'Verify responsiveness & states', done: false }] },
+  { order: 8, name: 'Capstone Project – Web App', category: 'Full Stack Dev', type: 'Project', scope: 'Project', estimatedTime: '2 Weeks', usage: 3, status: 'Draft', difficulty: 'Advanced', tags: ['MERN', 'JWT', 'Cloud'], description: 'Architect and deploy an end-to-end role-based EdTech or SaaS web portal.', checklist: [{ text: 'Design ER diagram & API spec', done: true }, { text: 'Implement auth & RBAC', done: false }, { text: 'Deploy live demo link', done: false }] },
+  { order: 9, name: 'SQL Query Performance Tuning', category: 'Data Analytics', type: 'Task', scope: 'Course', estimatedTime: '3 Hours', usage: 9, status: 'Active', difficulty: 'Intermediate', tags: ['SQL', 'Indexing', 'CTE'], description: 'Optimize slow analytical joins using indexes and window functions.' },
+  { order: 10, name: 'Customer Churn Cohort Study', category: 'Data Science', type: 'Task', scope: 'Internship', estimatedTime: '5 Hours', usage: 4, status: 'Active', difficulty: 'Intermediate', tags: ['Retention', 'Python', 'Cohorts'], description: 'Compute monthly cohort retention curves and churn predictors.' },
+  { order: 11, name: 'Social Media Content Calendar', category: 'Digital Marketing', type: 'Task', scope: 'Internship', estimatedTime: '4 Hours', usage: 11, status: 'Active', difficulty: 'Beginner', tags: ['Content', 'Reels', 'Copywriting'], description: 'Plan a 30-day multi-platform organic campaign calendar.' },
+  { order: 12, name: 'REST API Rate Limiter Lab', category: 'Full Stack Dev', type: 'Task', scope: 'Course', estimatedTime: '4 Hours', usage: 6, status: 'Active', difficulty: 'Intermediate', tags: ['Node.js', 'Redis', 'Security'], description: 'Add token-bucket rate limiting middleware to Express API endpoints.' },
+  { order: 13, name: 'Executive KPI Deck Build', category: 'Data Analytics', type: 'Project', scope: 'Internship', estimatedTime: '3 Days', usage: 3, status: 'Active', difficulty: 'Intermediate', tags: ['Tableau', 'Storytelling', 'KPIs'], description: 'Present quarterly sales & marketing KPIs with executive recommendations.' },
+  { order: 14, name: 'NLP Sentiment Classifier', category: 'Data Science', type: 'Project', scope: 'Project', estimatedTime: '5 Days', usage: 4, status: 'Draft', difficulty: 'Advanced', tags: ['NLP', 'Transformers', 'Python'], description: 'Classify customer reviews into sentiment buckets with explainability.' },
+  { order: 15, name: 'A/B Landing Page Experiment', category: 'Digital Marketing', type: 'Task', scope: 'Course', estimatedTime: '3 Hours', usage: 5, status: 'Draft', difficulty: 'Intermediate', tags: ['CRO', 'Analytics', 'A/B Test'], description: 'Design hero CTA variants and calculate statistical significance.' },
+  { order: 16, name: 'Unit & Integration Test Suite', category: 'Full Stack Dev', type: 'Task', scope: 'Internship', estimatedTime: '1 Day', usage: 2, status: 'Draft', difficulty: 'Intermediate', tags: ['Jest', 'Supertest', 'CI'], description: 'Write automated API & controller test coverage above 80%.' },
+  { order: 17, name: 'Sales Funnel Automation Flow', category: 'Digital Marketing', type: 'Task', scope: 'Internship', estimatedTime: '5 Hours', usage: 4, status: 'Draft', difficulty: 'Intermediate', tags: ['CRM', 'Email', 'WhatsApp'], description: 'Create automated nurture touchpoints for inbound webinar leads.' },
+  { order: 18, name: 'EDA Exploratory Notebook', category: 'Data Analytics', type: 'Task', scope: 'Course', estimatedTime: '4 Hours', usage: 7, status: 'Draft', difficulty: 'Beginner', tags: ['Jupyter', 'Seaborn', 'EDA'], description: 'Deliver annotated exploratory visualizations with key outliers highlighted.' },
+  { order: 19, name: 'Microservice Auth Gateway', category: 'Full Stack Dev', type: 'Project', scope: 'Project', estimatedTime: '1 Week', usage: 2, status: 'Draft', difficulty: 'Advanced', tags: ['OAuth2', 'JWT', 'Node.js'], description: 'Build stateless refresh-token gateway with role claims.' },
+  { order: 20, name: 'Lead Scoring Model Prototype', category: 'Data Science', type: 'Task', scope: 'Internship', estimatedTime: '6 Hours', usage: 3, status: 'Draft', difficulty: 'Intermediate', tags: ['LogisticRegression', 'CRM'], description: 'Score student demo leads by conversion probability.' },
+  { order: 21, name: 'HR Onboarding Checklist Task', category: 'HR Management', type: 'Task', scope: 'Internship', estimatedTime: '2 Hours', usage: 6, status: 'Draft', difficulty: 'Beginner', tags: ['HR', 'Onboarding'], description: 'Verify documentation and induction steps for newly joined interns.' },
+  { order: 22, name: 'B2B Outreach Sequence', category: 'Sales & Marketing', type: 'Task', scope: 'Internship', estimatedTime: '4 Hours', usage: 5, status: 'Draft', difficulty: 'Beginner', tags: ['Outbound', 'B2B'], description: 'Draft personalized corporate partnership emails for hiring drives.' },
+  { order: 23, name: 'Excel Financial Sensitivity Model', category: 'Data Analytics', type: 'Task', scope: 'Course', estimatedTime: '3 Hours', usage: 4, status: 'Draft', difficulty: 'Intermediate', tags: ['Excel', 'Forecasting'], description: 'Model revenue sensitivity across pricing tiers and CAC.' },
+  { order: 24, name: 'Sprint Retro & Demo Prep', category: 'Full Stack Dev', type: 'Task', scope: 'Internship', estimatedTime: '2 Hours', usage: 5, status: 'Draft', difficulty: 'Beginner', tags: ['Agile', 'Scrum'], description: 'Prepare sprint demo script and velocity review notes.' }
+];
+
+// @route   GET /api/admin/tasks/templates
+// @desc    Get task templates, tab counts & KPIs
+router.get('/tasks/templates', async (req, res) => {
+  try {
+    const count = await TaskTemplate.countDocuments();
+    if (count === 0) {
+      await TaskTemplate.insertMany(DEFAULT_TASK_TEMPLATES);
+    }
+
+    const templates = await TaskTemplate.find().sort({ order: 1 });
+    const total = templates.length;
+    const active = templates.filter(t => t.status === 'Active').length;
+    const courseTasks = templates.filter(t => t.scope === 'Course').length;
+    const projectTasks = templates.filter(t => t.scope === 'Project').length;
+    const internshipTasks = templates.filter(t => t.scope === 'Internship').length;
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalTemplates: total,
+        activeTemplates: active,
+        courseTemplates: 4,
+        internshipTemplates: 8
+      },
+      tabCounts: {
+        all: total,
+        Course: courseTasks,
+        Project: projectTasks,
+        Internship: internshipTasks
+      },
+      templates
+    });
+  } catch (err) {
+    console.error('Get Task Templates Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_TASK_TEMPLATES });
+  }
+});
+
+// @route   POST /api/admin/tasks/templates/create
+// @desc    Create a new task template
+router.post('/tasks/templates/create', async (req, res) => {
+  try {
+    const { name, category, type, scope, estimatedTime, status, difficulty, description, tags, checklist } = req.body;
+    const created = await TaskTemplate.create({
+      order: 1,
+      name: name || 'New Task Template',
+      category: category || 'Data Analytics',
+      type: type || 'Task',
+      scope: scope || 'Course',
+      estimatedTime: estimatedTime || '4 Hours',
+      usage: 0,
+      status: status || 'Active',
+      difficulty: difficulty || 'Intermediate',
+      description: description || 'Reusable structured task template.',
+      tags: Array.isArray(tags) ? tags : ['Practical'],
+      checklist: Array.isArray(checklist) && checklist.length ? checklist : DEFAULT_CHECKLIST
+    });
+
+    const all = await TaskTemplate.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const templates = await TaskTemplate.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Created template "${created.name}"`, template: created, templates });
+  } catch (err) {
+    console.error('Create Task Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/tasks/templates/:id/duplicate
+// @desc    Duplicate a task template
+router.post('/tasks/templates/:id/duplicate', async (req, res) => {
+  try {
+    const src = await TaskTemplate.findById(req.params.id);
+    if (!src) return res.status(404).json({ success: false, message: 'Template not found' });
+
+    const dup = await TaskTemplate.create({
+      order: 1,
+      name: `${src.name} (Copy)`,
+      category: src.category,
+      type: src.type,
+      scope: src.scope,
+      estimatedTime: src.estimatedTime,
+      usage: 0,
+      status: 'Draft',
+      difficulty: src.difficulty,
+      description: src.description,
+      tags: src.tags,
+      checklist: src.checklist
+    });
+
+    const all = await TaskTemplate.find().sort({ createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const templates = await TaskTemplate.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Duplicated "${src.name}"`, template: dup, templates });
+  } catch (err) {
+    console.error('Duplicate Task Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/tasks/templates/:id
+// @desc    Update a task template
+router.put('/tasks/templates/:id', async (req, res) => {
+  try {
+    const tpl = await TaskTemplate.findById(req.params.id);
+    if (!tpl) return res.status(404).json({ success: false, message: 'Template not found' });
+
+    const { name, category, type, scope, estimatedTime, status, difficulty, description, checklist } = req.body;
+    if (name !== undefined) tpl.name = name;
+    if (category !== undefined) tpl.category = category;
+    if (type !== undefined) tpl.type = type;
+    if (scope !== undefined) tpl.scope = scope;
+    if (estimatedTime !== undefined) tpl.estimatedTime = estimatedTime;
+    if (status !== undefined) tpl.status = status;
+    if (difficulty !== undefined) tpl.difficulty = difficulty;
+    if (description !== undefined) tpl.description = description;
+    if (Array.isArray(checklist)) tpl.checklist = checklist;
+
+    await tpl.save();
+    const templates = await TaskTemplate.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Updated "${tpl.name}"`, template: tpl, templates });
+  } catch (err) {
+    console.error('Update Task Template Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/tasks/templates/:id
+// @desc    Delete a task template
+router.delete('/tasks/templates/:id', async (req, res) => {
+  try {
+    const deleted = await TaskTemplate.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ success: false, message: 'Template not found' });
+
+    const all = await TaskTemplate.find().sort({ order: 1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    const templates = await TaskTemplate.find().sort({ order: 1 });
+    return res.json({ success: true, message: `Deleted "${deleted.name}"`, templates });
+  } catch (err) {
+    console.error('Delete Task Template Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
