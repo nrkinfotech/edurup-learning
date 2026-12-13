@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Profile | Edurup Learning Student Portal</title>
+  <meta name="description" content="Manage your personal information, academic details, and account settings on Edurup Learning.">
+  <link rel="canonical" href="https://www.eduruplearning.com/profile.html">
+  <link rel="stylesheet" href="assets/css/style.css?v=24">
+  <style>
+    /* Student Portal Dashboard Layout */
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body.portal-body {
+      background-color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+    }
+    .portal-container {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left Sidebar */
+    .portal-sidebar {
+      width: 260px;
+      background-color: #0b1329;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px 16px;
+      overflow-y: auto;
+    }
+    .portal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 28px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 24px;
+      text-decoration: none;
+    }
+    .portal-brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+    }
+    .portal-brand span {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .portal-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .portal-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .portal-nav-item:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .portal-nav-item.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    .portal-nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Sidebar Support Box */
+    .sidebar-support-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px 16px;
+      margin-top: auto;
+      text-align: center;
+    }
+    .sidebar-support-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.2);
+      color: #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 20px;
+    }
+    .sidebar-support-box h4 {
+      margin: 0 0 4px 0;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .sidebar-support-box p {
+      margin: 0 0 14px 0;
+      color: #64748b;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+    .sidebar-support-btn {
+      display: inline-block;
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .sidebar-support-btn:hover {
+      background: #1d4ed8;
+    }
+
+    /* Main Content */
+    .portal-main {
+      flex: 1;
+      padding: 32px 40px;
+      overflow-y: auto;
+      max-width: 1300px;
+    }
+
+    /* Top Page Banner */
+    .profile-top-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 24px;
+    }
+    .profile-title-area h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 6px 0;
+    }
+    .profile-title-area p {
+      font-size: 0.98rem;
+      color: #64748b;
+      margin: 0;
+    }
+    .profile-header-banner-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      max-width: 480px;
+    }
+    .banner-avatar-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #3b82f6;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .banner-text-box p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #1e3a8a;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* Horizontal Sub-tabs */
+    .profile-subtabs-sticky {
+      position: sticky;
+      top: 0;
+      background: #f8fafc;
+      z-index: 100;
+      padding-top: 4px;
+      margin-bottom: 28px;
+    }
+    .profile-subtabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .profile-tab-btn {
+      padding: 12px 20px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #64748b;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .profile-tab-btn:hover {
+      color: #0f172a;
+    }
+    .profile-tab-btn.active {
+      color: #2563eb;
+      border-bottom-color: #2563eb;
+      font-weight: 700;
+    }
+
+    /* 2-Column Grid Layout */
+    .profile-grid-container {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 32px;
+    }
+    @media (max-width: 1024px) {
+      .profile-grid-container {
+        grid-template-columns: 1fr;
+      }
+      .portal-sidebar {
+        width: 80px;
+        padding: 16px 8px;
+      }
+      .portal-brand span, .portal-nav-item span, .sidebar-support-box {
+        display: none;
+      }
+      .portal-nav-item {
+        justify-content: center;
+        padding: 12px;
+      }
+      .portal-main {
+        padding: 20px;
+      }
+    }
+
+    /* Cards Styling */
+    .sp-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+      scroll-margin-top: 80px;
+      transition: all 0.2s ease;
+    }
+    .sp-card.editing-mode {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+    .sp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #f1f5f9;
+      margin-bottom: 20px;
+    }
+    .sp-header-title-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sp-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #eff6ff;
+      color: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .sp-header-title-box h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 2px 0;
+    }
+    .sp-header-title-box p {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin: 0;
+    }
+    .sp-edit-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .sp-edit-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .sp-edit-btn.saving-state {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    
+    /* Layout for Card 1 (Personal Info) */
+    .sp-personal-grid {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 640px) {
+      .sp-personal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sp-avatar-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .sp-avatar-wrapper {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      margin-bottom: 12px;
+    }
+    .sp-avatar-img {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #eff6ff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+    }
+    .sp-camera-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .sp-upload-btn {
+      width: 100%;
+      border: 1px solid #bfdbfe;
+      background: #ffffff;
+      color: #2563eb;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .sp-upload-help {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    /* Form Fields Grid */
+    .sp-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 640px) {
+      .sp-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sp-field {
+      display: flex;
+      flex-direction: column;
+    }
+    .sp-field.full-width {
+      grid-column: 1 / -1;
+    }
+    .sp-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .sp-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    .sp-req {
+      color: #ef4444;
+      margin-left: 2px;
+    }
+    .sp-input, .sp-select {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      color: #0f172a;
+      font-weight: 500;
+      outline: none;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .sp-input:disabled, .sp-select:disabled {
+      background: #f1f5f9;
+      color: #334155;
+      cursor: default;
+    }
+    .sp-input:focus, .sp-select:focus {
+      background: #ffffff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .sp-input-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .sp-input-icon {
+      position: absolute;
+      right: 12px;
+      color: #64748b;
+      pointer-events: none;
+    }
+    .sp-social-prefix {
+      position: absolute;
+      left: 10px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+    .sp-input-social {
+      padding-left: 36px;
+    }
+    .sp-tags-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .sp-tag-chip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .sp-tag-chip.unselected {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    /* Right Column Widgets */
+    .widget-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.03);
+      scroll-margin-top: 80px;
+    }
+    
+    /* Widget 1: Profile Completion */
+    .profile-completion-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .profile-completion-header h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      color: #0f172a;
+    }
+    .profile-completion-percent {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .progress-bar-bg {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: #2563eb;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+    .completion-subtext {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+
+    .completion-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .check-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #166534;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* Widget 2: No Active Internship */
+    .no-active-card {
+      background: #fffbebf0;
+      border: 1px solid #fef3c7;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .no-active-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .no-active-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #92400e;
+      margin: 0;
+    }
+    .no-active-card p {
+      font-size: 0.84rem;
+      color: #78350f;
+      line-height: 1.45;
+      margin: 0 0 16px 0;
+    }
+    .explore-programs-btn {
+      display: block;
+      width: 100%;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .explore-programs-btn:hover {
+      background: #1d4ed8;
+    }
+
+    /* Widget 3: Account & Security */
+    .sec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+    }
+    .sec-row:last-child {
+      border-bottom: none;
+    }
+    .sec-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #334155;
+      font-weight: 600;
+    }
+    .badge-verified-sm {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Toast Alert */
+    .toast-alert {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="portal-body">
+  <div class="portal-container">
+    <!-- Sidebar Navigation -->
+    <aside class="portal-sidebar">
+      <a href="index.html" class="portal-brand">
+        <img src="assets/logo.png" alt="Edurup Learning">
+        <span>Edurup Learning</span>
+      </a>
+
+      <nav class="portal-nav">
+        <a href="dashboard.html" class="portal-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="explore-internships.html" class="portal-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+          <span>Explore Internships</span>
+        </a>
+        <a href="my-orders.html" class="portal-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          <span>My Orders</span>
+        </a>
+        <a href="support.html" class="portal-nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span>Support</span>
+        </a>
+        <a href="profile.html" class="portal-nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <span>My Profile</span>
+        </a>
+        <a href="javascript:void(0);" onclick="signOutUser()" class="portal-nav-item" style="color:#ef4444; font-weight:700; margin-top:8px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Sign Out</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-support-box">
+        <div class="sidebar-support-icon">🎧</div>
+        <h4>Need Help?</h4>
+        <p>Have questions? Our team is here to help you.</p>
+        <a href="contact.html" class="sidebar-support-btn">Contact Support →</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="portal-main">
+      <!-- Top Title Area -->
+      <div class="profile-top-banner">
+        <div class="profile-title-area">
+          <h1>My Profile</h1>
+          <p>Manage your personal information, academic details and account settings.</p>
+        </div>
+      </div>
+
+      <!-- Horizontal Sub-tabs (Sticky & Clickable Scroller) -->
+      <div class="profile-subtabs-sticky">
+        <div class="profile-subtabs" id="subtabsContainer">
+          <button type="button" class="profile-tab-btn active" onclick="scrollToSection('card-personal', this)">👤 Personal Information</button>
+          <button type="button" class="profile-tab-btn" onclick="scrollToSection('card-academic', this)">🎓 Academic Information</button>
+          <button type="button" class="profile-tab-btn" onclick="scrollToSection('card-additional', this)">📄 Additional Information</button>
+          <button type="button" class="profile-tab-btn" onclick="scrollToSection('card-additional', this)">⚙️ Preferences</button>
+        </div>
+      </div>
+
+      <!-- 2-Column Main Layout -->
+      <div class="profile-grid-container">
+        <!-- Left Column: Forms -->
+        <div class="profile-left-forms">
+          
+          <!-- Card 1: Personal Information -->
+          <div class="sp-card" id="card-personal">
+            <div class="sp-header">
+              <div class="sp-header-title-box">
+                <div class="sp-icon-badge">👤</div>
+                <div>
+                  <h2>Personal Information</h2>
+                  <p>This information will be used for your internship registration and communication.</p>
+                </div>
+              </div>
+              <button type="button" class="sp-edit-btn" id="btn-edit-personal" onclick="toggleEditMode('card-personal', 'btn-edit-personal')">✏️ Edit</button>
+            </div>
+
+            <div class="sp-personal-grid">
+              <div class="sp-avatar-box">
+                <div class="sp-avatar-wrapper">
+                  <img id="profileAvatarImg" class="sp-avatar-img" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 24 24' fill='%232563eb'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm0 14c-2.03 0-3.8-1.03-4.83-2.58.03-1.6 3.22-2.47 4.83-2.47 1.61 0 4.8 1.02 4.83 2.47C15.8 18.97 14.03 20 12 20z'/></svg>" alt="User Profile Avatar">
+                  <div class="sp-camera-badge" onclick="document.getElementById('profilePhotoInput').click()" title="Change photo">📷</div>
+                </div>
+                <button type="button" class="sp-upload-btn" onclick="document.getElementById('profilePhotoInput').click()">Upload Photo</button>
+                <input type="file" id="profilePhotoInput" accept="image/jpeg,image/png" style="display:none" onchange="previewPhoto(this)">
+                <span class="sp-upload-help">JPG, PNG (Max 2MB)</span>
+              </div>
+
+              <div class="sp-form-grid">
+                <div class="sp-field">
+                  <div class="sp-label-row"><label class="sp-label">Full Name<span class="sp-req">*</span></label></div>
+                  <input type="text" id="valFullName" class="sp-input" value="" placeholder="Full Name" disabled>
+                </div>
+                <div class="sp-field">
+                  <div class="sp-label-row">
+                    <label class="sp-label">Email Address<span class="sp-req">*</span></label>
+                    <span class="badge-verified-sm" id="badgeEmailVerified">Verified ✓</span>
+                  </div>
+                  <input type="email" id="valEmail" class="sp-input" value="" placeholder="Email Address" disabled>
+                </div>
+                <div class="sp-field">
+                  <div class="sp-label-row">
+                    <label class="sp-label">Phone Number<span class="sp-req">*</span></label>
+                    <span class="badge-verified-sm" id="badgePhoneVerified">Verified ✓</span>
+                  </div>
+                  <input type="tel" id="valPhone" class="sp-input" value="" placeholder="Phone Number" disabled>
+                </div>
+                <div class="sp-field">
+                  <div class="sp-label-row"><label class="sp-label">Date of Birth<span class="sp-req">*</span></label></div>
+                  <div class="sp-input-container">
+                    <input type="date" id="valDob" class="sp-input" value="" disabled style="font-family:inherit;">
+                  </div>
+                </div>
+                <div class="sp-field">
+                  <div class="sp-label-row"><label class="sp-label">Gender<span class="sp-req">*</span></label></div>
+                  <select id="valGender" class="sp-select" disabled>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="sp-field">
+                  <div class="sp-label-row"><label class="sp-label">Current Location<span class="sp-req">*</span></label></div>
+                  <div class="sp-input-container">
+                    <span class="sp-social-prefix">📍</span>
+                    <input type="text" id="valLocation" class="sp-input sp-input-social" value="" placeholder="City, State" disabled>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Academic Information -->
+          <div class="sp-card" id="card-academic">
+            <div class="sp-header">
+              <div class="sp-header-title-box">
+                <div class="sp-icon-badge">🎓</div>
+                <div>
+                  <h2>Academic Information</h2>
+                  <p>Tell us about your educational background.</p>
+                </div>
+              </div>
+              <button type="button" class="sp-edit-btn" id="btn-edit-academic" onclick="toggleEditMode('card-academic', 'btn-edit-academic')">✏️ Edit</button>
+            </div>
+
+            <div class="sp-form-grid">
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">College / University<span class="sp-req">*</span></label></div>
+                <input type="text" id="valCollege" class="sp-input" value="" placeholder="College Name" disabled>
+              </div>
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">Current Year<span class="sp-req">*</span></label></div>
+                <select id="valCurrentYear" class="sp-select" disabled>
+                  <option value="" disabled selected>Select Current Year</option>
+                  <option value="1st Year">1st Year</option>
+                  <option value="2nd Year">2nd Year</option>
+                  <option value="3rd Year">3rd Year</option>
+                  <option value="Final Year">Final Year</option>
+                  <option value="Passed Out / Graduated">Passed Out / Graduated</option>
+                </select>
+              </div>
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">Qualification<span class="sp-req">*</span></label></div>
+                <input type="text" id="valQualification" class="sp-input" value="" placeholder="Degree (e.g. B.Tech)" disabled>
+              </div>
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">Graduation Year<span class="sp-req">*</span></label></div>
+                <input type="text" id="valGraduationYear" class="sp-input" value="" placeholder="e.g. 2026" disabled>
+              </div>
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">Branch / Stream<span class="sp-req">*</span></label></div>
+                <input type="text" id="valBranch" class="sp-input" value="" placeholder="Stream (e.g. Computer Science)" disabled>
+              </div>
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">City<span class="sp-req">*</span></label></div>
+                <input type="text" id="valCity" class="sp-input" value="" placeholder="City" disabled>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Additional Information -->
+          <div class="sp-card" id="card-additional">
+            <div class="sp-header">
+              <div class="sp-header-title-box">
+                <div class="sp-icon-badge">📄</div>
+                <div>
+                  <h2>Additional Information</h2>
+                  <p>Help us understand your background and interests.</p>
+                </div>
+              </div>
+              <button type="button" class="sp-edit-btn" id="btn-edit-additional" onclick="toggleEditMode('card-additional', 'btn-edit-additional')">✏️ Edit</button>
+            </div>
+
+            <div class="sp-form-grid">
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">Are you a Student or Professional?<span class="sp-req">*</span></label></div>
+                <select id="valIsStudentOrProfessional" class="sp-select" disabled>
+                  <option value="" disabled selected>Select Option</option>
+                  <option value="Student">Student</option>
+                  <option value="Working Professional">Working Professional</option>
+                </select>
+              </div>
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">Work Experience</label></div>
+                <select id="valWorkExperience" class="sp-select" disabled>
+                  <option value="" disabled selected>Select Work Experience</option>
+                  <option value="Fresher">Fresher</option>
+                  <option value="0-1 Year">0-1 Year</option>
+                  <option value="1-2 Years">1-2 Years</option>
+                  <option value="2+ Years">2+ Years</option>
+                </select>
+              </div>
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">LinkedIn Profile</label></div>
+                <div class="sp-input-container">
+                  <span class="sp-social-prefix">🔗</span>
+                  <input type="url" id="valLinkedin" class="sp-input sp-input-social" value="" placeholder="https://linkedin.com/in/username" disabled>
+                </div>
+              </div>
+              <div class="sp-field">
+                <div class="sp-label-row"><label class="sp-label">GitHub Profile</label></div>
+                <div class="sp-input-container">
+                  <span class="sp-social-prefix">🐙</span>
+                  <input type="url" id="valGithub" class="sp-input sp-input-social" value="" placeholder="https://github.com/username" disabled>
+                </div>
+              </div>
+              <div class="sp-field full-width">
+                <div class="sp-label-row"><label class="sp-label">Areas of Interest</label></div>
+                <div class="sp-tags-box" id="profileTagsBox">
+                  <div class="sp-tag-chip unselected" onclick="toggleProfileTag(this)">Data Analytics +</div>
+                  <div class="sp-tag-chip unselected" onclick="toggleProfileTag(this)">Data Science +</div>
+                  <div class="sp-tag-chip unselected" onclick="toggleProfileTag(this)">AI &amp; ML +</div>
+                  <div class="sp-tag-chip unselected" onclick="toggleProfileTag(this)">Digital Marketing +</div>
+                  <div class="sp-tag-chip unselected" onclick="toggleProfileTag(this)">Full Stack Development +</div>
+                  <div class="sp-tag-chip unselected" onclick="toggleProfileTag(this)">HR Management +</div>
+                  <div class="sp-tag-chip unselected" onclick="toggleProfileTag(this)">Sales &amp; Marketing +</div>
+                  <div class="sp-tag-chip unselected" onclick="toggleProfileTag(this)">Entrepreneurship +</div>
+                </div>
+              </div>
+              <div class="sp-field full-width">
+                <div class="sp-label-row"><label class="sp-label">How did you hear about us?</label></div>
+                <select id="valHowDidYouHear" class="sp-select" disabled>
+                  <option value="" disabled selected>Select Option</option>
+                  <option value="Instagram">Instagram</option>
+                  <option value="LinkedIn">LinkedIn</option>
+                  <option value="Friend / Referral">Friend / Referral</option>
+                  <option value="Google Search">Google Search</option>
+                  <option value="YouTube">YouTube</option>
+                  <option value="College / Campus">College / Campus</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Sidebar Widgets -->
+        <div class="profile-right-widgets">
+          <!-- Widget 1: Profile Completion (80% Incomplete State) -->
+          <div class="widget-card">
+            <div class="profile-completion-header">
+              <h3>Profile Completion</h3>
+              <span id="completionPercent" class="profile-completion-percent">80%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="completionProgressFill" class="progress-bar-fill" style="width: 80%;"></div>
+            </div>
+            <p id="completionSubtext" class="completion-subtext">Complete your profile to get better internship recommendations.</p>
+
+            <div class="completion-checklist" id="completionChecklist">
+              <div class="checklist-item"><span class="check-icon">✓</span> Personal Information</div>
+              <div class="checklist-item"><span class="check-icon">✓</span> Academic Information</div>
+              <div class="checklist-item"><span class="check-icon">✓</span> Email Verification</div>
+              <div class="checklist-item"><span class="check-icon">✓</span> Phone Verification</div>
+              <div class="checklist-item" id="itemSocialLinks"><span class="check-icon empty">○</span> Add Social Links</div>
+              <div class="checklist-item"><span class="check-icon">✓</span> Add Areas of Interest</div>
+            </div>
+          </div>
+
+          <!-- Widget 2: No Active Internship Program -->
+          <div class="no-active-card">
+            <div class="no-active-header">
+              <span style="font-size:20px;">🔒</span>
+              <h3>No Active Internship Program</h3>
+            </div>
+            <p>You haven't enrolled in any internship program yet. Complete your profile and explore our internship programs to get started.</p>
+            <a href="index.html" class="explore-programs-btn">Explore Internship Programs →</a>
+          </div>
+
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastAlert" class="toast-alert">
+    <span>✅</span>
+    <span id="toastMsg">Changes saved successfully!</span>
+  </div>
+
+  <script>
+    // Smooth Scroll to Section when clicking scroller subtabs
+    function scrollToSection(sectionId, element) {
+      const section = document.getElementById(sectionId);
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      
+      // Update Active Tab Style
+      const tabs = document.querySelectorAll('.profile-tab-btn');
+      tabs.forEach(tab => tab.classList.remove('active'));
+      if (element) {
+        element.classList.add('active');
+      }
+    }
+
+    // Toggle Edit Mode & Save Functionality for Cards
+    function toggleEditMode(cardId, buttonId) {
+      const card = document.getElementById(cardId);
+      const button = document.getElementById(buttonId);
+      if (!card || !button) return;
+
+      const inputs = card.querySelectorAll('input, select');
+      const isEditing = card.classList.contains('editing-mode');
+
+      if (!isEditing) {
+        // Enable Edit Mode
+        card.classList.add('editing-mode');
+        inputs.forEach(input => input.disabled = false);
+        button.innerHTML = '💾 Save Changes';
+        button.classList.add('saving-state');
+        if (inputs.length > 0) inputs[0].focus();
+        showToast('Edit mode enabled. Update details and click Save Changes.');
+      } else {
+        // Save Changes & Disable Edit Mode
+        card.classList.remove('editing-mode');
+        inputs.forEach(input => input.disabled = true);
+        button.innerHTML = '✏️ Edit';
+        button.classList.remove('saving-state');
+        
+        // Save to localStorage
+        saveProfileData();
+        showToast('Profile information saved successfully!');
+      }
+    }
+
+    // Photo Preview Upload
+    function previewPhoto(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('profileAvatarImg').src = e.target.result;
+          showToast('Profile photo updated successfully!');
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // Interactive Chip Tag Selection
+    function toggleProfileTag(tagElement) {
+      const isUnselected = tagElement.classList.contains('unselected');
+      if (isUnselected) {
+        tagElement.classList.remove('unselected');
+        tagElement.innerHTML = tagElement.innerText.replace('+', '✕');
+      } else {
+        tagElement.classList.add('unselected');
+        tagElement.innerHTML = tagElement.innerText.replace('✕', '+');
+      }
+    }
+
+    // Load Profile from MongoDB Compass or localStorage
+    document.addEventListener('DOMContentLoaded', loadUserProfile);
+
+    function getApiBase() {
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return 'http://localhost:5050';
+      }
+      return window.API_BASE_URL || 'https://api.eduruplearning.com';
+    }
+
+    function applyUserToUI(u) {
+      if (!u) return;
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) el.value = val;
+      };
+
+      setVal('valFullName', u.fullName || u.name || '');
+      setVal('valEmail', u.email || '');
+      setVal('valPhone', u.phone || '');
+      setVal('valDob', u.dob || '');
+      setVal('valGender', u.gender || '');
+      setVal('valLocation', u.location || '');
+      setVal('valCollege', u.college || '');
+      setVal('valCurrentYear', u.currentYear || '');
+      setVal('valQualification', u.qualification || '');
+      setVal('valGraduationYear', u.graduationYear || '');
+      setVal('valBranch', u.branch || '');
+      setVal('valCity', u.city || '');
+      setVal('valIsStudentOrProfessional', u.isStudentOrProfessional || '');
+      setVal('valWorkExperience', u.workExperience || '');
+      setVal('valLinkedin', u.linkedin || '');
+      setVal('valGithub', u.github || '');
+      setVal('valHowDidYouHear', u.howDidYouHear || '');
+
+      // Avatar
+      const avatarImg = document.getElementById('profileAvatarImg');
+      if (avatarImg) {
+        if (u.photo) {
+          avatarImg.src = u.photo;
+        } else {
+          const userName = u.fullName || u.name || 'Student';
+          avatarImg.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=2563eb&color=ffffff&size=128`;
+        }
+      }
+
+      // Badges
+      const emailBadge = document.getElementById('badgeEmailVerified');
+      const phoneBadge = document.getElementById('badgePhoneVerified');
+      if (emailBadge) {
+        emailBadge.innerHTML = u.isEmailVerified !== false ? 'Verified ✓' : 'Unverified ⚠️';
+        emailBadge.style.background = u.isEmailVerified !== false ? '#dcfce7' : '#fef3c7';
+        emailBadge.style.color = u.isEmailVerified !== false ? '#166534' : '#b45309';
+      }
+      if (phoneBadge) {
+        phoneBadge.innerHTML = u.isPhoneVerified !== false ? 'Verified ✓' : 'Unverified ⚠️';
+        phoneBadge.style.background = u.isPhoneVerified !== false ? '#dcfce7' : '#fef3c7';
+        phoneBadge.style.color = u.isPhoneVerified !== false ? '#166534' : '#b45309';
+      }
+
+      // Areas of Interest Tags
+      if (u.areasOfInterest && Array.isArray(u.areasOfInterest)) {
+        const tagChips = document.querySelectorAll('#profileTagsBox .sp-tag-chip');
+        tagChips.forEach(chip => {
+          const tagName = chip.innerText.replace(/[+✕]/g, '').trim();
+          if (u.areasOfInterest.includes(tagName)) {
+            chip.classList.remove('unselected');
+            chip.innerHTML = `${tagName} ✕`;
+          } else {
+            chip.classList.add('unselected');
+            chip.innerHTML = `${tagName} +`;
+          }
+        });
+      }
+    }
+
+    async function loadUserProfile() {
+      const session = localStorage.getItem('edurup_user_session');
+      const token = localStorage.getItem('edurup_jwt_token');
+
+      if (!session && !token) {
+        alert('Access Denied: Please sign up or sign in to access your profile dashboard.');
+        window.location.href = 'signup.html';
+        return;
+      }
+
+      if (session) {
+        try {
+          const u = JSON.parse(session);
+          applyUserToUI(u);
+        } catch(e) {}
+      }
+
+      if (token) {
+        try {
+          const res = await fetch(getApiBase() + '/api/auth/me', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          const data = await res.json();
+          if (data.success && data.user) {
+            applyUserToUI(data.user);
+            localStorage.setItem('edurup_user_session', JSON.stringify(data.user));
+          }
+        } catch(e) {}
+      }
+    }
+
+    // Save Profile Data to MongoDB & localStorage
+    async function saveProfileData() {
+      const getVal = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+      };
+
+      const selectedTags = [];
+      const tagChips = document.querySelectorAll('#profileTagsBox .sp-tag-chip:not(.unselected)');
+      tagChips.forEach(chip => {
+        selectedTags.push(chip.innerText.replace(/[+✕]/g, '').trim());
+      });
+
+      const profile = {
+        fullName: getVal('valFullName'),
+        email: getVal('valEmail'),
+        phone: getVal('valPhone'),
+        dob: getVal('valDob'),
+        gender: getVal('valGender'),
+        location: getVal('valLocation'),
+        college: getVal('valCollege'),
+        currentYear: getVal('valCurrentYear'),
+        qualification: getVal('valQualification'),
+        graduationYear: getVal('valGraduationYear'),
+        branch: getVal('valBranch'),
+        city: getVal('valCity'),
+        isStudentOrProfessional: getVal('valIsStudentOrProfessional'),
+        workExperience: getVal('valWorkExperience'),
+        linkedin: getVal('valLinkedin'),
+        github: getVal('valGithub'),
+        areasOfInterest: selectedTags,
+        howDidYouHear: getVal('valHowDidYouHear'),
+        updatedAt: new Date().toISOString()
+      };
+
+      const existingSession = localStorage.getItem('edurup_user_session');
+      if (existingSession) {
+        try {
+          const oldU = JSON.parse(existingSession);
+          localStorage.setItem('edurup_user_session', JSON.stringify({ ...oldU, ...profile }));
+        } catch(e) {}
+      }
+
+      const token = localStorage.getItem('edurup_jwt_token');
+      if (token) {
+        try {
+          await fetch(getApiBase() + '/api/auth/profile', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(profile)
+          });
+        } catch(e) {}
+      }
+    }
+
+    // Toast Notification System
+    function showToast(message) {
+      const toast = document.getElementById('toastAlert');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.innerText = message;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+  </script>
+  <script src="assets/js/nav-auth.js?v=1"></script>
+</body>
+</html>
