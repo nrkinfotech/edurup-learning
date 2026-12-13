@@ -155,6 +155,12 @@ PAGES_CONFIG = {
     'admin-partnerships.html': 'companies-partnerships',
     'admin-companies-partnerships.html': 'companies-partnerships',
     'partnerships.html': 'companies-partnerships',
+    'admin-hiring-drives.html': 'companies-drives',
+    'admin-companies-hiring-drives.html': 'companies-drives',
+    'hiring-drives.html': 'companies-drives',
+    'admin-attendance.html': 'attendance-all',
+    'admin-attendance-reports.html': 'attendance-all',
+    'attendance.html': 'attendance-all',
 }
 
 SIDEBAR_CSS = """
@@ -614,7 +620,7 @@ def build_sidebar_html(page_key):
           <a href="admin-partnerships.html" class="nav-subitem{companies_partnerships_active}">Partnerships</a>
           <a href="admin-internship-postings.html" class="nav-subitem{companies_postings_active}">Internship Postings</a>
           <a href="admin-applications.html" class="nav-subitem{companies_apps_active}">Applications</a>
-          <a href="javascript:void(0)" onclick="showToast('Campus & Virtual Hiring Drives')" class="nav-subitem{companies_drives_active}">Hiring Drives</a>
+          <a href="admin-hiring-drives.html" class="nav-subitem{companies_drives_active}">Hiring Drives</a>
           <a href="javascript:void(0)" onclick="showToast('Corporate Interactions')" class="nav-subitem{companies_interactions_active}">Interactions</a>
           <a href="admin-partner-requests.html" class="nav-subitem{companies_requests_active}">Partner Requests</a>
         </div>
@@ -630,7 +636,7 @@ def build_sidebar_html(page_key):
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Daily Attendance Register')" class="nav-subitem{attendance_sub_active}">Attendance</a>
+          <a href="admin-attendance.html" class="nav-subitem{attendance_sub_active}">Attendance</a>
           <a href="javascript:void(0)" onclick="showToast('Attendance & Performance Reports')" class="nav-subitem{attendance_reports_active}">Reports</a>
           <a href="javascript:void(0)" onclick="showToast('Batch-wise Reports')" class="nav-subitem{attendance_batch_active}">Batch Reports</a>
           <a href="admin-trainer-reports.html" class="nav-subitem{attendance_trainer_active}">Trainer Reports</a>

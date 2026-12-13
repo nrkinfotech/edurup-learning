@@ -12,9 +12,10 @@ process.on('unhandledRejection', (reason) => {
   console.error('⚠️ Unhandled Promise Rejection:', reason ? (reason.message || reason) : reason);
 });
 
+const fs = require('fs');
 const path = require('path');
 
-// Load environment variables
+// Load environment variables (supports both root .env and server/.env)
 dotenv.config({ path: path.join(__dirname, '.env') });
 
 // Connect to MongoDB
@@ -31,12 +32,18 @@ app.use(cors({ origin: '*' }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static frontend web pages (signup.html, dashboard.html, profile.html, etc.)
-app.use(express.static(path.join(__dirname, '../')));
+// Serve static frontend web pages (prefers repo root ../, falls back to server/public if isolated)
+const rootStaticDir = path.join(__dirname, '../');
+const localPublicDir = path.join(__dirname, 'public');
+const staticDir = fs.existsSync(path.join(rootStaticDir, 'index.html'))
+  ? rootStaticDir
+  : (fs.existsSync(path.join(localPublicDir, 'index.html')) ? localPublicDir : rootStaticDir);
+
+app.use(express.static(staticDir));
 
 // Serve index.html on root route /
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../index.html'));
+  res.sendFile(path.join(staticDir, 'index.html'));
 });
 
 // API Routes

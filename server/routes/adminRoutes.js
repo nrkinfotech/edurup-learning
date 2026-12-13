@@ -57,6 +57,8 @@ const InternshipCertificate = require('../models/InternshipCertificate');
 const InternshipMentor = require('../models/InternshipMentor');
 const TaskTemplate = require('../models/TaskTemplate');
 const PartnershipRecord = require('../models/PartnershipRecord');
+const HiringDrive = require('../models/HiringDrive');
+const AttendanceRecord = require('../models/AttendanceRecord');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -12400,6 +12402,307 @@ router.post('/partnerships/seed', async (req, res) => {
     return res.json({ success: true, message: 'Partnerships reseeded', records });
   } catch (err) {
     console.error('Seed Partnerships Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMPANIES & MENTORS: HIRING DRIVES ====================
+
+const DEFAULT_HIRING_DRIVES = [
+  { order: 1, company: 'TCS', companySub: 'Tata Consultancy Services', logoCode: 'tcs', logoBg: '#FCE7F3', logoColor: '#DB2777', jobRoles: 'Data Analyst, BI Analyst', eligiblePrograms: 'Data Analytics', driveDate: 'Dec 20, 2026', driveTime: '10:00 AM', mode: 'Virtual', status: 'Live', appliedCount: 86, eligibleCount: 110, shortlistedCount: 34, selectedCount: 12, packageLpa: '6.5 LPA', location: 'Virtual (Microsoft Teams)', notes: 'Online aptitude test followed by technical and HR rounds.' },
+  { order: 2, company: 'Infosys', companySub: '', logoCode: 'infosys', logoBg: '#EFF6FF', logoColor: '#2563EB', jobRoles: 'Python Developer, Data Engineer', eligiblePrograms: 'Data Science', driveDate: 'Dec 28, 2026', driveTime: '11:00 AM', mode: 'Virtual', status: 'Upcoming', appliedCount: 124, eligibleCount: 150, shortlistedCount: 42, selectedCount: 18, packageLpa: '7.2 LPA', location: 'Virtual (Infosys Lex)', notes: 'Coding challenge + Python & SQL system design interview.' },
+  { order: 3, company: 'Accenture', companySub: '', logoCode: '>', logoBg: '#F3E8FF', logoColor: '#7C3AED', jobRoles: 'Associate Developer, Full Stack Developer', eligiblePrograms: 'Full Stack Dev', driveDate: 'Jan 05, 2027', driveTime: '10:00 AM', mode: 'Onsite', status: 'Upcoming', appliedCount: 98, eligibleCount: 130, shortlistedCount: 30, selectedCount: 14, packageLpa: '6.8 LPA', location: 'Bengaluru Campus', notes: 'MERN stack hands-on round + project presentation.' },
+  { order: 4, company: 'Flipkart', companySub: '', logoCode: 'f', logoBg: '#FEF08A', logoColor: '#1D4ED8', jobRoles: 'Digital Marketing Specialist', eligiblePrograms: 'Digital Marketing', driveDate: 'Jan 10, 2027', driveTime: '02:00 PM', mode: 'Virtual', status: 'Upcoming', appliedCount: 76, eligibleCount: 95, shortlistedCount: 22, selectedCount: 10, packageLpa: '5.8 LPA', location: 'Virtual (Google Meet)', notes: 'Performance marketing case study & campaign audit.' },
+  { order: 5, company: 'Amazon', companySub: '', logoCode: 'a', logoBg: '#F1F5F9', logoColor: '#0F172A', jobRoles: 'Data Science Intern, ML Intern', eligiblePrograms: 'Data Science', driveDate: 'Jan 15, 2027', driveTime: '11:00 AM', mode: 'Virtual', status: 'Upcoming', appliedCount: 142, eligibleCount: 180, shortlistedCount: 48, selectedCount: 16, packageLpa: '9.5 LPA', location: 'Virtual (Amazon Chime)', notes: 'ML fundamentals, statistics, and live Python coding.' },
+  { order: 6, company: 'Wipro', companySub: 'Wipro Technologies', logoCode: 'W', logoBg: '#DBEAFE', logoColor: '#1D4ED8', jobRoles: 'Cloud & DevOps Trainee', eligiblePrograms: 'Full Stack Dev', driveDate: 'Dec 18, 2026', driveTime: '09:30 AM', mode: 'Virtual', status: 'Live', appliedCount: 64, eligibleCount: 90, shortlistedCount: 28, selectedCount: 11, packageLpa: '5.5 LPA', location: 'Virtual (Zoom)', notes: 'Linux, Git, Docker & CI/CD practical assessment.' },
+  { order: 7, company: 'Razorpay', companySub: 'Razorpay Software Pvt Ltd', logoCode: 'R', logoBg: '#E0F2FE', logoColor: '#0284C7', jobRoles: 'Backend Engineer Intern', eligiblePrograms: 'Full Stack Dev', driveDate: 'Dec 16, 2026', driveTime: '03:00 PM', mode: 'Virtual', status: 'Live', appliedCount: 91, eligibleCount: 115, shortlistedCount: 36, selectedCount: 15, packageLpa: '8.5 LPA', location: 'Virtual (Zoom)', notes: 'Node.js & MongoDB API design interview.' },
+  { order: 8, company: 'Zoho', companySub: 'Zoho Corporation', logoCode: 'Z', logoBg: '#FEE2E2', logoColor: '#DC2626', jobRoles: 'Software Developer', eligiblePrograms: 'Full Stack Dev', driveDate: 'Nov 28, 2026', driveTime: '10:00 AM', mode: 'Onsite', status: 'Completed', appliedCount: 118, eligibleCount: 140, shortlistedCount: 52, selectedCount: 24, packageLpa: '7.0 LPA', location: 'Chennai Campus', notes: 'Completed 3 rounds of DSA and application building.' },
+  { order: 9, company: 'Deloitte', companySub: 'Deloitte India', logoCode: 'D', logoBg: '#DCFCE7', logoColor: '#15803D', jobRoles: 'Business Analytics Consultant', eligiblePrograms: 'Data Analytics', driveDate: 'Nov 14, 2026', driveTime: '11:30 AM', mode: 'Virtual', status: 'Completed', appliedCount: 105, eligibleCount: 125, shortlistedCount: 40, selectedCount: 19, packageLpa: '7.5 LPA', location: 'Virtual (Teams)', notes: 'SQL, Power BI dashboarding & business case round completed.' },
+  { order: 10, company: 'Swiggy', companySub: 'Swiggy Engineering', logoCode: 'S', logoBg: '#FFEDD5', logoColor: '#EA580C', jobRoles: 'Growth & Marketing Analyst', eligiblePrograms: 'Digital Marketing', driveDate: 'Jan 22, 2027', driveTime: '04:00 PM', mode: 'Hybrid', status: 'Upcoming', appliedCount: 58, eligibleCount: 85, shortlistedCount: 18, selectedCount: 8, packageLpa: '6.2 LPA', location: 'Bengaluru / Hybrid', notes: 'Funnel optimization and retention analytics challenge.' }
+];
+
+// @route   GET /api/admin/hiring-drives
+// @desc    Get hiring drives KPIs, funnel metrics, and list
+router.get('/hiring-drives', async (req, res) => {
+  try {
+    const count = await HiringDrive.countDocuments();
+    if (count === 0) {
+      await HiringDrive.insertMany(DEFAULT_HIRING_DRIVES);
+    }
+
+    const drives = await HiringDrive.find().sort({ order: 1, createdAt: -1 });
+    const liveBaseDelta = drives.filter(d => d.status === 'Live').length - 3;
+    const upcomingBaseDelta = drives.filter(d => d.status === 'Upcoming').length - 5;
+    const completedBaseDelta = drives.filter(d => d.status === 'Completed').length - 2;
+
+    const liveDrives = Math.max(0, 3 + liveBaseDelta);
+    const upcomingDrives = Math.max(0, 12 + upcomingBaseDelta);
+    const completedDrives = Math.max(0, 27 + completedBaseDelta);
+    const totalDrives = liveDrives + upcomingDrives + completedDrives;
+
+    const extraDrives = Math.max(0, drives.length - DEFAULT_HIRING_DRIVES.length);
+    const funnel = {
+      eligible: 412 + extraDrives * 45,
+      applied: 286 + extraDrives * 28,
+      shortlisted: 128 + extraDrives * 12,
+      selected: 54 + extraDrives * 5
+    };
+
+    const nextDrive = drives.find(d => d.status === 'Upcoming') || drives[0] || null;
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalDrives,
+        upcomingDrives,
+        liveDrives,
+        completedDrives
+      },
+      funnel,
+      nextDrive,
+      drives
+    });
+  } catch (err) {
+    console.error('Get Hiring Drives Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_HIRING_DRIVES });
+  }
+});
+
+// @route   POST /api/admin/hiring-drives/create
+// @desc    Create a new hiring drive
+router.post('/hiring-drives/create', async (req, res) => {
+  try {
+    const {
+      company, companySub, jobRoles, eligiblePrograms,
+      driveDate, driveTime, mode, status,
+      appliedCount, eligibleCount, packageLpa, location, notes
+    } = req.body;
+
+    const cleanName = (company || 'Partner Company').trim();
+    const words = cleanName.split(/\s+/);
+    const logoCode = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : cleanName.slice(0, 2).toUpperCase();
+
+    const created = await HiringDrive.create({
+      order: 0,
+      company: cleanName,
+      companySub: companySub || '',
+      logoCode,
+      logoBg: '#EFF6FF',
+      logoColor: '#2563EB',
+      jobRoles: jobRoles || 'Software Engineer',
+      eligiblePrograms: eligiblePrograms || 'Full Stack Dev',
+      driveDate: driveDate || 'Jan 25, 2027',
+      driveTime: driveTime || '10:00 AM',
+      mode: mode || 'Virtual',
+      status: status || 'Upcoming',
+      appliedCount: Number(appliedCount) || 0,
+      eligibleCount: Number(eligibleCount) || 120,
+      packageLpa: packageLpa || '6.5 LPA',
+      location: location || 'Virtual',
+      notes: notes || ''
+    });
+
+    const all = await HiringDrive.find().sort({ order: 1, createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    return res.json({ success: true, message: `Created hiring drive for "${created.company}"`, drive: created });
+  } catch (err) {
+    console.error('Create Hiring Drive Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/hiring-drives/:id
+// @desc    Update a hiring drive
+router.put('/hiring-drives/:id', async (req, res) => {
+  try {
+    const item = await HiringDrive.findById(req.params.id);
+    if (!item) return res.status(404).json({ success: false, message: 'Hiring drive not found' });
+
+    const fields = ['company', 'companySub', 'jobRoles', 'eligiblePrograms', 'driveDate', 'driveTime', 'mode', 'status', 'packageLpa', 'location', 'notes'];
+    fields.forEach((f) => {
+      if (req.body[f] !== undefined) item[f] = req.body[f];
+    });
+    if (req.body.appliedCount !== undefined) item.appliedCount = Number(req.body.appliedCount) || 0;
+    if (req.body.eligibleCount !== undefined) item.eligibleCount = Number(req.body.eligibleCount) || 0;
+
+    await item.save();
+    return res.json({ success: true, message: `Updated "${item.company}" hiring drive`, drive: item });
+  } catch (err) {
+    console.error('Update Hiring Drive Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/hiring-drives/:id
+// @desc    Delete a hiring drive
+router.delete('/hiring-drives/:id', async (req, res) => {
+  try {
+    const item = await HiringDrive.findByIdAndDelete(req.params.id);
+    if (!item) return res.status(404).json({ success: false, message: 'Hiring drive not found' });
+    return res.json({ success: true, message: `Deleted "${item.company}" hiring drive` });
+  } catch (err) {
+    console.error('Delete Hiring Drive Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/hiring-drives/seed
+// @desc    Reset and reseed default hiring drives
+router.post('/hiring-drives/seed', async (req, res) => {
+  try {
+    await HiringDrive.deleteMany({});
+    const drives = await HiringDrive.insertMany(DEFAULT_HIRING_DRIVES);
+    return res.json({ success: true, message: 'Hiring drives reseeded', drives });
+  } catch (err) {
+    console.error('Seed Hiring Drives Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== ATTENDANCE & REPORTS: ATTENDANCE ====================
+
+const DEFAULT_ATTENDANCE_RECORDS = [
+  { order: 1, studentName: 'Arjun Reddy', email: 'arjun.r@edurup.in', avatarCode: 'AR', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '10:00 AM', leaveTime: '11:28 AM', duration: '1h 28m' },
+  { order: 2, studentName: 'Sneha Nair', email: 'sneha.n@edurup.in', avatarCode: 'SN', avatarBg: '#FCE7F3', avatarColor: '#BE185D', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '10:01 AM', leaveTime: '11:30 AM', duration: '1h 29m' },
+  { order: 3, studentName: 'Vikram Rao', email: 'vikram.r@edurup.in', avatarCode: 'VR', avatarBg: '#EDE9FE', avatarColor: '#6D28D9', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '10:00 AM', leaveTime: '11:27 AM', duration: '1h 27m' },
+  { order: 4, studentName: 'Priya Sharma', email: 'priya.s@edurup.in', avatarCode: 'PS', avatarBg: '#FEE2E2', avatarColor: '#B91C1C', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Absent', joinTime: '-', leaveTime: '-', duration: '-' },
+  { order: 5, studentName: 'Karthik Devi', email: 'karthik.d@edurup.in', avatarCode: 'KD', avatarBg: '#DCFCE7', avatarColor: '#15803D', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '10:02 AM', leaveTime: '11:30 AM', duration: '1h 28m' },
+  { order: 6, studentName: 'Ananya Verma', email: 'ananya.v@edurup.in', avatarCode: 'AV', avatarBg: '#E0F2FE', avatarColor: '#0369A1', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '10:00 AM', leaveTime: '11:30 AM', duration: '1h 30m' },
+  { order: 7, studentName: 'Rohan Malhotra', email: 'rohan.m@edurup.in', avatarCode: 'RM', avatarBg: '#FEF3C7', avatarColor: '#B45309', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '10:03 AM', leaveTime: '11:29 AM', duration: '1h 26m' },
+  { order: 8, studentName: 'Meera Iyer', email: 'meera.i@edurup.in', avatarCode: 'MI', avatarBg: '#F3E8FF', avatarColor: '#7C3AED', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '10:00 AM', leaveTime: '11:28 AM', duration: '1h 28m' },
+  { order: 9, studentName: 'Aditya Kulkarni', email: 'aditya.k@edurup.in', avatarCode: 'AK', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Absent', joinTime: '-', leaveTime: '-', duration: '-' },
+  { order: 10, studentName: 'Divya Krishnan', email: 'divya.k@edurup.in', avatarCode: 'DK', avatarBg: '#DCFCE7', avatarColor: '#15803D', course: 'Data Analytics', batch: 'DA-2026-01', sessionTitle: 'Power BI – Data Visualization', faculty: 'Rajesh Verma', sessionTime: '10:00 AM – 11:30 AM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '10:01 AM', leaveTime: '11:30 AM', duration: '1h 29m' },
+  { order: 11, studentName: 'Nikhil Joshi', email: 'nikhil.j@edurup.in', avatarCode: 'NJ', avatarBg: '#E0F2FE', avatarColor: '#0284C7', course: 'Data Science', batch: 'DS-2026-01', sessionTitle: 'Python ML Pipelines & Feature Engineering', faculty: 'Priya Nair', sessionTime: '02:00 PM – 03:30 PM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '02:00 PM', leaveTime: '03:29 PM', duration: '1h 29m' },
+  { order: 12, studentName: 'Kavya Menon', email: 'kavya.m@edurup.in', avatarCode: 'KM', avatarBg: '#FCE7F3', avatarColor: '#DB2777', course: 'Data Science', batch: 'DS-2026-01', sessionTitle: 'Python ML Pipelines & Feature Engineering', faculty: 'Priya Nair', sessionTime: '02:00 PM – 03:30 PM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '02:02 PM', leaveTime: '03:30 PM', duration: '1h 28m' },
+  { order: 13, studentName: 'Siddharth Patel', email: 'siddharth.p@edurup.in', avatarCode: 'SP', avatarBg: '#EDE9FE', avatarColor: '#6D28D9', course: 'Full Stack Dev', batch: 'FS-2026-01', sessionTitle: 'Node.js REST API & MongoDB Indexing', faculty: 'Arun Kumar', sessionTime: '04:00 PM – 05:30 PM', dateStr: 'Dec 07, 2026', status: 'Present', joinTime: '04:00 PM', leaveTime: '05:30 PM', duration: '1h 30m' },
+  { order: 14, studentName: 'Ishita Gupta', email: 'ishita.g@edurup.in', avatarCode: 'IG', avatarBg: '#FFEDD5', avatarColor: '#EA580C', course: 'Digital Marketing', batch: 'DM-2026-01', sessionTitle: 'Meta Ads Funnel & ROAS Optimization', faculty: 'Mukesh Kumar', sessionTime: '11:30 AM – 01:00 PM', dateStr: 'Dec 06, 2026', status: 'Present', joinTime: '11:31 AM', leaveTime: '01:00 PM', duration: '1h 29m' }
+];
+
+// @route   GET /api/admin/attendance
+// @desc    Get attendance overview, KPIs, trend and session records
+router.get('/attendance', async (req, res) => {
+  try {
+    const count = await AttendanceRecord.countDocuments();
+    if (count === 0) {
+      await AttendanceRecord.insertMany(DEFAULT_ATTENDANCE_RECORDS);
+    }
+
+    const records = await AttendanceRecord.find().sort({ order: 1, createdAt: 1 });
+    const presentDelta = records.filter(r => r.status === 'Present').length - 12;
+    const absentDelta = records.filter(r => r.status === 'Absent').length - 2;
+    const notMarkedDelta = records.filter(r => r.status === 'Not Marked').length;
+
+    const presentCount = Math.max(0, 2633 + presentDelta);
+    const absentCount = Math.max(0, 197 + absentDelta);
+    const notMarkedCount = Math.max(0, 15 + notMarkedDelta);
+    const totalStudents = presentCount + absentCount + notMarkedCount;
+    const overallPct = totalStudents ? ((presentCount / totalStudents) * 100).toFixed(1) : '92.6';
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalStudents,
+        overallPct: `${overallPct}%`,
+        overallGrowth: '+3.8%',
+        classesConducted: 124,
+        activeBatches: 112
+      },
+      overview: {
+        present: presentCount,
+        absent: absentCount,
+        notMarked: notMarkedCount,
+        presentPct: `${((presentCount / Math.max(1, totalStudents)) * 100).toFixed(1)}%`,
+        absentPct: `${((absentCount / Math.max(1, totalStudents)) * 100).toFixed(1)}%`,
+        notMarkedPct: `${((notMarkedCount / Math.max(1, totalStudents)) * 100).toFixed(1)}%`
+      },
+      trend: {
+        labels: ['Dec 01', 'Dec 02', 'Dec 03', 'Dec 04', 'Dec 05', 'Dec 06', 'Dec 07'],
+        values: [87.2, 91.8, 90.9, 93.1, 91.4, 91.9, Number(overallPct)]
+      },
+      records
+    });
+  } catch (err) {
+    console.error('Get Attendance Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_ATTENDANCE_RECORDS });
+  }
+});
+
+// @route   PUT /api/admin/attendance/:id
+// @desc    Update individual student attendance status
+router.put('/attendance/:id', async (req, res) => {
+  try {
+    const rec = await AttendanceRecord.findById(req.params.id);
+    if (!rec) return res.status(404).json({ success: false, message: 'Attendance record not found' });
+
+    const { status, joinTime, leaveTime, duration } = req.body;
+    if (status) rec.status = status;
+    if (status === 'Absent' || status === 'Not Marked') {
+      rec.joinTime = '-';
+      rec.leaveTime = '-';
+      rec.duration = '-';
+    } else if (status === 'Present') {
+      rec.joinTime = joinTime || (rec.joinTime && rec.joinTime !== '-' ? rec.joinTime : '10:00 AM');
+      rec.leaveTime = leaveTime || (rec.leaveTime && rec.leaveTime !== '-' ? rec.leaveTime : '11:28 AM');
+      rec.duration = duration || (rec.duration && rec.duration !== '-' ? rec.duration : '1h 28m');
+    }
+
+    await rec.save();
+    return res.json({ success: true, message: `Marked ${rec.studentName} as ${rec.status}`, record: rec });
+  } catch (err) {
+    console.error('Update Attendance Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/attendance/mark
+// @desc    Add or bulk update attendance records
+router.post('/attendance/mark', async (req, res) => {
+  try {
+    const { ids, status, studentName, email, course, batch, dateStr } = req.body;
+    if (Array.isArray(ids) && ids.length > 0 && status) {
+      const updateFields = status === 'Present'
+        ? { status, joinTime: '10:00 AM', leaveTime: '11:28 AM', duration: '1h 28m' }
+        : { status, joinTime: '-', leaveTime: '-', duration: '-' };
+      await AttendanceRecord.updateMany({ _id: { $in: ids } }, { $set: updateFields });
+      return res.json({ success: true, message: `Updated ${ids.length} student record(s) to ${status}` });
+    }
+
+    const cleanName = (studentName || 'Student').trim();
+    const parts = cleanName.split(/\s+/);
+    const avatarCode = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : cleanName.slice(0, 2).toUpperCase();
+    const created = await AttendanceRecord.create({
+      order: 1,
+      studentName: cleanName,
+      email: email || `${cleanName.toLowerCase().replace(/\s+/g, '.')}@edurup.in`,
+      avatarCode,
+      course: course || 'Data Analytics',
+      batch: batch || 'DA-2026-01',
+      dateStr: dateStr || 'Dec 07, 2026',
+      status: status || 'Present',
+      joinTime: status === 'Absent' ? '-' : '10:00 AM',
+      leaveTime: status === 'Absent' ? '-' : '11:28 AM',
+      duration: status === 'Absent' ? '-' : '1h 28m'
+    });
+    return res.json({ success: true, message: `Added attendance for ${created.studentName}`, record: created });
+  } catch (err) {
+    console.error('Mark Attendance Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/attendance/seed
+// @desc    Reset and reseed default attendance records
+router.post('/attendance/seed', async (req, res) => {
+  try {
+    await AttendanceRecord.deleteMany({});
+    const records = await AttendanceRecord.insertMany(DEFAULT_ATTENDANCE_RECORDS);
+    return res.json({ success: true, message: 'Attendance records reseeded', records });
+  } catch (err) {
+    console.error('Seed Attendance Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });
