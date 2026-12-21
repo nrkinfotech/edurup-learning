@@ -18,7 +18,7 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Attendance | Attendance & Reports | Edurup Learning</title>
+  <title>Reports | Attendance & Reports | Edurup Learning</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -181,7 +181,7 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 14px;
     }
 
     .breadcrumbs {
@@ -208,7 +208,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
@@ -232,17 +232,17 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       flex-wrap: wrap;
     }
 
-    .date-range-select {
-      padding: 9px 14px;
+    .hd-select {
+      padding: 8.5px 12px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 9px;
       background: #FFFFFF;
       color: var(--text-main);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       outline: none;
@@ -252,103 +252,23 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 18px;
+      padding: 9.5px 17px;
       border: none;
       border-radius: 10px;
       background: var(--primary);
       color: #FFFFFF;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
     }
     .btn-primary:hover { background: var(--primary-hover); }
 
-    /* ---------------- 4 KPI CARDS ---------------- */
-    .kpi-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    @media (max-width: 1180px) { .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 580px) { .kpi-grid-4 { grid-template-columns: 1fr; } }
-
-    .kpi-card {
-      border-radius: 14px;
-      padding: 15px 18px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      border: 1px solid var(--border);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-    }
-
-    .kc-blue { background: #F0F7FF; border-color: #DBEAFE; }
-    .kc-green { background: #F0FDF4; border-color: #DCFCE7; }
-    .kc-purple { background: #F5F3FF; border-color: #EDE9FE; }
-    .kc-amber { background: #FFFBEB; border-color: #FEF3C7; }
-
-    .kpi-icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-
-    .ki-blue { background: #DBEAFE; color: #2563EB; }
-    .ki-green { background: #DCFCE7; color: #16A34A; }
-    .ki-purple { background: #EDE9FE; color: #7C3AED; }
-    .ki-amber { background: #FEF3C7; color: #D97706; }
-
-    .kpi-val-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .kpi-val { font-size: 22px; font-weight: 800; color: var(--text-main); line-height: 1.15; }
-    .kpi-delta {
-      font-size: 11px;
-      font-weight: 800;
-      color: #15803D;
-      background: #DCFCE7;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-    .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
-
-    /* ---------------- 2-COLUMN WORKSPACE ---------------- */
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 1.95fr 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 1220px) { .workspace-grid { grid-template-columns: 1fr; } }
-
-    .left-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* Tabs */
+    /* Top Category Tabs */
     .tabs-row {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
@@ -356,16 +276,15 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 9px 15px;
+      padding: 8.5px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #FFFFFF;
       color: var(--text-main);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
-
     .tab-btn.active {
       background: var(--primary);
       border-color: var(--primary);
@@ -373,13 +292,66 @@
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
     }
 
-    /* Card */
+    /* 5 KPI Cards */
+    .kpi-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 1240px) { .kpi-grid-5 { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 680px) { .kpi-grid-5 { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .kpi-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .ki-blue { background: #EFF6FF; color: #2563EB; }
+    .ki-indigo { background: #EEF2FF; color: #4F46E5; }
+    .ki-green { background: #DCFCE7; color: #16A34A; }
+    .ki-amber { background: #FEF3C7; color: #D97706; }
+    .ki-purple { background: #F3E8FF; color: #7C3AED; }
+
+    .kpi-lbl-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .kpi-delta { color: #16A34A; font-weight: 800; font-size: 11px; }
+    .kpi-val-row { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+    .kpi-val { font-size: 21px; font-weight: 800; color: var(--text-main); line-height: 1.15; }
+    .kpi-sub { font-size: 10.5px; color: var(--text-muted); font-weight: 500; }
+
+    /* Middle 2-Col Grid */
+    .mid-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1160px) { .mid-grid { grid-template-columns: 1fr; } }
+
     .panel-card {
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 17px 19px;
+      padding: 16px 18px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+      min-width: 0;
     }
 
     .card-head {
@@ -387,7 +359,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
@@ -401,116 +373,105 @@
     }
     .card-title i { color: var(--primary); }
 
-    .filter-pills {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .trend-wrap {
+      height: 175px;
+      position: relative;
     }
-
-    .inline-select {
-      padding: 6.5px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #FAFBFD;
-      color: var(--text-main);
-      font-size: 11.5px;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
-    }
-
-    /* Session Info Banner */
-    .session-banner {
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 15px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 13px;
-    }
-
-    .session-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .session-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #DBEAFE;
-      color: #2563EB;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-
-    .session-title { font-size: 13.5px; font-weight: 800; color: var(--text-main); }
-    .session-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
-
-    .session-right {
-      text-align: right;
-    }
-    .session-badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #DCFCE7;
-      color: #15803D;
-      font-size: 10.5px;
-      font-weight: 700;
-    }
-    .session-stat {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-top: 4px;
-    }
-
-    /* Bulk action bar */
-    .bulk-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: #EFF6FF;
-      border: 1px solid #BFDBFE;
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1D4ED8;
-    }
-    .bulk-bar.show { display: flex; }
-
-    .btn-sm {
-      padding: 5px 10px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
+    .trend-callout {
+      position: absolute;
+      top: 4px;
+      right: 12px;
       background: #FFFFFF;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      pointer-events: none;
+    }
+    .trend-callout strong { display: block; color: var(--text-main); font-size: 11px; }
+    .trend-callout span { color: var(--text-muted); font-weight: 600; }
+
+    /* Batch-wise Attendance */
+    .bw-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .bw-table th {
+      text-align: left;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .bw-table td {
+      padding: 8.5px 4px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    .bw-table tr:last-child td { border-bottom: none; }
+    .bw-label { font-weight: 700; color: var(--text-main); }
+
+    .bar-track {
+      width: 115px;
+      height: 8px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16A34A, #22C55E);
+    }
+    .bar-pct { font-weight: 800; margin-left: 8px; font-size: 12px; color: var(--text-main); }
+
+    .view-link {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .view-link:hover { text-decoration: underline; }
+
+    /* Sub-tabs inside Detailed Reports */
+    .subtabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .subtab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FAFBFD;
+      color: var(--text-muted);
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
+    .subtab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
 
-    /* Table */
+    /* Detailed Table */
     .table-wrap { overflow-x: auto; }
-    .att-table {
+    .dr-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
       text-align: left;
     }
-
-    .att-table th {
+    .dr-table th {
       color: var(--text-muted);
       font-weight: 700;
       font-size: 11px;
@@ -519,8 +480,7 @@
       background: #FAFBFD;
       white-space: nowrap;
     }
-
-    .att-table td {
+    .dr-table td {
       padding: 11px 8px;
       border-bottom: 1px solid var(--border-light);
       vertical-align: middle;
@@ -530,12 +490,11 @@
     .stu-cell {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
-
     .stu-av {
-      width: 32px;
-      height: 32px;
+      width: 33px;
+      height: 33px;
       border-radius: 50%;
       font-size: 11px;
       font-weight: 800;
@@ -544,155 +503,74 @@
       justify-content: center;
       flex-shrink: 0;
     }
-
     .stu-name { font-weight: 700; font-size: 12.5px; color: var(--text-main); }
+    .stu-email { font-size: 10.5px; color: var(--text-muted); }
 
-    .st-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3.5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-    }
-    .st-present { background: #DCFCE7; color: #15803D; }
-    .st-absent { background: #FEE2E2; color: #B91C1C; }
-    .st-unmarked { background: #F1F5F9; color: #475569; }
-
-    .pagination-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--text-muted);
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .pg-btns { display: flex; gap: 5px; align-items: center; }
-    .pg-btn {
-      width: 29px;
-      height: 29px;
+    .cnt-pill {
+      display: inline-block;
+      min-width: 32px;
+      text-align: center;
+      padding: 3px 9px;
       border-radius: 7px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .pg-btn.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
-
-    /* Right Widgets */
-    .overview-layout {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .donut-wrap {
-      position: relative;
-      width: 108px;
-      height: 108px;
-      flex-shrink: 0;
-    }
-
-    .donut-center {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-    .donut-center strong { font-size: 16px; font-weight: 800; line-height: 1.1; }
-    .donut-center span { font-size: 10px; font-weight: 600; color: var(--text-muted); }
-
-    .ov-legend {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .leg-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
-    }
-
-    .leg-lbl { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--text-muted); }
-    .leg-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .leg-val { font-weight: 800; color: var(--text-main); }
-    .leg-pct { font-weight: 600; color: var(--text-muted); font-size: 11px; margin-left: 3px; }
-
-    .trend-wrap {
-      height: 145px;
-      position: relative;
-    }
-
-    .trend-pill {
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      background: #2563EB;
-      color: #FFFFFF;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      pointer-events: none;
     }
+    .cp-green { background: #DCFCE7; color: #15803D; }
+    .cp-red { background: #FEE2E2; color: #DC2626; }
+    .cp-blue { background: #EFF6FF; color: #1D4ED8; }
 
-    .quick-reports-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .qr-btn {
-      padding: 9px 10px;
+    .btn-tbl {
+      padding: 5px 10px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #FAFBFD;
+      border-radius: 7px;
+      background: #FFFFFF;
       color: var(--text-main);
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      text-align: left;
-      transition: all 0.15s;
+      gap: 5px;
     }
-    .qr-btn:hover { background: #EFF6FF; border-color: #93C5FD; color: var(--primary); }
-    .qr-btn i { color: var(--primary); flex-shrink: 0; }
+    .btn-tbl:hover { background: #EFF6FF; border-color: #93C5FD; color: var(--primary); }
 
-    /* Secondary tab views */
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    .rules-list { display: flex; flex-direction: column; gap: 11px; }
-    .rule-item {
-      display: flex;
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
       align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #FAFBFD;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
-    .rule-item h4 { font-size: 13px; font-weight: 700; }
-    .rule-item p { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); padding-bottom: 10px; }
+    .modal-close { background: none; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; }
+    .det-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .det-item span { display: block; font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+    .det-item strong { font-size: 13px; color: var(--text-main); font-weight: 800; }
   
     /* ---------------- UNIFIED ADMIN SIDEBAR ---------------- */
     aside.sidebar {
@@ -915,6 +793,10 @@
 
   <!-- ================= SIDEBAR PLACEHOLDER ================= -->
     <!-- ================= SIDEBAR ================= -->
+    <!-- ================= SIDEBAR ================= -->
+    <!-- ================= SIDEBAR ================= -->
+    <!-- ================= SIDEBAR ================= -->
+    <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="adminSidebar">
     <div class="sidebar-header">
       <div class="brand-logo-badge">E</div>
@@ -1022,7 +904,7 @@
           <a href="admin-all-mentors.html" class="nav-subitem">All Mentors</a>
           <a href="admin-partnerships.html" class="nav-subitem">Partnerships</a>
           <a href="admin-internship-postings.html" class="nav-subitem">Internship Postings</a>
-          <a href="admin-applications.html" class="nav-subitem">Applications</a>
+          <a href="admin-companies-applications.html" class="nav-subitem">Applications</a>
           <a href="admin-hiring-drives.html" class="nav-subitem">Hiring Drives</a>
           <a href="javascript:void(0)" onclick="showToast('Corporate Interactions')" class="nav-subitem">Interactions</a>
           <a href="admin-partner-requests.html" class="nav-subitem">Partner Requests</a>
@@ -1039,12 +921,12 @@
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="admin-attendance.html" class="nav-subitem active-subitem">Attendance</a>
-          <a href="javascript:void(0)" onclick="showToast('Attendance & Performance Reports')" class="nav-subitem">Reports</a>
-          <a href="javascript:void(0)" onclick="showToast('Batch-wise Reports')" class="nav-subitem">Batch Reports</a>
+          <a href="admin-attendance.html" class="nav-subitem">Attendance</a>
+          <a href="admin-attendance-reports.html" class="nav-subitem active-subitem">Reports</a>
+          <a href="admin-batch-reports.html" class="nav-subitem">Batch Reports</a>
           <a href="admin-trainer-reports.html" class="nav-subitem">Trainer Reports</a>
-          <a href="admin-student-reports.html" class="nav-subitem">Student Reports</a>
-          <a href="admin-course-reports.html" class="nav-subitem">Course Reports</a>
+          <a href="admin-attendance-student-reports.html" class="nav-subitem">Student Reports</a>
+          <a href="admin-attendance-course-reports.html" class="nav-subitem">Course Reports</a>
         </div>
       </div>
 
@@ -1084,7 +966,7 @@
           <a href="admin-internship-reports.html" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Internship Reports</a>
           <a href="admin-placement-reports.html" class="nav-subitem"><i class="fa-solid fa-graduation-cap" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Placement Reports</a>
           <a href="admin-certificate-reports.html" class="nav-subitem"><i class="fa-solid fa-award" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Certificate & LOR Reports</a>
-          <a href="javascript:void(0)" onclick="showToast('Performance Analytics Dashboard')" class="nav-subitem"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Performance Analytics</a>
+          <a href="admin-performance-analytics.html" class="nav-subitem"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Performance Analytics</a>
           <a href="admin-custom-reports.html" class="nav-subitem"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Custom Reports</a>
         </div>
       </div>
@@ -1104,7 +986,7 @@
           <a href="admin-invoices.html" class="nav-subitem"><i class="fa-solid fa-file-invoice" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Invoices</a>
           <a href="admin-refunds.html" class="nav-subitem"><i class="fa-solid fa-circle-half-stroke" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Refunds</a>
           <a href="admin-expenses.html" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Expenses</a>
-          <a href="javascript:void(0)" onclick="showToast('Profit & Loss statement opening soon')" class="nav-subitem"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Profit & Loss</a>
+          <a href="admin-profit-loss.html" class="nav-subitem"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Profit & Loss</a>
           <a href="admin-financial-reports.html" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Financial Reports</a>
           <a href="admin-payment-settings.html" class="nav-subitem"><i class="fa-regular fa-credit-card" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Payment Settings</a>
         </div>
@@ -1120,7 +1002,7 @@
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Communications Overview opening soon')" class="nav-subitem"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
+          <a href="admin-communications.html" class="nav-subitem"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
           <a href="admin-campaigns.html" class="nav-subitem"><i class="fa-regular fa-envelope" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Campaigns</a>
           <a href="admin-broadcast.html" class="nav-subitem"><i class="fa-solid fa-paper-plane" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Broadcast</a>
           <a href="admin-communication-templates.html" class="nav-subitem"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Templates</a>
@@ -1139,13 +1021,13 @@
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Users & Access center opening soon')" class="nav-subitem"><i class="fa-solid fa-users" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Users & Access</a>
+          <a href="admin-users-access.html" class="nav-subitem"><i class="fa-solid fa-users" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Users & Access</a>
           <a href="admin-roles-permissions.html" class="nav-subitem"><i class="fa-solid fa-user-shield" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Roles & Permissions</a>
           <a href="admin-organization.html" class="nav-subitem"><i class="fa-solid fa-building" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Organization</a>
           <a href="admin-general-settings.html" class="nav-subitem"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>General</a>
           <a href="admin-integrations.html" class="nav-subitem"><i class="fa-solid fa-plug" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Integrations</a>
           <a href="admin-security.html" class="nav-subitem"><i class="fa-solid fa-shield-halved" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Security</a>
-          <a href="javascript:void(0)" onclick="showToast('Audit Logs viewer opening soon')" class="nav-subitem"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Audit Logs</a>
+          <a href="admin-audit-logs.html" class="nav-subitem"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Audit Logs</a>
         </div>
       </div>
     </nav>
@@ -1162,12 +1044,12 @@
         </button>
         <div class="search-bar-wrap">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="topSearchInput" placeholder="Search students, courses, batches, reports..." onkeyup="onSearch(this.value)">
+          <input type="text" id="topSearchInput" placeholder="Search students, batches, courses, reports..." onkeyup="onSearch(this.value)">
         </div>
       </div>
 
       <div class="header-right">
-        <button class="header-icon-btn" onclick="showToast('3 attendance summary alerts available')" title="Notifications">
+        <button class="header-icon-btn" onclick="showToast('All batch attendance & progress reports synced')" title="Notifications">
           <i class="fa-regular fa-bell"></i>
           <span class="notif-badge-num">3</span>
         </button>
@@ -1191,531 +1073,337 @@
         <span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
         <a href="admin-attendance.html">Attendance & Reports</a>
         <span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
-        <span class="current">Attendance</span>
+        <span class="current">Reports</span>
       </div>
 
       <div class="header-title-bar">
         <div class="page-title-box">
           <div class="page-icon-badge">
-            <i class="fa-regular fa-calendar-check"></i>
+            <i class="fa-solid fa-chart-column"></i>
           </div>
           <div class="page-title-text">
-            <h1>Attendance & Reports</h1>
-            <p>Track student attendance, manage records and generate detailed reports.</p>
+            <h1>Reports</h1>
+            <p>Attendance, performance and learning reports for your batches and courses.</p>
           </div>
         </div>
 
         <div class="header-actions">
-          <select class="date-range-select" id="rangeFilter" onchange="showToast('Updated date range: ' + this.value)">
-            <option>Dec 01, 2026 – Dec 07, 2026</option>
-            <option>Nov 24, 2026 – Nov 30, 2026</option>
+          <select class="hd-select" id="batchFilter" onchange="renderDetailedTable()">
+            <option value="All">All Batches</option>
+            <option value="DA-06">DA-06</option>
+            <option value="DS-04">DS-04</option>
+            <option value="DM-08">DM-08</option>
+            <option value="FS-03">FS-03</option>
+            <option value="HR-02">HR-02</option>
+          </select>
+          <select class="hd-select" id="courseFilter" onchange="renderDetailedTable()">
+            <option value="All">All Courses</option>
+            <option value="Data Analytics">Data Analytics</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Digital Marketing">Digital Marketing</option>
+            <option value="Full Stack">Full Stack</option>
+            <option value="HR Management">HR Management</option>
+          </select>
+          <select class="hd-select" onchange="showToast('Updated report range: ' + this.value)">
+            <option>Dec 1, 2026 – Dec 16, 2026</option>
+            <option>Nov 15, 2026 – Nov 30, 2026</option>
             <option>Last 30 Days</option>
           </select>
-          <button class="btn-primary" onclick="exportAttendanceCSV()">
-            <i class="fa-solid fa-download"></i> Export Report
+          <button class="btn-primary" onclick="exportAllReportsCSV()">
+            <i class="fa-solid fa-download"></i> Export
           </button>
         </div>
       </div>
 
-      <!-- 4 KPI CARDS -->
-      <div class="kpi-grid-4">
-        <div class="kpi-card kc-blue">
-          <div class="kpi-icon-box ki-blue"><i class="fa-solid fa-users"></i></div>
-          <div>
-            <div class="kpi-val" id="kpiTotalStudents">2,845</div>
-            <div class="kpi-lbl">Total Students</div>
-          </div>
-        </div>
+      <!-- 7 CATEGORY TABS -->
+      <div class="tabs-row">
+        <button class="tab-btn active" onclick="switchTopTab(this, 'Attendance')"><i class="fa-solid fa-table-cells-large"></i> Overview</button>
+        <button class="tab-btn" onclick="switchTopTab(this, 'Attendance')"><i class="fa-regular fa-calendar-check"></i> Attendance Reports</button>
+        <button class="tab-btn" onclick="switchTopTab(this, 'Assessments')"><i class="fa-regular fa-file-lines"></i> Assessment Reports</button>
+        <button class="tab-btn" onclick="switchTopTab(this, 'Student Progress')"><i class="fa-solid fa-arrow-trend-up"></i> Student Progress</button>
+        <button class="tab-btn" onclick="window.location.href='admin-batch-reports.html'"><i class="fa-solid fa-users-rectangle"></i> Batch Reports</button>
+        <button class="tab-btn" onclick="window.location.href='admin-attendance-course-reports.html'"><i class="fa-solid fa-book-open"></i> Course Reports</button>
+        <button class="tab-btn" onclick="window.location.href='admin-custom-reports.html'"><i class="fa-solid fa-sliders"></i> Custom Reports</button>
+      </div>
 
-        <div class="kpi-card kc-green">
-          <div class="kpi-icon-box ki-green"><i class="fa-regular fa-calendar-check"></i></div>
+      <!-- 5 KPI CARDS -->
+      <div class="kpi-grid-5">
+        <div class="kpi-card">
+          <div class="kpi-icon-box ki-blue"><i class="fa-regular fa-calendar-check"></i></div>
           <div>
+            <div class="kpi-lbl-row">Avg. Attendance <span class="kpi-delta">^ +4%</span></div>
             <div class="kpi-val-row">
-              <div class="kpi-val" id="kpiOverallPct">92.6%</div>
-              <span class="kpi-delta" id="kpiGrowth">+3.8%</span>
+              <div class="kpi-val" id="kpiAvg">92%</div>
+              <span class="kpi-sub">vs. previous period</span>
             </div>
-            <div class="kpi-lbl">Overall Attendance</div>
           </div>
         </div>
 
-        <div class="kpi-card kc-purple">
-          <div class="kpi-icon-box ki-purple"><i class="fa-solid fa-book-open"></i></div>
+        <div class="kpi-card">
+          <div class="kpi-icon-box ki-indigo"><i class="fa-solid fa-users"></i></div>
           <div>
-            <div class="kpi-val" id="kpiClasses">124</div>
-            <div class="kpi-lbl">Classes Conducted</div>
+            <div class="kpi-lbl-row">Total Students</div>
+            <div class="kpi-val-row"><div class="kpi-val" id="kpiTotal">286</div></div>
           </div>
         </div>
 
-        <div class="kpi-card kc-amber">
-          <div class="kpi-icon-box ki-amber"><i class="fa-solid fa-user-group"></i></div>
+        <div class="kpi-card">
+          <div class="kpi-icon-box ki-green"><i class="fa-solid fa-check"></i></div>
           <div>
-            <div class="kpi-val" id="kpiBatches">112</div>
-            <div class="kpi-lbl">Active Batches</div>
+            <div class="kpi-lbl-row">Present</div>
+            <div class="kpi-val-row"><div class="kpi-val" id="kpiPresent">263</div></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-box ki-amber"><i class="fa-regular fa-clock"></i></div>
+          <div>
+            <div class="kpi-lbl-row">Absent</div>
+            <div class="kpi-val-row"><div class="kpi-val" id="kpiAbsent">23</div></div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-box ki-purple"><i class="fa-solid fa-chart-simple"></i></div>
+          <div>
+            <div class="kpi-lbl-row">Classes Conducted</div>
+            <div class="kpi-val-row"><div class="kpi-val" id="kpiClasses">48</div></div>
           </div>
         </div>
       </div>
 
-      <!-- MAIN WORKSPACE -->
-      <div class="workspace-grid">
-
-        <!-- LEFT COL -->
-        <div class="left-col">
-
-          <div class="tabs-row">
-            <button class="tab-btn active" onclick="switchWorkspaceTab(this, 'attendancePane')">
-              <i class="fa-regular fa-calendar-check"></i> Attendance
-            </button>
-            <button class="tab-btn" onclick="switchWorkspaceTab(this, 'reportsPane')">
-              <i class="fa-solid fa-chart-simple"></i> Reports
-            </button>
-            <button class="tab-btn" onclick="switchWorkspaceTab(this, 'analyticsPane')">
-              <i class="fa-solid fa-chart-line"></i> Analytics
-            </button>
-            <button class="tab-btn" onclick="switchWorkspaceTab(this, 'rulesPane')">
-              <i class="fa-solid fa-gear"></i> Attendance Rules
-            </button>
+      <!-- MIDDLE 2-COL GRID -->
+      <div class="mid-grid">
+        <div class="panel-card">
+          <div class="card-head">
+            <div class="card-title"><i class="fa-regular fa-calendar"></i> Attendance Trend</div>
           </div>
-
-          <!-- PANE 1: ATTENDANCE -->
-          <div class="panel-card tab-pane active" id="attendancePane">
-            <div class="card-head">
-              <div class="card-title"><i class="fa-solid fa-users"></i> Class Attendance</div>
-
-              <div class="filter-pills">
-                <select class="inline-select" id="courseFilter" onchange="onFilterChange()">
-                  <option value="Data Analytics">Course: Data Analytics</option>
-                  <option value="Data Science">Course: Data Science</option>
-                  <option value="Full Stack Dev">Course: Full Stack Dev</option>
-                  <option value="Digital Marketing">Course: Digital Marketing</option>
-                  <option value="All">Course: All Courses</option>
-                </select>
-                <select class="inline-select" id="batchFilter" onchange="onFilterChange()">
-                  <option value="DA-2026-01">Batch: DA-2026-01</option>
-                  <option value="DS-2026-01">Batch: DS-2026-01</option>
-                  <option value="FS-2026-01">Batch: FS-2026-01</option>
-                  <option value="DM-2026-01">Batch: DM-2026-01</option>
-                  <option value="All">Batch: All Batches</option>
-                </select>
-                <select class="inline-select" id="dateFilter" onchange="onFilterChange()">
-                  <option value="Dec 07, 2026">Date: Dec 07, 2026</option>
-                  <option value="Dec 06, 2026">Date: Dec 06, 2026</option>
-                  <option value="All">Date: All Dates</option>
-                </select>
-              </div>
+          <div class="trend-wrap">
+            <div class="trend-callout">
+              <strong>Dec 16, 2026</strong>
+              <span>Attendance: 94%</span>
             </div>
-
-            <div class="session-banner">
-              <div class="session-left">
-                <div class="session-icon"><i class="fa-solid fa-clapperboard"></i></div>
-                <div>
-                  <div class="session-title" id="sessionTitle">Power BI – Data Visualization</div>
-                  <div class="session-meta" id="sessionMeta">DA-2026-01 | Faculty: Rajesh Verma | 10:00 AM – 11:30 AM</div>
-                </div>
-              </div>
-              <div class="session-right">
-                <span class="session-badge">Completed</span>
-                <div class="session-stat" id="sessionStat">Attendance: 28 / 30 (93.3%)</div>
-              </div>
-            </div>
-
-            <div class="bulk-bar" id="bulkBar">
-              <span><span id="selectedCount">0</span> student(s) selected</span>
-              <div style="display:flex;gap:8px;">
-                <button class="btn-sm" style="color:#15803D;border-color:#BBF7D0;" onclick="bulkMark('Present')">Mark Present</button>
-                <button class="btn-sm" style="color:#B91C1C;border-color:#FECACA;" onclick="bulkMark('Absent')">Mark Absent</button>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table class="att-table">
-                <thead>
-                  <tr>
-                    <th style="width:32px;"><input type="checkbox" id="selectAllBox" onchange="toggleSelectAll(this.checked)"></th>
-                    <th>Student Name</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Join Time</th>
-                    <th>Leave Time</th>
-                    <th>Duration</th>
-                  </tr>
-                </thead>
-                <tbody id="attendanceBody"></tbody>
-              </table>
-            </div>
-
-            <div class="pagination-row">
-              <div id="pgSummary">Showing 1 – 5 of 30 students</div>
-              <div class="pg-btns" id="pgControls"></div>
-            </div>
+            <canvas id="repTrendChart"></canvas>
           </div>
-
-          <!-- PANE 2: REPORTS -->
-          <div class="panel-card tab-pane" id="reportsPane">
-            <div class="card-head">
-              <div class="card-title"><i class="fa-solid fa-file-lines"></i> Attendance Reports Summary</div>
-              <button class="btn-primary" style="padding:7px 14px;font-size:12px;" onclick="exportAttendanceCSV()">Download CSV</button>
-            </div>
-            <table class="att-table">
-              <thead>
-                <tr>
-                  <th>Report Name</th>
-                  <th>Scope</th>
-                  <th>Avg Attendance</th>
-                  <th>Last Updated</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Course Attendance Summary</strong></td>
-                  <td>All 4 Active Programs</td>
-                  <td><span class="st-pill st-present">93.1%</span></td>
-                  <td>Dec 07, 2026</td>
-                  <td><button class="btn-sm" onclick="window.location.href='admin-course-reports.html'">Open</button></td>
-                </tr>
-                <tr>
-                  <td><strong>Student Attendance Register</strong></td>
-                  <td>2,845 Enrolled Learners</td>
-                  <td><span class="st-pill st-present">92.6%</span></td>
-                  <td>Dec 07, 2026</td>
-                  <td><button class="btn-sm" onclick="window.location.href='admin-student-reports.html'">Open</button></td>
-                </tr>
-                <tr>
-                  <td><strong>Trainer Session Logs</strong></td>
-                  <td>124 Conducted Classes</td>
-                  <td><span class="st-pill st-present">96.4%</span></td>
-                  <td>Dec 07, 2026</td>
-                  <td><button class="btn-sm" onclick="window.location.href='admin-trainer-reports.html'">Open</button></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- PANE 3: ANALYTICS -->
-          <div class="panel-card tab-pane" id="analyticsPane">
-            <div class="card-head">
-              <div class="card-title"><i class="fa-solid fa-chart-line"></i> Program-Wise Attendance Analytics</div>
-            </div>
-            <div class="rules-list">
-              <div class="rule-item">
-                <div><h4>Data Analytics (DA-2026-01)</h4><p>28 / 30 students consistently above 90% threshold</p></div>
-                <strong style="color:#16A34A;font-size:16px;">93.3%</strong>
-              </div>
-              <div class="rule-item">
-                <div><h4>Data Science (DS-2026-01)</h4><p>42 / 45 active learners attending live sessions</p></div>
-                <strong style="color:#2563EB;font-size:16px;">94.1%</strong>
-              </div>
-              <div class="rule-item">
-                <div><h4>Full Stack Dev (FS-2026-01)</h4><p>38 / 42 active learners attending project workshops</p></div>
-                <strong style="color:#7C3AED;font-size:16px;">90.5%</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- PANE 4: RULES -->
-          <div class="panel-card tab-pane" id="rulesPane">
-            <div class="card-head">
-              <div class="card-title"><i class="fa-solid fa-sliders"></i> Automated Attendance Rules</div>
-              <button class="btn-primary" style="padding:7px 14px;font-size:12px;" onclick="showToast('Attendance rules saved')">Save Rules</button>
-            </div>
-            <div class="rules-list">
-              <div class="rule-item">
-                <div><h4>Minimum Attendance for Certificate</h4><p>Students must maintain at least 75% attendance across live classes</p></div>
-                <select class="inline-select"><option>75%</option><option>80%</option><option>85%</option></select>
-              </div>
-              <div class="rule-item">
-                <div><h4>Late Join Grace Window</h4><p>Mark present automatically if student joins within grace minutes</p></div>
-                <select class="inline-select"><option>10 Minutes</option><option>15 Minutes</option><option>5 Minutes</option></select>
-              </div>
-              <div class="rule-item">
-                <div><h4>Minimum Session Duration</h4><p>Require at least 60% class duration stayed to count as Present</p></div>
-                <select class="inline-select"><option>60% Duration</option><option>75% Duration</option><option>50% Duration</option></select>
-              </div>
-            </div>
-          </div>
-
         </div>
 
-        <!-- RIGHT COL -->
-        <div class="right-col">
-
-          <!-- Attendance Overview -->
-          <div class="panel-card">
-            <div class="card-head" style="margin-bottom:10px;">
-              <div class="card-title"><i class="fa-solid fa-users-viewfinder"></i> Attendance Overview</div>
-            </div>
-
-            <div class="overview-layout">
-              <div class="donut-wrap">
-                <canvas id="attDonut"></canvas>
-                <div class="donut-center">
-                  <strong id="ovDonutPct">92.6%</strong>
-                  <span>Attendance</span>
-                </div>
-              </div>
-
-              <div class="ov-legend">
-                <div class="leg-row">
-                  <span class="leg-lbl"><span class="leg-dot" style="background:#22C55E;"></span> Present</span>
-                  <span><span class="leg-val" id="ovPresent">2,633</span><span class="leg-pct" id="ovPresentPct">(92.6%)</span></span>
-                </div>
-                <div class="leg-row">
-                  <span class="leg-lbl"><span class="leg-dot" style="background:#EF4444;"></span> Absent</span>
-                  <span><span class="leg-val" id="ovAbsent">197</span><span class="leg-pct" id="ovAbsentPct">(6.9%)</span></span>
-                </div>
-                <div class="leg-row">
-                  <span class="leg-lbl"><span class="leg-dot" style="background:#94A3B8;"></span> Not Marked</span>
-                  <span><span class="leg-val" id="ovNotMarked">15</span><span class="leg-pct" id="ovNotMarkedPct">(0.5%)</span></span>
-                </div>
-              </div>
-            </div>
+        <div class="panel-card">
+          <div class="card-head">
+            <div class="card-title"><i class="fa-solid fa-users-viewfinder"></i> Batch-wise Attendance</div>
           </div>
-
-          <!-- Attendance Trend -->
-          <div class="panel-card">
-            <div class="card-head" style="margin-bottom:10px;">
-              <div class="card-title"><i class="fa-solid fa-chart-column"></i> Attendance Trend</div>
-              <select class="inline-select" onchange="showToast('Loaded trend: ' + this.value)">
-                <option>Last 7 Days</option>
-                <option>Last 14 Days</option>
-                <option>Last 30 Days</option>
-              </select>
-            </div>
-            <div class="trend-wrap">
-              <span class="trend-pill" id="trendHighlight">92.6%</span>
-              <canvas id="attTrendChart"></canvas>
-            </div>
-          </div>
-
-          <!-- Quick Reports -->
-          <div class="panel-card">
-            <div class="card-head" style="margin-bottom:10px;">
-              <div class="card-title"><i class="fa-regular fa-file-lines"></i> Quick Reports</div>
-            </div>
-
-            <div class="quick-reports-grid">
-              <button class="qr-btn" onclick="window.location.href='admin-course-reports.html'">
-                <i class="fa-solid fa-book-open"></i> Course Attendance Report
-              </button>
-              <button class="qr-btn" onclick="switchWorkspaceTab(document.querySelectorAll('.tab-btn')[1], 'reportsPane')">
-                <i class="fa-solid fa-users-rectangle"></i> Batch Attendance Report
-              </button>
-              <button class="qr-btn" onclick="window.location.href='admin-student-reports.html'">
-                <i class="fa-regular fa-user"></i> Student Attendance Report
-              </button>
-              <button class="qr-btn" onclick="exportAttendanceCSV()">
-                <i class="fa-solid fa-chart-simple"></i> Consolidated Report
-              </button>
-            </div>
-          </div>
-
+          <table class="bw-table">
+            <thead>
+              <tr>
+                <th>Batch</th>
+                <th>Attendance</th>
+                <th style="text-align:right;"></th>
+              </tr>
+            </thead>
+            <tbody id="batchSummaryBody"></tbody>
+          </table>
         </div>
       </div>
+
+      <!-- BOTTOM DETAILED REPORTS -->
+      <div class="panel-card">
+        <div class="card-head">
+          <div class="card-title"><i class="fa-regular fa-file-lines"></i> Detailed Reports</div>
+          <div class="subtabs">
+            <button class="subtab-btn active" onclick="switchSubTab(this, 'Attendance')">Attendance</button>
+            <button class="subtab-btn" onclick="switchSubTab(this, 'Assessments')">Assessments</button>
+            <button class="subtab-btn" onclick="switchSubTab(this, 'Assignments')">Assignments</button>
+            <button class="subtab-btn" onclick="switchSubTab(this, 'Projects')">Projects</button>
+            <button class="subtab-btn" onclick="switchSubTab(this, 'Student Progress')">Student Progress</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="dr-table">
+            <thead id="detailHead"></thead>
+            <tbody id="detailBody"></tbody>
+          </table>
+        </div>
+      </div>
+
     </div>
   </main>
 
+  <!-- STUDENT REPORT MODAL -->
+  <div class="modal-backdrop" id="studentReportModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="srTitle" style="font-size:16px;font-weight:800;">Student Report</h3>
+        <button class="modal-close" onclick="closeModal('studentReportModal')">&times;</button>
+      </div>
+      <div class="det-grid" id="srBody"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-tbl" onclick="closeModal('studentReportModal')">Close</button>
+        <button class="btn-primary" style="padding:8px 14px;font-size:12px;" onclick="exportSingleStudent()"><i class="fa-solid fa-download"></i> Export Student CSV</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= JAVASCRIPT ================= -->
   <script>
-    let allRecords = [];
+    let allItems = [];
+    let activeSubMode = 'Attendance';
     let searchTerm = '';
-    let currentPage = 1;
-    const PAGE_SIZE = 5;
-    let selectedIds = new Set();
-    let donutChart = null;
     let trendChart = null;
+    let viewingStudent = null;
 
-    function switchWorkspaceTab(btn, paneId) {
+    function switchTopTab(btn, mode) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
-      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-      document.getElementById(paneId).classList.add('active');
+      const subBtns = Array.from(document.querySelectorAll('.subtab-btn'));
+      const matchBtn = subBtns.find(b => b.textContent.trim() === mode);
+      switchSubTab(matchBtn || subBtns[0], mode);
+    }
+
+    function switchSubTab(btn, mode) {
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      activeSubMode = mode;
+      renderDetailedTable();
     }
 
     function onSearch(val) {
       searchTerm = (val || '').trim().toLowerCase();
-      currentPage = 1;
-      renderTable();
+      renderDetailedTable();
     }
 
-    function onFilterChange() {
-      currentPage = 1;
-      const course = document.getElementById('courseFilter').value;
-      if (course === 'Data Science') document.getElementById('batchFilter').value = 'DS-2026-01';
-      else if (course === 'Full Stack Dev') document.getElementById('batchFilter').value = 'FS-2026-01';
-      else if (course === 'Digital Marketing') document.getElementById('batchFilter').value = 'DM-2026-01';
-      else if (course === 'Data Analytics') document.getElementById('batchFilter').value = 'DA-2026-01';
-      renderTable();
+    function filterByBatchQuick(batchCode) {
+      document.getElementById('batchFilter').value = batchCode;
+      renderDetailedTable();
+      showToast(`Filtered Detailed Reports for batch ${batchCode}`);
     }
 
-    function getFilteredRecords() {
-      const course = document.getElementById('courseFilter').value;
-      const batch = document.getElementById('batchFilter').value;
-      const dateStr = document.getElementById('dateFilter').value;
-
-      return allRecords.filter(r => {
-        if (course !== 'All' && r.course !== course) return false;
-        if (batch !== 'All' && r.batch !== batch) return false;
-        if (dateStr !== 'All' && r.dateStr !== dateStr) return false;
+    function getFilteredItems() {
+      const b = document.getElementById('batchFilter').value;
+      const c = document.getElementById('courseFilter').value;
+      return allItems.filter(it => {
+        if (b !== 'All' && it.batch !== b) return false;
+        if (c !== 'All' && it.course !== c) return false;
         if (searchTerm) {
-          const hay = `${r.studentName} ${r.email} ${r.course} ${r.batch} ${r.status}`.toLowerCase();
+          const hay = `${it.studentName} ${it.email} ${it.batch} ${it.course}`.toLowerCase();
           if (!hay.includes(searchTerm)) return false;
         }
         return true;
       });
     }
 
-    function renderTable() {
-      const filtered = getFilteredRecords();
+    function renderDetailedTable() {
+      const items = getFilteredItems();
+      const thead = document.getElementById('detailHead');
+      const tbody = document.getElementById('detailBody');
 
-      if (filtered.length > 0) {
-        const first = filtered[0];
-        document.getElementById('sessionTitle').textContent = first.sessionTitle;
-        document.getElementById('sessionMeta').textContent = `${first.batch} | Faculty: ${first.faculty} | ${first.sessionTime}`;
-        const presentInFilter = filtered.filter(r => r.status === 'Present').length;
-        const pct = Math.round((presentInFilter / filtered.length) * 1000) / 10;
-        const denom = first.batch === 'DA-2026-01' ? 30 : filtered.length;
-        const num = first.batch === 'DA-2026-01' ? 28 - (filtered.filter(r => r.status !== 'Present').length - 2) : presentInFilter;
-        const displayPct = ((num / denom) * 100).toFixed(1);
-        document.getElementById('sessionStat').textContent = `Attendance: ${num} / ${denom} (${displayPct}%)`;
+      if (activeSubMode === 'Attendance') {
+        thead.innerHTML = '<tr><th>Student</th><th>Batch</th><th>Course</th><th>Classes</th><th>Present</th><th>Absent</th><th>Attendance %</th><th>Actions</th></tr>';
+      } else {
+        thead.innerHTML = `<tr><th>Student</th><th>Batch</th><th>Course</th><th>Classes</th><th>Attendance %</th><th>${activeSubMode}</th><th>Overall Progress</th><th>Actions</th></tr>`;
       }
 
-      const total = filtered.length;
-      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-      if (currentPage > totalPages) currentPage = totalPages;
-      const startIdx = (currentPage - 1) * PAGE_SIZE;
-      const pageRows = filtered.slice(startIdx, startIdx + PAGE_SIZE);
-
-      const tbody = document.getElementById('attendanceBody');
-      tbody.innerHTML = pageRows.length === 0
-        ? '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">No attendance records match the current filter.</td></tr>'
-        : pageRows.map(r => {
-          const isPres = r.status === 'Present';
-          const isAbs = r.status === 'Absent';
-          const cls = isPres ? 'st-present' : (isAbs ? 'st-absent' : 'st-unmarked');
-          const icon = isPres ? 'fa-check' : (isAbs ? 'fa-xmark' : 'fa-minus');
-          const checked = selectedIds.has(r._id) ? 'checked' : '';
+      tbody.innerHTML = items.length === 0
+        ? '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">No matching student report records found.</td></tr>'
+        : items.map(it => {
+          const extraVal = activeSubMode === 'Assessments' ? it.assessmentScore
+            : (activeSubMode === 'Assignments' ? it.assignmentsDone
+            : (activeSubMode === 'Projects' ? it.projectsDone : it.progressPct));
+          const midCols = activeSubMode === 'Attendance'
+            ? `<td><span class="cnt-pill cp-green">${it.presentCount}</span></td>
+               <td><span class="cnt-pill cp-red">${it.absentCount}</span></td>
+               <td><span class="cnt-pill cp-green">${it.attendancePct}%</span></td>`
+            : `<td><span class="cnt-pill cp-green">${it.attendancePct}%</span></td>
+               <td><span class="cnt-pill cp-blue">${extraVal}</span></td>
+               <td><span class="cnt-pill cp-green">${it.progressPct}</span></td>`;
           return `
             <tr>
-              <td><input type="checkbox" ${checked} onchange="toggleRow('${r._id}', this.checked)"></td>
               <td>
                 <div class="stu-cell">
-                  <span class="stu-av" style="background:${r.avatarBg || '#DBEAFE'};color:${r.avatarColor || '#1D4ED8'};">${r.avatarCode}</span>
-                  <span class="stu-name">${r.studentName}</span>
+                  <span class="stu-av" style="background:${it.avatarBg || '#DCFCE7'};color:${it.avatarColor || '#15803D'};">${it.avatarCode}</span>
+                  <div>
+                    <div class="stu-name">${it.studentName}</div>
+                    <div class="stu-email">${it.email}</div>
+                  </div>
                 </div>
               </td>
-              <td style="color:var(--text-muted);">${r.email}</td>
+              <td style="font-weight:700;">${it.batch}</td>
+              <td style="font-weight:600;">${it.course}</td>
+              <td style="font-weight:700;">${it.classesCount}</td>
+              ${midCols}
               <td>
-                <button class="st-pill ${cls}" title="Click to toggle Present / Absent" onclick="toggleStudentStatus('${r._id}', '${r.status}')">
-                  <i class="fa-solid ${icon}"></i> ${r.status}
-                </button>
+                <button class="btn-tbl" onclick="viewStudentReport('${it._id}')"><i class="fa-regular fa-eye"></i> View</button>
+                <button class="btn-tbl" onclick="exportStudentRow('${it._id}')"><i class="fa-solid fa-download"></i> Export</button>
               </td>
-              <td style="font-weight:600;">${r.joinTime}</td>
-              <td style="font-weight:600;">${r.leaveTime}</td>
-              <td style="font-weight:600;color:var(--text-muted);">${r.duration}</td>
             </tr>
           `;
         }).join('');
-
-      const batchVal = document.getElementById('batchFilter').value;
-      const dispTotal = (batchVal === 'DA-2026-01' && !searchTerm) ? 30 : total;
-      document.getElementById('pgSummary').textContent =
-        `Showing ${total ? startIdx + 1 : 0} – ${startIdx + pageRows.length} of ${dispTotal} students`;
-
-      const visualPages = (batchVal === 'DA-2026-01' && !searchTerm) ? 6 : totalPages;
-      let pgHtml = `<button class="pg-btn" onclick="goPage(${Math.max(1, currentPage - 1)})"><i class="fa-solid fa-chevron-left"></i></button>`;
-      for (let p = 1; p <= visualPages; p++) {
-        pgHtml += `<button class="pg-btn ${p === currentPage ? 'active' : ''}" onclick="goPage(${Math.min(totalPages, p)})">${p}</button>`;
-      }
-      pgHtml += `<button class="pg-btn" onclick="goPage(${Math.min(totalPages, currentPage + 1)})"><i class="fa-solid fa-chevron-right"></i></button>`;
-      document.getElementById('pgControls').innerHTML = pgHtml;
-      updateBulkBar();
     }
 
-    function goPage(p) { currentPage = p; renderTable(); }
-
-    function toggleRow(id, checked) {
-      if (checked) selectedIds.add(id);
-      else selectedIds.delete(id);
-      updateBulkBar();
+    function viewStudentReport(id) {
+      const it = allItems.find(x => x._id === id);
+      if (!it) return;
+      viewingStudent = it;
+      document.getElementById('srTitle').textContent = `${it.studentName} – Learning Report`;
+      document.getElementById('srBody').innerHTML = `
+        <div class="det-item"><span>Batch & Course</span><strong>${it.batch} · ${it.course}</strong></div>
+        <div class="det-item"><span>Attendance</span><strong>${it.presentCount}/${it.classesCount} (${it.attendancePct}%)</strong></div>
+        <div class="det-item"><span>Assessments</span><strong>${it.assessmentScore}</strong></div>
+        <div class="det-item"><span>Assignments</span><strong>${it.assignmentsDone}</strong></div>
+        <div class="det-item"><span>Projects</span><strong>${it.projectsDone}</strong></div>
+        <div class="det-item"><span>Overall Progress</span><strong>${it.progressPct}</strong></div>
+      `;
+      document.getElementById('studentReportModal').classList.add('open');
     }
 
-    function toggleSelectAll(checked) {
-      getFilteredRecords().forEach(r => {
-        if (checked) selectedIds.add(r._id);
-        else selectedIds.delete(r._id);
-      });
-      renderTable();
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function exportStudentRow(id) {
+      const it = allItems.find(x => x._id === id);
+      if (!it) return;
+      const csv = `Student,Email,Batch,Course,Classes,Present,Absent,Attendance %,Assessments,Assignments,Projects,Progress
+"${it.studentName}","${it.email}","${it.batch}","${it.course}",${it.classesCount},${it.presentCount},${it.absentCount},${it.attendancePct}%,"${it.assessmentScore}","${it.assignmentsDone}","${it.projectsDone}","${it.progressPct}"`;
+      downloadCSV(csv, `${it.studentName.toLowerCase().replace(/\s+/g, '-')}-report.csv`);
+      showToast(`Exported report for ${it.studentName}`);
     }
 
-    function updateBulkBar() {
-      const bar = document.getElementById('bulkBar');
-      document.getElementById('selectedCount').textContent = selectedIds.size;
-      if (selectedIds.size > 0) bar.classList.add('show');
-      else bar.classList.remove('show');
+    function exportSingleStudent() {
+      if (viewingStudent) exportStudentRow(viewingStudent._id);
     }
 
-    function toggleStudentStatus(id, currentStatus) {
-      const nextStatus = currentStatus === 'Present' ? 'Absent' : 'Present';
-      fetch(`/api/admin/attendance/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: nextStatus })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success) {
-          showToast(res.message);
-          loadAttendance();
-        }
-      });
+    function exportAllReportsCSV() {
+      const rows = getFilteredItems();
+      const headers = ['Student', 'Email', 'Batch', 'Course', 'Classes', 'Present', 'Absent', 'Attendance %', 'Assessments', 'Assignments', 'Projects', 'Progress'];
+      const csv = [
+        headers.join(','),
+        ...rows.map(it => [it.studentName, it.email, it.batch, it.course, it.classesCount, it.presentCount, it.absentCount, it.attendancePct + '%', it.assessmentScore, it.assignmentsDone, it.projectsDone, it.progressPct].map(v => `"${v}"`).join(','))
+      ].join('\n');
+      downloadCSV(csv, 'edurup-attendance-reports.csv');
+      showToast('Exported Attendance & Learning Reports CSV');
     }
 
-    function bulkMark(status) {
-      const ids = Array.from(selectedIds);
-      if (!ids.length) return;
-      fetch('/api/admin/attendance/mark', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids, status })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success) {
-          selectedIds.clear();
-          document.getElementById('selectAllBox').checked = false;
-          showToast(res.message);
-          loadAttendance();
-        }
-      });
+    function downloadCSV(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
     }
 
-    function renderOverviewChart(ov, overallPct) {
-      const ctx = document.getElementById('attDonut').getContext('2d');
-      if (donutChart) donutChart.destroy();
-      donutChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-          labels: ['Present', 'Absent', 'Not Marked'],
-          datasets: [{
-            data: [ov.present, ov.absent, ov.notMarked],
-            backgroundColor: ['#22C55E', '#EF4444', '#CBD5E1'],
-            borderWidth: 0
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } }
-      });
-
-      document.getElementById('ovDonutPct').textContent = overallPct;
-      document.getElementById('ovPresent').textContent = ov.present.toLocaleString();
-      document.getElementById('ovAbsent').textContent = ov.absent.toLocaleString();
-      document.getElementById('ovNotMarked').textContent = ov.notMarked.toLocaleString();
-      document.getElementById('ovPresentPct').textContent = `(${ov.presentPct})`;
-      document.getElementById('ovAbsentPct').textContent = `(${ov.absentPct})`;
-      document.getElementById('ovNotMarkedPct').textContent = `(${ov.notMarkedPct})`;
+    function renderBatchSummary(list) {
+      document.getElementById('batchSummaryBody').innerHTML = (list || []).map(b => `
+        <tr>
+          <td class="bw-label">${b.label}</td>
+          <td>
+            <div class="bar-track"><div class="bar-fill" style="width:${b.pct}%;"></div></div>
+            <span class="bar-pct">${b.pct}%</span>
+          </td>
+          <td style="text-align:right;"><a class="view-link" onclick="filterByBatchQuick('${b.batch}')">View Report &gt;</a></td>
+        </tr>
+      `).join('');
     }
 
     function renderTrendChart(trend) {
-      const ctx = document.getElementById('attTrendChart').getContext('2d');
+      const ctx = document.getElementById('repTrendChart').getContext('2d');
       if (trendChart) trendChart.destroy();
       trendChart = new Chart(ctx, {
         type: 'line',
@@ -1725,10 +1413,10 @@
             label: 'Attendance %',
             data: trend.values,
             borderColor: '#2563EB',
-            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+            backgroundColor: 'rgba(37, 99, 235, 0.14)',
             fill: true,
             tension: 0.35,
-            pointRadius: 4,
+            pointRadius: 3.5,
             pointBackgroundColor: '#FFFFFF',
             pointBorderColor: '#2563EB',
             pointBorderWidth: 2
@@ -1739,55 +1427,34 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { min: 80, max: 100, ticks: { callback: v => v + '%', font: { size: 10 } }, grid: { color: '#F1F5F9' } },
-            x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+            y: { min: 70, max: 100, ticks: { callback: v => v + '%', font: { size: 10 } }, grid: { color: '#F1F5F9' } },
+            x: { ticks: { maxTicksLimit: 8, font: { size: 10 } }, grid: { display: false } }
           }
         }
       });
-      const lastVal = trend.values[trend.values.length - 1];
-      document.getElementById('trendHighlight').textContent = `${lastVal}%`;
     }
 
-    function exportAttendanceCSV() {
-      const rows = getFilteredRecords();
-      const headers = ['Student Name', 'Email', 'Course', 'Batch', 'Date', 'Status', 'Join Time', 'Leave Time', 'Duration'];
-      const csv = [
-        headers.join(','),
-        ...rows.map(r => [r.studentName, r.email, r.course, r.batch, r.dateStr, r.status, r.joinTime, r.leaveTime, r.duration].map(v => `"${v}"`).join(','))
-      ].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'edurup-attendance-report.csv';
-      a.click();
-      showToast('Exported attendance report CSV');
-    }
-
-    function loadAttendance() {
-      fetch('/api/admin/attendance')
+    function loadReports() {
+      fetch('/api/admin/attendance/reports')
         .then(r => r.json())
         .then(res => {
           if (res.success) {
-            allRecords = res.records || [];
+            allItems = res.items || [];
             if (res.kpis) {
-              document.getElementById('kpiTotalStudents').textContent = res.kpis.totalStudents.toLocaleString();
-              document.getElementById('kpiOverallPct').textContent = res.kpis.overallPct;
-              document.getElementById('kpiGrowth').textContent = res.kpis.overallGrowth;
+              document.getElementById('kpiAvg').textContent = res.kpis.avgAttendance;
+              document.getElementById('kpiTotal').textContent = res.kpis.totalStudents;
+              document.getElementById('kpiPresent').textContent = res.kpis.present;
+              document.getElementById('kpiAbsent').textContent = res.kpis.absent;
               document.getElementById('kpiClasses').textContent = res.kpis.classesConducted;
-              document.getElementById('kpiBatches').textContent = res.kpis.activeBatches;
             }
-            if (res.overview) {
-              renderOverviewChart(res.overview, res.kpis ? res.kpis.overallPct : '92.6%');
-            }
-            if (res.trend) {
-              renderTrendChart(res.trend);
-            }
-            renderTable();
+            if (res.trend) renderTrendChart(res.trend);
+            if (res.batchSummary) renderBatchSummary(res.batchSummary);
+            renderDetailedTable();
           }
         });
     }
 
-    window.addEventListener('DOMContentLoaded', loadAttendance);
+    window.addEventListener('DOMContentLoaded', loadReports);
   </script>
 
   <!-- Standard Sidebar and Toast Helper Scripts -->

@@ -159,8 +159,33 @@ PAGES_CONFIG = {
     'admin-companies-hiring-drives.html': 'companies-drives',
     'hiring-drives.html': 'companies-drives',
     'admin-attendance.html': 'attendance-all',
-    'admin-attendance-reports.html': 'attendance-all',
     'attendance.html': 'attendance-all',
+    'admin-attendance-reports.html': 'attendance-reports',
+    'admin-reports-attendance.html': 'attendance-reports',
+    'admin-batch-reports.html': 'attendance-batch',
+    'admin-attendance-batch-reports.html': 'attendance-batch',
+    'batch-reports.html': 'attendance-batch',
+    'admin-attendance-student-reports.html': 'attendance-student',
+    'attendance-student-reports.html': 'attendance-student',
+    'admin-attendance-course-reports.html': 'attendance-course-reports',
+    'attendance-course-reports.html': 'attendance-course-reports',
+    'admin-performance-analytics.html': 'reports-performance',
+    'admin-reports-performance.html': 'reports-performance',
+    'performance-analytics.html': 'reports-performance',
+    'admin-communications.html': 'comms-overview',
+    'admin-communications-overview.html': 'comms-overview',
+    'communications-overview.html': 'comms-overview',
+    'admin-companies-applications.html': 'companies-applications',
+    'companies-applications.html': 'companies-applications',
+    'admin-audit-logs.html': 'settings-audit',
+    'admin-settings-audit-logs.html': 'settings-audit',
+    'audit-logs.html': 'settings-audit',
+    'admin-profit-loss.html': 'finance-pnl',
+    'admin-finance-profit-loss.html': 'finance-pnl',
+    'profit-loss.html': 'finance-pnl',
+    'admin-users-access.html': 'settings-users',
+    'admin-settings-users.html': 'settings-users',
+    'users-access.html': 'settings-users',
 }
 
 SIDEBAR_CSS = """
@@ -619,7 +644,7 @@ def build_sidebar_html(page_key):
           <a href="admin-all-mentors.html" class="nav-subitem{companies_mentors_active}">All Mentors</a>
           <a href="admin-partnerships.html" class="nav-subitem{companies_partnerships_active}">Partnerships</a>
           <a href="admin-internship-postings.html" class="nav-subitem{companies_postings_active}">Internship Postings</a>
-          <a href="admin-applications.html" class="nav-subitem{companies_apps_active}">Applications</a>
+          <a href="admin-companies-applications.html" class="nav-subitem{companies_apps_active}">Applications</a>
           <a href="admin-hiring-drives.html" class="nav-subitem{companies_drives_active}">Hiring Drives</a>
           <a href="javascript:void(0)" onclick="showToast('Corporate Interactions')" class="nav-subitem{companies_interactions_active}">Interactions</a>
           <a href="admin-partner-requests.html" class="nav-subitem{companies_requests_active}">Partner Requests</a>
@@ -637,11 +662,11 @@ def build_sidebar_html(page_key):
         </button>
         <div class="nav-sublist">
           <a href="admin-attendance.html" class="nav-subitem{attendance_sub_active}">Attendance</a>
-          <a href="javascript:void(0)" onclick="showToast('Attendance & Performance Reports')" class="nav-subitem{attendance_reports_active}">Reports</a>
-          <a href="javascript:void(0)" onclick="showToast('Batch-wise Reports')" class="nav-subitem{attendance_batch_active}">Batch Reports</a>
+          <a href="admin-attendance-reports.html" class="nav-subitem{attendance_reports_active}">Reports</a>
+          <a href="admin-batch-reports.html" class="nav-subitem{attendance_batch_active}">Batch Reports</a>
           <a href="admin-trainer-reports.html" class="nav-subitem{attendance_trainer_active}">Trainer Reports</a>
-          <a href="admin-student-reports.html" class="nav-subitem{attendance_student_active}">Student Reports</a>
-          <a href="admin-course-reports.html" class="nav-subitem{attendance_course_active}">Course Reports</a>
+          <a href="admin-attendance-student-reports.html" class="nav-subitem{attendance_student_active}">Student Reports</a>
+          <a href="admin-attendance-course-reports.html" class="nav-subitem{attendance_course_active}">Course Reports</a>
         </div>
       </div>
 
@@ -681,7 +706,7 @@ def build_sidebar_html(page_key):
           <a href="admin-internship-reports.html" class="nav-subitem{reports_internships_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Internship Reports</a>
           <a href="admin-placement-reports.html" class="nav-subitem{reports_placements_active}"><i class="fa-solid fa-graduation-cap" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Placement Reports</a>
           <a href="admin-certificate-reports.html" class="nav-subitem{reports_certificates_active}"><i class="fa-solid fa-award" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Certificate & LOR Reports</a>
-          <a href="javascript:void(0)" onclick="showToast('Performance Analytics Dashboard')" class="nav-subitem{reports_performance_active}"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Performance Analytics</a>
+          <a href="admin-performance-analytics.html" class="nav-subitem{reports_performance_active}"><i class="fa-solid fa-arrow-trend-up" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Performance Analytics</a>
           <a href="admin-custom-reports.html" class="nav-subitem{reports_custom_active}"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Custom Reports</a>
         </div>
       </div>
@@ -701,7 +726,7 @@ def build_sidebar_html(page_key):
           <a href="admin-invoices.html" class="nav-subitem{finance_invoices_active}"><i class="fa-solid fa-file-invoice" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Invoices</a>
           <a href="admin-refunds.html" class="nav-subitem{finance_refunds_active}"><i class="fa-solid fa-circle-half-stroke" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Refunds</a>
           <a href="admin-expenses.html" class="nav-subitem{finance_expenses_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Expenses</a>
-          <a href="javascript:void(0)" onclick="showToast('Profit & Loss statement opening soon')" class="nav-subitem{finance_pnl_active}"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Profit & Loss</a>
+          <a href="admin-profit-loss.html" class="nav-subitem{finance_pnl_active}"><i class="fa-solid fa-chart-line" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Profit & Loss</a>
           <a href="admin-financial-reports.html" class="nav-subitem{finance_reports_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Financial Reports</a>
           <a href="admin-payment-settings.html" class="nav-subitem{finance_settings_active}"><i class="fa-regular fa-credit-card" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Payment Settings</a>
         </div>
@@ -717,7 +742,7 @@ def build_sidebar_html(page_key):
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Communications Overview opening soon')" class="nav-subitem{comms_overview_active}"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
+          <a href="admin-communications.html" class="nav-subitem{comms_overview_active}"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Overview</a>
           <a href="admin-campaigns.html" class="nav-subitem{comms_campaigns_active}"><i class="fa-regular fa-envelope" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Campaigns</a>
           <a href="admin-broadcast.html" class="nav-subitem{comms_broadcast_active}"><i class="fa-solid fa-paper-plane" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Broadcast</a>
           <a href="admin-communication-templates.html" class="nav-subitem{comms_templates_active}"><i class="fa-regular fa-file-lines" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Templates</a>
@@ -736,13 +761,13 @@ def build_sidebar_html(page_key):
           <i class="fa-solid fa-chevron-down nav-chevron"></i>
         </button>
         <div class="nav-sublist">
-          <a href="javascript:void(0)" onclick="showToast('Users & Access center opening soon')" class="nav-subitem{settings_users_active}"><i class="fa-solid fa-users" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Users & Access</a>
+          <a href="admin-users-access.html" class="nav-subitem{settings_users_active}"><i class="fa-solid fa-users" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Users & Access</a>
           <a href="admin-roles-permissions.html" class="nav-subitem{settings_roles_active}"><i class="fa-solid fa-user-shield" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Roles & Permissions</a>
           <a href="admin-organization.html" class="nav-subitem{settings_org_active}"><i class="fa-solid fa-building" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Organization</a>
           <a href="admin-general-settings.html" class="nav-subitem{settings_general_active}"><i class="fa-solid fa-sliders" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>General</a>
           <a href="admin-integrations.html" class="nav-subitem{settings_integrations_active}"><i class="fa-solid fa-plug" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Integrations</a>
           <a href="admin-security.html" class="nav-subitem{settings_security_active}"><i class="fa-solid fa-shield-halved" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Security</a>
-          <a href="javascript:void(0)" onclick="showToast('Audit Logs viewer opening soon')" class="nav-subitem{settings_audit_active}"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Audit Logs</a>
+          <a href="admin-audit-logs.html" class="nav-subitem{settings_audit_active}"><i class="fa-regular fa-clipboard" style="font-size:11px; margin-right:6px; opacity:0.85;"></i>Audit Logs</a>
         </div>
       </div>
     </nav>

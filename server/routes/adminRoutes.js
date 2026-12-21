@@ -59,6 +59,16 @@ const TaskTemplate = require('../models/TaskTemplate');
 const PartnershipRecord = require('../models/PartnershipRecord');
 const HiringDrive = require('../models/HiringDrive');
 const AttendanceRecord = require('../models/AttendanceRecord');
+const AuditLog = require('../models/AuditLog');
+const ProfitLossStatement = require('../models/ProfitLossStatement');
+const PlatformUser = require('../models/PlatformUser');
+const AttendanceReportItem = require('../models/AttendanceReportItem');
+const BatchReport = require('../models/BatchReport');
+const StudentAttendanceReport = require('../models/StudentAttendanceReport');
+const CourseAttendanceReport = require('../models/CourseAttendanceReport');
+const PerformanceAnalyticsData = require('../models/PerformanceAnalyticsData');
+const CommunicationOverviewItem = require('../models/CommunicationOverviewItem');
+const CompanyMentorApplication = require('../models/CompanyMentorApplication');
 
 // @route   GET /api/admin/overview
 // @desc    Get Admin Dashboard Overview Stats & Analytics
@@ -12703,6 +12713,1923 @@ router.post('/attendance/seed', async (req, res) => {
     return res.json({ success: true, message: 'Attendance records reseeded', records });
   } catch (err) {
     console.error('Seed Attendance Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== SETTINGS & ACCESS: AUDIT LOGS ====================
+
+const DEFAULT_AUDIT_LOGS = [
+  { order: 1, dateLabel: 'Dec 07, 2026', timeLabel: '10:24 AM', userName: 'Rupesh Kumar', userEmail: 'rupesh@edurup.in', avatarCode: 'RK', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', action: 'Create', category: 'Data Changes', module: 'Batch', details: 'Created new batch DA-2026-02', ipAddress: '106.51.23.90', device: 'Desktop (Windows 11)', browser: 'Chrome 120.0', status: 'Success' },
+  { order: 2, dateLabel: 'Dec 07, 2026', timeLabel: '09:32 AM', userName: 'Sirija Devi', userEmail: 'sirija@edurup.in', avatarCode: 'SD', avatarBg: '#FCE7F3', avatarColor: '#BE185D', action: 'Update', category: 'Data Changes', module: 'Course', details: 'Updated course duration Data Science (4 to 5 months)', ipAddress: '106.51.23.90', device: 'MacBook Pro (macOS)', browser: 'Chrome 120.0', status: 'Success' },
+  { order: 3, dateLabel: 'Dec 06, 2026', timeLabel: '06:47 PM', userName: 'Rajesh Verma', userEmail: 'rajesh@edurup.in', avatarCode: 'RV', avatarBg: '#EDE9FE', avatarColor: '#6D28D9', action: 'Permission', category: 'Permission Changes', module: 'Users & Access', details: 'Updated role permissions Trainer', ipAddress: '122.170.15.42', device: 'Desktop (Windows 11)', browser: 'Edge 120.0', status: 'Success' },
+  { order: 4, dateLabel: 'Dec 06, 2026', timeLabel: '04:12 PM', userName: 'Priya Sharma', userEmail: 'priya@edurup.in', avatarCode: 'PS', avatarBg: '#FEE2E2', avatarColor: '#B91C1C', action: 'Delete', category: 'Data Changes', module: 'Tasks & Projects', details: 'Deleted task template SQL Practice - V1', ipAddress: '106.51.23.90', device: 'Desktop (Windows 11)', browser: 'Chrome 120.0', status: 'Success' },
+  { order: 5, dateLabel: 'Dec 05, 2026', timeLabel: '11:20 AM', userName: 'Karthik Reddy', userEmail: 'karthik@edurup.in', avatarCode: 'KR', avatarBg: '#E0F2FE', avatarColor: '#0369A1', action: 'Login', category: 'Login Activity', module: 'System', details: 'User login to platform (Web - Chrome)', ipAddress: '223.185.24.10', device: 'Laptop (Ubuntu 22.04)', browser: 'Chrome 120.0', status: 'Success' },
+  { order: 6, dateLabel: 'Dec 05, 2026', timeLabel: '10:05 AM', userName: 'System Admin', userEmail: 'system@edurup.in', avatarCode: 'SA', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', action: 'System', category: 'System Activity', module: 'Settings', details: 'Updated attendance rules (Min. 75%)', ipAddress: '106.51.23.90', device: 'Automated Job / Server', browser: 'Admin Console', status: 'Success' },
+  { order: 7, dateLabel: 'Dec 04, 2026', timeLabel: '07:41 PM', userName: 'Company Partner', userEmail: 'hr@techverse.com', avatarCode: 'CP', avatarBg: '#E0F2FE', avatarColor: '#0284C7', action: 'Login', category: 'User & Access', module: 'Company Portal', details: 'Partner login to company portal', ipAddress: '27.62.18.201', device: 'MacBook Air (macOS)', browser: 'Safari 17.2', status: 'Success' },
+  { order: 8, dateLabel: 'Dec 04, 2026', timeLabel: '03:18 PM', userName: 'Rupesh Kumar', userEmail: 'rupesh@edurup.in', avatarCode: 'RK', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', action: 'Permission', category: 'User & Access', module: 'Users & Access', details: 'Granted Academic Manager role to Meera Nair', ipAddress: '106.51.23.90', device: 'Desktop (Windows 11)', browser: 'Chrome 120.0', status: 'Success' },
+  { order: 9, dateLabel: 'Dec 03, 2026', timeLabel: '05:52 PM', userName: 'Unknown Client', userEmail: 'admin-test@external.net', avatarCode: 'UC', avatarBg: '#FEE2E2', avatarColor: '#DC2626', action: 'Login', category: 'Login Activity', module: 'System', details: 'Blocked failed admin login attempt (2FA mismatch)', ipAddress: '185.220.101.44', device: 'Unknown Device', browser: 'Firefox 119.0', status: 'Failed' },
+  { order: 10, dateLabel: 'Dec 03, 2026', timeLabel: '01:10 PM', userName: 'Sirija Devi', userEmail: 'sirija@edurup.in', avatarCode: 'SD', avatarBg: '#FCE7F3', avatarColor: '#BE185D', action: 'Create', category: 'Data Changes', module: 'Hiring Drives', details: 'Published Infosys Virtual Hiring Drive (Dec 28)', ipAddress: '106.51.23.90', device: 'MacBook Pro (macOS)', browser: 'Chrome 120.0', status: 'Success' },
+  { order: 11, dateLabel: 'Dec 02, 2026', timeLabel: '04:05 PM', userName: 'System Admin', userEmail: 'system@edurup.in', avatarCode: 'SA', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', action: 'System', category: 'System Activity', module: 'Integrations', details: 'Synced Razorpay webhook & payment settings', ipAddress: '106.51.23.90', device: 'Automated Job / Server', browser: 'Webhook Worker', status: 'Success' },
+  { order: 12, dateLabel: 'Dec 01, 2026', timeLabel: '11:45 AM', userName: 'Rajesh Verma', userEmail: 'rajesh@edurup.in', avatarCode: 'RV', avatarBg: '#EDE9FE', avatarColor: '#6D28D9', action: 'Permission', category: 'Permission Changes', module: 'Roles & Permissions', details: 'Enabled Export access for Finance Manager role', ipAddress: '122.170.15.42', device: 'Desktop (Windows 11)', browser: 'Edge 120.0', status: 'Success' }
+];
+
+// @route   GET /api/admin/audit-logs
+// @desc    Get audit log KPIs and entries
+router.get('/audit-logs', async (req, res) => {
+  try {
+    const count = await AuditLog.countDocuments();
+    if (count === 0) {
+      await AuditLog.insertMany(DEFAULT_AUDIT_LOGS);
+    }
+
+    const logs = await AuditLog.find().sort({ order: 1, createdAt: -1 });
+    const extra = Math.max(0, logs.length - DEFAULT_AUDIT_LOGS.length);
+    const extraLogins = Math.max(0, logs.filter(l => l.action === 'Login').length - 3);
+    const extraData = Math.max(0, logs.filter(l => l.category === 'Data Changes').length - 5);
+    const extraPerm = Math.max(0, logs.filter(l => l.action === 'Permission').length - 3);
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalActivities: 2845 + extra,
+        userLogins: 312 + extraLogins,
+        dataChanges: 468 + extraData,
+        permissionChanges: 18 + extraPerm
+      },
+      logs
+    });
+  } catch (err) {
+    console.error('Get Audit Logs Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_AUDIT_LOGS });
+  }
+});
+
+// @route   POST /api/admin/audit-logs/create
+// @desc    Record a new audit log event
+router.post('/audit-logs/create', async (req, res) => {
+  try {
+    const { userName, userEmail, action, category, module, details, ipAddress, device, browser, status } = req.body;
+    const cleanName = (userName || 'System Admin').trim();
+    const parts = cleanName.split(/\s+/);
+    const avatarCode = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : cleanName.slice(0, 2).toUpperCase();
+
+    const created = await AuditLog.create({
+      order: 0,
+      dateLabel: 'Dec 07, 2026',
+      timeLabel: 'Just now',
+      userName: cleanName,
+      userEmail: userEmail || 'admin@edurup.in',
+      avatarCode,
+      action: action || 'Update',
+      category: category || 'Data Changes',
+      module: module || 'Settings',
+      details: details || 'Updated platform settings',
+      ipAddress: ipAddress || '106.51.23.90',
+      device: device || 'Desktop (Windows 11)',
+      browser: browser || 'Chrome 120.0',
+      status: status || 'Success'
+    });
+
+    const all = await AuditLog.find().sort({ order: 1, createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    return res.json({ success: true, message: 'Audit log recorded', log: created });
+  } catch (err) {
+    console.error('Create Audit Log Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/audit-logs/seed
+// @desc    Reset and reseed default audit logs
+router.post('/audit-logs/seed', async (req, res) => {
+  try {
+    await AuditLog.deleteMany({});
+    const logs = await AuditLog.insertMany(DEFAULT_AUDIT_LOGS);
+    return res.json({ success: true, message: 'Audit logs reseeded', logs });
+  } catch (err) {
+    console.error('Seed Audit Logs Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== FINANCE: PROFIT & LOSS ====================
+
+const DEFAULT_PNL_STATEMENTS = [
+  {
+    periodKey: 'dec-2026',
+    periodLabel: 'Dec 01, 2026 – Dec 31, 2026',
+    revenueDelta: '+18.4% vs previous period',
+    expenseDelta: '+12.7% vs previous period',
+    roiPct: '35.9%',
+    roiDelta: '+4.8% vs previous period',
+    taxRateLabel: 'Less: Taxes (Estimated @ 27%)',
+    taxAmount: 390000,
+    revenueItems: [
+      { label: 'Course Fees (Training)', amount: 3400000, pct: '80.0%' },
+      { label: 'Internship Program Fees', amount: 500000, pct: '11.8%' },
+      { label: 'Placement / Career Services', amount: 250000, pct: '5.9%' },
+      { label: 'Other Income (Certifications, etc.)', amount: 100000, pct: '2.3%' }
+    ],
+    expenseItems: [
+      { label: 'Employee Salaries (Trainers, Sales, Ops)', amount: 1250000, pct: '29.4%' },
+      { label: 'Marketing & Advertising', amount: 500000, pct: '11.8%' },
+      { label: 'Office Rent & Utilities', amount: 350000, pct: '8.2%' },
+      { label: 'Technology & Tools (LMS, SaaS, Hosting)', amount: 200000, pct: '4.7%' },
+      { label: 'Other Operational Expenses', amount: 540000, pct: '12.7%' }
+    ],
+    monthlyTrend: {
+      labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      revenueLakhs: [21.5, 24.0, 27.5, 31.5, 35.9, 42.5],
+      expensesLakhs: [14.0, 16.0, 18.8, 21.5, 25.2, 28.4],
+      netProfitLakhs: [5.4, 5.8, 6.4, 7.3, 8.1, 10.2]
+    },
+    insights: [
+      'Revenue increased by 18.4% vs previous period.',
+      'Net profit margin is 24.0% (↑ +4.8% improvement).',
+      'Marketing spend is 11.8% of revenue (within recommended range of 10–15%).'
+    ]
+  },
+  {
+    periodKey: 'nov-2026',
+    periodLabel: 'Nov 01, 2026 – Nov 30, 2026',
+    revenueDelta: '+14.0% vs previous period',
+    expenseDelta: '+10.2% vs previous period',
+    roiPct: '32.1%',
+    roiDelta: '+2.6% vs previous period',
+    taxRateLabel: 'Less: Taxes (Estimated @ 27%)',
+    taxAmount: 290000,
+    revenueItems: [
+      { label: 'Course Fees (Training)', amount: 2880000, pct: '80.2%' },
+      { label: 'Internship Program Fees', amount: 420000, pct: '11.7%' },
+      { label: 'Placement / Career Services', amount: 210000, pct: '5.8%' },
+      { label: 'Other Income (Certifications, etc.)', amount: 80000, pct: '2.2%' }
+    ],
+    expenseItems: [
+      { label: 'Employee Salaries (Trainers, Sales, Ops)', amount: 1140000, pct: '31.8%' },
+      { label: 'Marketing & Advertising', amount: 440000, pct: '12.3%' },
+      { label: 'Office Rent & Utilities', amount: 340000, pct: '9.5%' },
+      { label: 'Technology & Tools (LMS, SaaS, Hosting)', amount: 180000, pct: '5.0%' },
+      { label: 'Other Operational Expenses', amount: 420000, pct: '11.7%' }
+    ],
+    monthlyTrend: {
+      labels: ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'],
+      revenueLakhs: [19.2, 21.5, 24.0, 27.5, 31.5, 35.9],
+      expensesLakhs: [12.9, 14.0, 16.0, 18.8, 21.5, 25.2],
+      netProfitLakhs: [4.6, 5.4, 5.8, 6.4, 7.3, 8.1]
+    },
+    insights: [
+      'Revenue increased by 14.0% compared to October.',
+      'Net profit margin reached 21.7% ahead of December intake.',
+      'Marketing spend remained disciplined at 12.3% of revenue.'
+    ]
+  },
+  {
+    periodKey: 'q4-2026',
+    periodLabel: 'Q4 2026 (Oct – Dec 2026)',
+    revenueDelta: '+22.6% vs Q3 2026',
+    expenseDelta: '+15.1% vs Q3 2026',
+    roiPct: '34.1%',
+    roiDelta: '+5.2% vs Q3 2026',
+    taxRateLabel: 'Less: Taxes (Estimated @ 27%)',
+    taxAmount: 940000,
+    revenueItems: [
+      { label: 'Course Fees (Training)', amount: 8820000, pct: '80.3%' },
+      { label: 'Internship Program Fees', amount: 1290000, pct: '11.7%' },
+      { label: 'Placement / Career Services', amount: 640000, pct: '5.8%' },
+      { label: 'Other Income (Certifications, etc.)', amount: 240000, pct: '2.2%' }
+    ],
+    expenseItems: [
+      { label: 'Employee Salaries (Trainers, Sales, Ops)', amount: 3390000, pct: '30.8%' },
+      { label: 'Marketing & Advertising', amount: 1320000, pct: '12.0%' },
+      { label: 'Office Rent & Utilities', amount: 1020000, pct: '9.3%' },
+      { label: 'Technology & Tools (LMS, SaaS, Hosting)', amount: 540000, pct: '4.9%' },
+      { label: 'Other Operational Expenses', amount: 1240000, pct: '11.3%' }
+    ],
+    monthlyTrend: {
+      labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      revenueLakhs: [21.5, 24.0, 27.5, 31.5, 35.9, 42.5],
+      expensesLakhs: [14.0, 16.0, 18.8, 21.5, 25.2, 28.4],
+      netProfitLakhs: [5.4, 5.8, 6.4, 7.3, 8.1, 10.2]
+    },
+    insights: [
+      'Q4 total revenue crossed ₹1.09 Cr with 22.6% QoQ growth.',
+      'Net profit margin improved to 23.1% across the quarter.',
+      'Technology & LMS costs stayed lean under 5% of total revenue.'
+    ]
+  }
+];
+
+function computePnlMetrics(doc) {
+  const totalRevenue = (doc.revenueItems || []).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const totalExpenses = (doc.expenseItems || []).reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const grossProfit = totalRevenue - totalExpenses;
+  const taxAmount = Number(doc.taxAmount) || 0;
+  const netProfit = grossProfit - taxAmount;
+  const grossMargin = totalRevenue ? ((grossProfit / totalRevenue) * 100).toFixed(1) : '0.0';
+  const netMargin = totalRevenue ? ((netProfit / totalRevenue) * 100).toFixed(1) : '0.0';
+  const expensePctOfRev = totalRevenue ? ((totalExpenses / totalRevenue) * 100).toFixed(1) : '0.0';
+  const taxPctOfRev = totalRevenue ? ((taxAmount / totalRevenue) * 100).toFixed(1) : '0.0';
+  const roi = totalExpenses ? ((netProfit / totalExpenses) * 100).toFixed(1) : '0.0';
+
+  const expenseBreakdown = (doc.expenseItems || []).map((e) => ({
+    label: e.label.replace(/\s*\(.*?\)\s*/g, ''),
+    amount: e.amount,
+    pctOfExpense: totalExpenses ? ((e.amount / totalExpenses) * 100).toFixed(1) : '0.0'
+  }));
+
+  return {
+    totalRevenue,
+    totalExpenses,
+    grossProfit,
+    taxAmount,
+    netProfit,
+    grossMargin: `${grossMargin}%`,
+    netMargin: `${netMargin}%`,
+    expensePctOfRev: `${expensePctOfRev}%`,
+    taxPctOfRev: `${taxPctOfRev}%`,
+    roi: `${roi}%`,
+    expenseBreakdown
+  };
+}
+
+// @route   GET /api/admin/finance/profit-loss
+// @desc    Get Profit & Loss statement for selected period
+router.get('/finance/profit-loss', async (req, res) => {
+  try {
+    const count = await ProfitLossStatement.countDocuments();
+    if (count === 0) {
+      await ProfitLossStatement.insertMany(DEFAULT_PNL_STATEMENTS);
+    }
+
+    const periodKey = req.query.period || 'dec-2026';
+    const allPeriods = await ProfitLossStatement.find({}, 'periodKey periodLabel').sort({ createdAt: 1 });
+    let doc = await ProfitLossStatement.findOne({ periodKey });
+    if (!doc) doc = await ProfitLossStatement.findOne({ periodKey: 'dec-2026' });
+
+    const metrics = computePnlMetrics(doc);
+    return res.json({
+      success: true,
+      statement: doc,
+      metrics,
+      periods: allPeriods
+    });
+  } catch (err) {
+    console.error('Get Profit & Loss Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/finance/profit-loss/:periodKey
+// @desc    Update line items or tax for a Profit & Loss period
+router.put('/finance/profit-loss/:periodKey', async (req, res) => {
+  try {
+    const doc = await ProfitLossStatement.findOne({ periodKey: req.params.periodKey });
+    if (!doc) return res.status(404).json({ success: false, message: 'P&L period not found' });
+
+    const { revenueItems, expenseItems, taxAmount } = req.body;
+    if (Array.isArray(revenueItems)) {
+      const totalRev = revenueItems.reduce((s, x) => s + (Number(x.amount) || 0), 0) || 1;
+      doc.revenueItems = revenueItems.map((x) => ({
+        label: x.label,
+        amount: Number(x.amount) || 0,
+        pct: `${(((Number(x.amount) || 0) / totalRev) * 100).toFixed(1)}%`
+      }));
+    }
+    if (Array.isArray(expenseItems)) {
+      const totalRev = (doc.revenueItems || []).reduce((s, x) => s + (Number(x.amount) || 0), 0) || 1;
+      doc.expenseItems = expenseItems.map((x) => ({
+        label: x.label,
+        amount: Number(x.amount) || 0,
+        pct: `${(((Number(x.amount) || 0) / totalRev) * 100).toFixed(1)}%`
+      }));
+    }
+    if (taxAmount !== undefined) doc.taxAmount = Number(taxAmount) || 0;
+
+    await doc.save();
+    return res.json({ success: true, message: `Updated P&L statement for ${doc.periodLabel}`, statement: doc, metrics: computePnlMetrics(doc) });
+  } catch (err) {
+    console.error('Update Profit & Loss Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/finance/profit-loss/seed
+// @desc    Reset and reseed default Profit & Loss statements
+router.post('/finance/profit-loss/seed', async (req, res) => {
+  try {
+    await ProfitLossStatement.deleteMany({});
+    const statements = await ProfitLossStatement.insertMany(DEFAULT_PNL_STATEMENTS);
+    return res.json({ success: true, message: 'Profit & Loss statements reseeded', statements });
+  } catch (err) {
+    console.error('Seed Profit & Loss Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== SETTINGS & ACCESS: USERS & ACCESS ====================
+
+const DEFAULT_PLATFORM_USERS = [
+  { order: 1, name: 'Rupesh Kumar', email: 'rupesh@edurup.in', avatarCode: 'RK', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', role: 'Super Admin', department: 'Management', status: 'Active', lastLoginDate: 'Dec 07, 2026', lastLoginTime: '10:24 AM' },
+  { order: 2, name: 'Sirija Devi', email: 'sirija@edurup.in', avatarCode: 'SD', avatarBg: '#FCE7F3', avatarColor: '#BE185D', role: 'Admin', department: 'Academics', status: 'Active', lastLoginDate: 'Dec 07, 2026', lastLoginTime: '09:18 AM' },
+  { order: 3, name: 'Rajesh Verma', email: 'rajesh@edurup.in', avatarCode: 'RV', avatarBg: '#EDE9FE', avatarColor: '#6D28D9', role: 'Trainer', department: 'Training', status: 'Active', lastLoginDate: 'Dec 06, 2026', lastLoginTime: '06:30 PM' },
+  { order: 4, name: 'Priya Sharma', email: 'priya@edurup.in', avatarCode: 'PS', avatarBg: '#FFEDD5', avatarColor: '#C2410C', role: 'Sales Executive', department: 'Admissions', status: 'Active', lastLoginDate: 'Dec 06, 2026', lastLoginTime: '04:12 PM' },
+  { order: 5, name: 'Karthik Reddy', email: 'karthik@edurup.in', avatarCode: 'KR', avatarBg: '#F3E8FF', avatarColor: '#7C3AED', role: 'Mentor', department: 'Internship', status: 'Active', lastLoginDate: 'Dec 05, 2026', lastLoginTime: '07:41 PM' },
+  { order: 6, name: 'Arjun S', email: 'arjun@edurup.in', avatarCode: 'AS', avatarBg: '#EDE9FE', avatarColor: '#4F46E5', role: 'Student', department: 'Learner', status: 'Active', lastLoginDate: 'Dec 07, 2026', lastLoginTime: '08:55 AM' },
+  { order: 7, name: 'TCS Partner', email: 'tcs@partner.com', avatarCode: 'CP', avatarBg: '#E0F2FE', avatarColor: '#0369A1', role: 'Company Partner', department: 'Placements', status: 'Active', lastLoginDate: 'Dec 05, 2026', lastLoginTime: '03:20 PM' },
+  { order: 8, name: 'Meera Nair', email: 'meera@edurup.in', avatarCode: 'MN', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', role: 'Admin', department: 'Operations', status: 'Active', lastLoginDate: 'Dec 05, 2026', lastLoginTime: '02:10 PM' },
+  { order: 9, name: 'Vikram Rao', email: 'vikram@edurup.in', avatarCode: 'VR', avatarBg: '#DCFCE7', avatarColor: '#15803D', role: 'Mentor', department: 'Data Science', status: 'Active', lastLoginDate: 'Dec 04, 2026', lastLoginTime: '05:15 PM' },
+  { order: 10, name: 'Ankit Verma', email: 'ankit@edurup.in', avatarCode: 'AV', avatarBg: '#F1F5F9', avatarColor: '#475569', role: 'Sales Executive', department: 'Admissions', status: 'Inactive', lastLoginDate: 'Nov 22, 2026', lastLoginTime: '11:40 AM' },
+  { order: 11, name: 'Infosys HR Desk', email: 'campus@infosys.com', avatarCode: 'IH', avatarBg: '#E0F2FE', avatarColor: '#0284C7', role: 'Company Partner', department: 'Placements', status: 'Active', lastLoginDate: 'Dec 03, 2026', lastLoginTime: '04:05 PM' }
+];
+
+// @route   GET /api/admin/users-access
+// @desc    Get platform users, KPIs, role summary, and recent access activity
+router.get('/users-access', async (req, res) => {
+  try {
+    const count = await PlatformUser.countDocuments();
+    if (count === 0) {
+      await PlatformUser.insertMany(DEFAULT_PLATFORM_USERS);
+    }
+
+    const users = await PlatformUser.find().sort({ order: 1, createdAt: -1 });
+    const activeDelta = users.filter(u => u.status === 'Active').length - 10;
+    const inactiveDelta = users.filter(u => u.status === 'Inactive').length - 1;
+
+    const activeUsers = Math.max(0, 42 + activeDelta);
+    const inactiveUsers = Math.max(0, 6 + inactiveDelta);
+    const totalUsers = activeUsers + inactiveUsers;
+
+    const baseRoleCounts = {
+      'Super Admin': 1,
+      'Admin': 3,
+      'Trainer': 8,
+      'Mentor': 5,
+      'Sales Executive': 6,
+      'Student': 22,
+      'Company Partner': 3
+    };
+    const defaultRoleCounts = {
+      'Super Admin': 1,
+      'Admin': 2,
+      'Trainer': 1,
+      'Mentor': 2,
+      'Sales Executive': 2,
+      'Student': 1,
+      'Company Partner': 2
+    };
+    const roleSummary = Object.keys(baseRoleCounts).map((r) => {
+      const currentOfRole = users.filter(u => u.role === r).length;
+      const delta = currentOfRole - (defaultRoleCounts[r] || 0);
+      return { role: r, count: Math.max(0, baseRoleCounts[r] + delta) };
+    });
+
+    const recentActivity = [
+      { type: 'login', text: 'Rupesh Kumar logged in', time: 'Dec 07, 2026, 10:24 AM' },
+      { type: 'role', text: 'Sirija Devi updated role for Priya Sharma', time: 'Dec 07, 2026, 09:32 AM' },
+      { type: 'added', text: 'New user Arjun S added', time: 'Dec 06, 2026, 05:18 PM' }
+    ];
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalUsers,
+        activeUsers,
+        inactiveUsers,
+        userRoles: 10
+      },
+      roleSummary,
+      recentActivity,
+      users
+    });
+  } catch (err) {
+    console.error('Get Users Access Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_PLATFORM_USERS });
+  }
+});
+
+// @route   POST /api/admin/users-access/create
+// @desc    Add a new platform user
+router.post('/users-access/create', async (req, res) => {
+  try {
+    const { name, email, role, department, status } = req.body;
+    const cleanName = (name || 'New User').trim();
+    const parts = cleanName.split(/\s+/);
+    const avatarCode = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : cleanName.slice(0, 2).toUpperCase();
+
+    const created = await PlatformUser.create({
+      order: 0,
+      name: cleanName,
+      email: (email || `${cleanName.toLowerCase().replace(/\s+/g, '.')}@edurup.in`).trim(),
+      avatarCode,
+      role: role || 'Admin',
+      department: department || 'Academics',
+      status: status || 'Active',
+      lastLoginDate: 'Dec 07, 2026',
+      lastLoginTime: 'Just now'
+    });
+
+    const all = await PlatformUser.find().sort({ order: 1, createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    return res.json({ success: true, message: `Added user "${created.name}" (${created.role})`, user: created });
+  } catch (err) {
+    console.error('Create Platform User Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/users-access/:id
+// @desc    Update user role, department, or status
+router.put('/users-access/:id', async (req, res) => {
+  try {
+    const user = await PlatformUser.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    const { name, email, role, department, status } = req.body;
+    if (name !== undefined) user.name = name;
+    if (email !== undefined) user.email = email;
+    if (role !== undefined) user.role = role;
+    if (department !== undefined) user.department = department;
+    if (status !== undefined) user.status = status;
+
+    await user.save();
+    return res.json({ success: true, message: `Updated "${user.name}"`, user });
+  } catch (err) {
+    console.error('Update Platform User Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   DELETE /api/admin/users-access/:id
+// @desc    Remove a user from platform access
+router.delete('/users-access/:id', async (req, res) => {
+  try {
+    const deleted = await PlatformUser.findByIdAndDelete(req.params.id);
+    if (!deleted) return res.status(404).json({ success: false, message: 'User not found' });
+    return res.json({ success: true, message: `Removed user "${deleted.name}"` });
+  } catch (err) {
+    console.error('Delete Platform User Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/users-access/seed
+// @desc    Reset and reseed default platform users
+router.post('/users-access/seed', async (req, res) => {
+  try {
+    await PlatformUser.deleteMany({});
+    const users = await PlatformUser.insertMany(DEFAULT_PLATFORM_USERS);
+    return res.json({ success: true, message: 'Platform users reseeded', users });
+  } catch (err) {
+    console.error('Seed Platform Users Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== ATTENDANCE & REPORTS: REPORTS ====================
+
+const DEFAULT_ATTENDANCE_REPORT_ITEMS = [
+  { order: 1, studentName: 'Arjun Sharma', email: 'arjun.sharma@edurup.com', avatarCode: 'AS', avatarBg: '#DCFCE7', avatarColor: '#15803D', batch: 'DA-06', course: 'Data Analytics', classesCount: 16, presentCount: 15, absentCount: 1, attendancePct: 94, assessmentScore: '92%', assignmentsDone: '8 / 8', projectsDone: '3 / 3', progressPct: '94%' },
+  { order: 2, studentName: 'Bhavana K', email: 'bhavana.k@edurup.com', avatarCode: 'BK', avatarBg: '#EDE9FE', avatarColor: '#6D28D9', batch: 'DA-06', course: 'Data Analytics', classesCount: 16, presentCount: 16, absentCount: 0, attendancePct: 100, assessmentScore: '96%', assignmentsDone: '8 / 8', projectsDone: '3 / 3', progressPct: '98%' },
+  { order: 3, studentName: 'Charan Reddy', email: 'charan.reddy@edurup.com', avatarCode: 'CR', avatarBg: '#FEF3C7', avatarColor: '#B45309', batch: 'DA-06', course: 'Data Analytics', classesCount: 16, presentCount: 14, absentCount: 2, attendancePct: 88, assessmentScore: '85%', assignmentsDone: '7 / 8', projectsDone: '2 / 3', progressPct: '86%' },
+  { order: 4, studentName: 'Deepthi P', email: 'deepthi.p@edurup.com', avatarCode: 'DP', avatarBg: '#DBEAFE', avatarColor: '#1D4ED8', batch: 'DS-04', course: 'Data Science', classesCount: 16, presentCount: 15, absentCount: 1, attendancePct: 94, assessmentScore: '90%', assignmentsDone: '8 / 8', projectsDone: '3 / 3', progressPct: '91%' },
+  { order: 5, studentName: 'Ganesh S', email: 'ganesh.s@edurup.com', avatarCode: 'GS', avatarBg: '#DCFCE7', avatarColor: '#15803D', batch: 'DS-04', course: 'Data Science', classesCount: 16, presentCount: 16, absentCount: 0, attendancePct: 100, assessmentScore: '95%', assignmentsDone: '8 / 8', projectsDone: '3 / 3', progressPct: '97%' },
+  { order: 6, studentName: 'Harika M', email: 'harika.m@edurup.com', avatarCode: 'HM', avatarBg: '#FFEDD5', avatarColor: '#C2410C', batch: 'DM-08', course: 'Digital Marketing', classesCount: 14, presentCount: 13, absentCount: 1, attendancePct: 93, assessmentScore: '89%', assignmentsDone: '7 / 7', projectsDone: '2 / 2', progressPct: '90%' },
+  { order: 7, studentName: 'Ishaan Verma', email: 'ishaan.v@edurup.com', avatarCode: 'IV', avatarBg: '#E0F2FE', avatarColor: '#0369A1', batch: 'FS-03', course: 'Full Stack', classesCount: 18, presentCount: 17, absentCount: 1, attendancePct: 94, assessmentScore: '91%', assignmentsDone: '9 / 10', projectsDone: '3 / 3', progressPct: '93%' },
+  { order: 8, studentName: 'Kavya Nair', email: 'kavya.n@edurup.com', avatarCode: 'KN', avatarBg: '#FCE7F3', avatarColor: '#BE185D', batch: 'HR-02', course: 'HR Management', classesCount: 12, presentCount: 12, absentCount: 0, attendancePct: 100, assessmentScore: '94%', assignmentsDone: '6 / 6', projectsDone: '2 / 2', progressPct: '96%' }
+];
+
+// @route   GET /api/admin/attendance/reports
+// @desc    Get attendance reports KPIs, trend, batch summary, and student details
+router.get('/attendance/reports', async (req, res) => {
+  try {
+    const count = await AttendanceReportItem.countDocuments();
+    if (count === 0) {
+      await AttendanceReportItem.insertMany(DEFAULT_ATTENDANCE_REPORT_ITEMS);
+    }
+
+    const items = await AttendanceReportItem.find().sort({ order: 1, createdAt: 1 });
+    const batchSummary = [
+      { batch: 'DA-06', course: 'Data Analytics', label: 'DA-06 (Data Analytics)', pct: 94 },
+      { batch: 'DS-04', course: 'Data Science', label: 'DS-04 (Data Science)', pct: 91 },
+      { batch: 'DM-08', course: 'Digital Marketing', label: 'DM-08 (Digital Marketing)', pct: 89 },
+      { batch: 'FS-03', course: 'Full Stack', label: 'FS-03 (Full Stack)', pct: 93 },
+      { batch: 'HR-02', course: 'HR Management', label: 'HR-02 (HR Management)', pct: 96 }
+    ];
+
+    const extra = Math.max(0, items.length - DEFAULT_ATTENDANCE_REPORT_ITEMS.length);
+    return res.json({
+      success: true,
+      kpis: {
+        avgAttendance: '92%',
+        avgDelta: '+4% vs. previous period',
+        totalStudents: 286 + extra,
+        present: 263 + extra,
+        absent: 23,
+        classesConducted: 48
+      },
+      trend: {
+        labels: ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14', 'Dec 15', 'Dec 16'],
+        values: [88, 86.5, 89.2, 87.5, 87.8, 90.5, 88.4, 90.2, 92.1, 90.4, 91.8, 93.4, 91.6, 90.9, 92.6, 94.0]
+      },
+      batchSummary,
+      items
+    });
+  } catch (err) {
+    console.error('Get Attendance Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_ATTENDANCE_REPORT_ITEMS });
+  }
+});
+
+// @route   POST /api/admin/attendance/reports/seed
+// @desc    Reset and reseed default attendance report items
+router.post('/attendance/reports/seed', async (req, res) => {
+  try {
+    await AttendanceReportItem.deleteMany({});
+    const items = await AttendanceReportItem.insertMany(DEFAULT_ATTENDANCE_REPORT_ITEMS);
+    return res.json({ success: true, message: 'Attendance reports reseeded', items });
+  } catch (err) {
+    console.error('Seed Attendance Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== ATTENDANCE & REPORTS: BATCH REPORTS ====================
+
+const DEFAULT_BATCH_REPORTS = [
+  {
+    order: 1,
+    batchCode: 'DA-06',
+    courseName: 'Data Analytics',
+    durationLabel: 'Oct 1, 2026 – Jan 31, 2027',
+    totalStudents: 48,
+    avgAttendancePct: 94,
+    attendanceDelta: '+4%',
+    avgAssessmentPct: 78,
+    courseProgressPct: 68,
+    activeStudents: 46,
+    inactiveStudents: 2,
+    modulesCompleted: 5,
+    modulesInProgress: 2,
+    modulesNotStarted: 1,
+    totalModules: 8,
+    assignmentsDoneLabel: '46 / 48',
+    assignmentsPct: 96,
+    projectsDoneLabel: '32 / 48',
+    projectsPct: 67,
+    badgeBg: '#DBEAFE',
+    badgeColor: '#1D4ED8',
+    trendLabels: ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14', 'Dec 15', 'Dec 16'],
+    trendValues: [90, 89, 91.5, 90.2, 90.8, 93, 91.2, 93.1, 94.5, 93.2, 95, 94.6, 94, 93.8, 94.8, 96],
+    insights: [
+      'Attendance improved by 4% vs. previous period.',
+      '96% assignment submission rate.',
+      '68% overall course progress.',
+      '2 students are inactive for 7+ days.'
+    ]
+  },
+  {
+    order: 2,
+    batchCode: 'DS-04',
+    courseName: 'Data Science',
+    durationLabel: 'Sep 15, 2026 – Feb 15, 2027',
+    totalStudents: 45,
+    avgAttendancePct: 91,
+    attendanceDelta: '+3%',
+    avgAssessmentPct: 82,
+    courseProgressPct: 74,
+    activeStudents: 43,
+    inactiveStudents: 2,
+    modulesCompleted: 6,
+    modulesInProgress: 2,
+    modulesNotStarted: 2,
+    totalModules: 10,
+    assignmentsDoneLabel: '42 / 45',
+    assignmentsPct: 93,
+    projectsDoneLabel: '34 / 45',
+    projectsPct: 76,
+    badgeBg: '#EDE9FE',
+    badgeColor: '#6D28D9',
+    trendLabels: ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14', 'Dec 15', 'Dec 16'],
+    trendValues: [87, 88, 89, 88.5, 90, 90.5, 89.8, 91, 91.5, 90.8, 92, 91.4, 91, 90.9, 91.5, 92],
+    insights: [
+      'ML modeling assessments averaged 82% across 45 learners.',
+      '93% on-time Python & Pandas assignment submissions.',
+      '74% syllabus completion ahead of capstone sprint.',
+      '2 students flagged for mentor follow-up.'
+    ]
+  },
+  {
+    order: 3,
+    batchCode: 'DM-08',
+    courseName: 'Digital Marketing',
+    durationLabel: 'Oct 15, 2026 – Jan 30, 2027',
+    totalStudents: 52,
+    avgAttendancePct: 89,
+    attendanceDelta: '+2%',
+    avgAssessmentPct: 80,
+    courseProgressPct: 72,
+    activeStudents: 49,
+    inactiveStudents: 3,
+    modulesCompleted: 5,
+    modulesInProgress: 2,
+    modulesNotStarted: 1,
+    totalModules: 8,
+    assignmentsDoneLabel: '48 / 52',
+    assignmentsPct: 92,
+    projectsDoneLabel: '39 / 52',
+    projectsPct: 75,
+    badgeBg: '#FFEDD5',
+    badgeColor: '#C2410C',
+    trendLabels: ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14', 'Dec 15', 'Dec 16'],
+    trendValues: [85, 86, 87, 86.5, 88, 88.4, 87.9, 89, 88.8, 89.2, 89.5, 90, 89.4, 89, 89.6, 90],
+    insights: [
+      'Live Meta & Google Ads workshop boosted attendance by 2%.',
+      '92% campaign audit assignment submission rate.',
+      '75% project completion across SEO & Performance Marketing.',
+      '3 inactive learners contacted via WhatsApp reminder.'
+    ]
+  },
+  {
+    order: 4,
+    batchCode: 'FS-03',
+    courseName: 'Full Stack Development',
+    durationLabel: 'Sep 01, 2026 – Feb 28, 2027',
+    totalStudents: 40,
+    avgAttendancePct: 93,
+    attendanceDelta: '+5%',
+    avgAssessmentPct: 84,
+    courseProgressPct: 79,
+    activeStudents: 39,
+    inactiveStudents: 1,
+    modulesCompleted: 7,
+    modulesInProgress: 2,
+    modulesNotStarted: 1,
+    totalModules: 10,
+    assignmentsDoneLabel: '38 / 40',
+    assignmentsPct: 95,
+    projectsDoneLabel: '33 / 40',
+    projectsPct: 83,
+    badgeBg: '#E0F2FE',
+    badgeColor: '#0369A1',
+    trendLabels: ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14', 'Dec 15', 'Dec 16'],
+    trendValues: [88, 89, 90, 91, 91.5, 92, 91.8, 92.5, 93, 92.8, 93.4, 94, 93.5, 93.2, 93.8, 94.5],
+    insights: [
+      'Attendance rose +5% during Node.js & React deployment labs.',
+      '84% average assessment score — highest among tech tracks.',
+      '83% REST API & MongoDB project completion.',
+      'Only 1 student inactive over the last 7 days.'
+    ]
+  },
+  {
+    order: 5,
+    batchCode: 'HR-02',
+    courseName: 'HR Management',
+    durationLabel: 'Nov 01, 2026 – Jan 25, 2027',
+    totalStudents: 36,
+    avgAttendancePct: 96,
+    attendanceDelta: '+6%',
+    avgAssessmentPct: 86,
+    courseProgressPct: 81,
+    activeStudents: 36,
+    inactiveStudents: 0,
+    modulesCompleted: 6,
+    modulesInProgress: 1,
+    modulesNotStarted: 1,
+    totalModules: 8,
+    assignmentsDoneLabel: '35 / 36',
+    assignmentsPct: 97,
+    projectsDoneLabel: '31 / 36',
+    projectsPct: 86,
+    badgeBg: '#FCE7F3',
+    badgeColor: '#BE185D',
+    trendLabels: ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14', 'Dec 15', 'Dec 16'],
+    trendValues: [91, 92, 93, 93.5, 94, 94.5, 94.2, 95, 95.5, 95.8, 96, 96.2, 96, 95.9, 96.4, 97],
+    insights: [
+      'Top-performing batch with 96% average attendance.',
+      '100% active learner retention (0 inactive students).',
+      '97% HR payroll & talent acquisition assignment submissions.',
+      '81% course progress on track for early completion.'
+    ]
+  }
+];
+
+// @route   GET /api/admin/attendance/batch-reports
+// @desc    Get all batch reports data
+router.get('/attendance/batch-reports', async (req, res) => {
+  try {
+    const count = await BatchReport.countDocuments();
+    if (count === 0) {
+      await BatchReport.insertMany(DEFAULT_BATCH_REPORTS);
+    }
+
+    const batches = await BatchReport.find().sort({ order: 1 });
+    return res.json({ success: true, batches });
+  } catch (err) {
+    console.error('Get Batch Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_BATCH_REPORTS });
+  }
+});
+
+// @route   POST /api/admin/attendance/batch-reports/seed
+// @desc    Reset and reseed default batch reports
+router.post('/attendance/batch-reports/seed', async (req, res) => {
+  try {
+    await BatchReport.deleteMany({});
+    const batches = await BatchReport.insertMany(DEFAULT_BATCH_REPORTS);
+    return res.json({ success: true, message: 'Batch reports reseeded', batches });
+  } catch (err) {
+    console.error('Seed Batch Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== ATTENDANCE & REPORTS: STUDENT REPORTS ====================
+
+const DEFAULT_STUDENT_ATT_REPORTS = [
+  {
+    order: 1,
+    name: 'Arjun Sharma',
+    email: 'arjun.sharma@edurup.com',
+    avatarCode: 'AS',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    course: 'Data Analytics',
+    batch: 'DA-06',
+    joinedDate: 'Oct 1, 2026',
+    status: 'Active',
+    attendancePct: 94,
+    classesAttended: '15 / 16 Classes',
+    assessmentScore: 78,
+    assignmentsPct: 96,
+    assignmentsSubmitted: '22 / 23 Submitted',
+    projectsPct: 100,
+    projectsCompleted: '4 / 4 Completed',
+    courseProgressPct: 68,
+    modulesSummary: '5 / 8 Modules',
+    overallScore: 84,
+    progressTrendLabels: ['Oct 1', 'Oct 8', 'Oct 15', 'Oct 22', 'Nov 1', 'Nov 8', 'Nov 15', 'Dec 1', 'Dec 8', 'Dec 16'],
+    progressTrendValues: [30, 36, 42, 47, 50, 56, 58, 60, 65, 68],
+    modules: [
+      { title: '1. Introduction to Data Analytics', pct: 100, done: true },
+      { title: '2. Excel for Data Analysis', pct: 100, done: true },
+      { title: '3. SQL for Data Analytics', pct: 100, done: true },
+      { title: '4. Data Visualization (Tableau)', pct: 75, done: false },
+      { title: '5. Python for Data Analytics', pct: 60, done: false },
+      { title: '6. Power BI Dashboards', pct: 40, done: false },
+      { title: '7. Business Case Studies', pct: 0, done: false },
+      { title: '8. Capstone Analytics Project', pct: 0, done: false }
+    ],
+    recentActivity: [
+      { type: 'assign', text: 'Submitted: Customer Segmentation Assignment', time: 'Dec 14, 4:32 PM' },
+      { type: 'proj', text: 'Completed: E-commerce Data Analysis Project', time: 'Dec 10, 6:15 PM' },
+      { type: 'quiz', text: 'Scored: 82% in Data Analysis Quiz', time: 'Dec 8, 11:20 AM' },
+      { type: 'class', text: 'Attended: Live Class – Data Visualization', time: 'Dec 7, 7:00 PM' }
+    ],
+    highlights: [
+      'Consistent attendance (94%)',
+      'High assignment submission rate (96%)',
+      'All projects completed on time',
+      'Good improvement in learning progress (30% → 68%)'
+    ]
+  },
+  {
+    order: 2,
+    name: 'Bhavana K',
+    email: 'bhavana.k@edurup.com',
+    avatarCode: 'BK',
+    avatarBg: '#EDE9FE',
+    avatarColor: '#6D28D9',
+    course: 'Data Analytics',
+    batch: 'DA-06',
+    joinedDate: 'Oct 1, 2026',
+    status: 'Active',
+    attendancePct: 100,
+    classesAttended: '16 / 16 Classes',
+    assessmentScore: 91,
+    assignmentsPct: 100,
+    assignmentsSubmitted: '23 / 23 Submitted',
+    projectsPct: 100,
+    projectsCompleted: '4 / 4 Completed',
+    courseProgressPct: 82,
+    modulesSummary: '6 / 8 Modules',
+    overallScore: 93,
+    progressTrendLabels: ['Oct 1', 'Oct 8', 'Oct 15', 'Oct 22', 'Nov 1', 'Nov 8', 'Nov 15', 'Dec 1', 'Dec 8', 'Dec 16'],
+    progressTrendValues: [35, 42, 49, 55, 61, 67, 72, 76, 79, 82],
+    modules: [
+      { title: '1. Introduction to Data Analytics', pct: 100, done: true },
+      { title: '2. Excel for Data Analysis', pct: 100, done: true },
+      { title: '3. SQL for Data Analytics', pct: 100, done: true },
+      { title: '4. Data Visualization (Tableau)', pct: 100, done: true },
+      { title: '5. Python for Data Analytics', pct: 85, done: false }
+    ],
+    recentActivity: [
+      { type: 'assign', text: 'Submitted: Cohort Retention SQL Assignment', time: 'Dec 15, 3:10 PM' },
+      { type: 'proj', text: 'Completed: Retail KPI Power BI Dashboard', time: 'Dec 12, 5:40 PM' },
+      { type: 'quiz', text: 'Scored: 94% in Advanced SQL Quiz', time: 'Dec 9, 10:15 AM' },
+      { type: 'class', text: 'Attended: Live Class – Python Pandas', time: 'Dec 8, 7:00 PM' }
+    ],
+    highlights: [
+      '100% live class attendance across DA-06',
+      'Top assessment scorer (91% avg)',
+      'All 23 assignments submitted before deadline',
+      'Steady progress growth (35% → 82%)'
+    ]
+  },
+  {
+    order: 3,
+    name: 'Charan Reddy',
+    email: 'charan.reddy@edurup.com',
+    avatarCode: 'CR',
+    avatarBg: '#FEF3C7',
+    avatarColor: '#B45309',
+    course: 'Data Analytics',
+    batch: 'DA-06',
+    joinedDate: 'Oct 2, 2026',
+    status: 'Active',
+    attendancePct: 88,
+    classesAttended: '14 / 16 Classes',
+    assessmentScore: 74,
+    assignmentsPct: 87,
+    assignmentsSubmitted: '20 / 23 Submitted',
+    projectsPct: 75,
+    projectsCompleted: '3 / 4 Completed',
+    courseProgressPct: 62,
+    modulesSummary: '5 / 8 Modules',
+    overallScore: 79,
+    progressTrendLabels: ['Oct 1', 'Oct 8', 'Oct 15', 'Oct 22', 'Nov 1', 'Nov 8', 'Nov 15', 'Dec 1', 'Dec 8', 'Dec 16'],
+    progressTrendValues: [25, 30, 35, 40, 44, 49, 52, 56, 59, 62],
+    modules: [
+      { title: '1. Introduction to Data Analytics', pct: 100, done: true },
+      { title: '2. Excel for Data Analysis', pct: 100, done: true },
+      { title: '3. SQL for Data Analytics', pct: 90, done: false },
+      { title: '4. Data Visualization (Tableau)', pct: 65, done: false },
+      { title: '5. Python for Data Analytics', pct: 45, done: false }
+    ],
+    recentActivity: [
+      { type: 'assign', text: 'Submitted: Sales Dashboard Assignment', time: 'Dec 13, 6:05 PM' },
+      { type: 'quiz', text: 'Scored: 76% in Tableau Assessment', time: 'Dec 10, 4:00 PM' }
+    ],
+    highlights: [
+      'Good attendance (88%)',
+      '1 project pending final mentor review',
+      'Needs revision on SQL window functions'
+    ]
+  },
+  {
+    order: 4,
+    name: 'Deepthi P',
+    email: 'deepthi.p@edurup.com',
+    avatarCode: 'DP',
+    avatarBg: '#DBEAFE',
+    avatarColor: '#1D4ED8',
+    course: 'Data Science',
+    batch: 'DS-04',
+    joinedDate: 'Sep 15, 2026',
+    status: 'Active',
+    attendancePct: 94,
+    classesAttended: '15 / 16 Classes',
+    assessmentScore: 86,
+    assignmentsPct: 95,
+    assignmentsSubmitted: '19 / 20 Submitted',
+    projectsPct: 100,
+    projectsCompleted: '3 / 3 Completed',
+    courseProgressPct: 75,
+    modulesSummary: '6 / 8 Modules',
+    overallScore: 89,
+    progressTrendLabels: ['Oct 1', 'Oct 8', 'Oct 15', 'Oct 22', 'Nov 1', 'Nov 8', 'Nov 15', 'Dec 1', 'Dec 8', 'Dec 16'],
+    progressTrendValues: [38, 44, 49, 53, 58, 63, 67, 70, 73, 75],
+    modules: [
+      { title: '1. Python & Statistics Foundations', pct: 100, done: true },
+      { title: '2. Exploratory Data Analysis', pct: 100, done: true },
+      { title: '3. Supervised Machine Learning', pct: 100, done: true },
+      { title: '4. Feature Engineering & Tuning', pct: 80, done: false },
+      { title: '5. Deep Learning Intro', pct: 55, done: false }
+    ],
+    recentActivity: [
+      { type: 'proj', text: 'Completed: Customer Churn Prediction Model', time: 'Dec 14, 8:20 PM' },
+      { type: 'quiz', text: 'Scored: 88% in Scikit-Learn Assessment', time: 'Dec 11, 2:45 PM' }
+    ],
+    highlights: [
+      'Consistent 94% attendance in DS-04',
+      'All 3 ML projects rated Exemplary',
+      'Strong upward trajectory (38% → 75%)'
+    ]
+  },
+  {
+    order: 5,
+    name: 'Ganesh S',
+    email: 'ganesh.s@edurup.com',
+    avatarCode: 'GS',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    course: 'Data Science',
+    batch: 'DS-04',
+    joinedDate: 'Sep 15, 2026',
+    status: 'Active',
+    attendancePct: 97,
+    classesAttended: '16 / 16 Classes',
+    assessmentScore: 89,
+    assignmentsPct: 95,
+    assignmentsSubmitted: '19 / 20 Submitted',
+    projectsPct: 100,
+    projectsCompleted: '3 / 3 Completed',
+    courseProgressPct: 78,
+    modulesSummary: '6 / 8 Modules',
+    overallScore: 91,
+    progressTrendLabels: ['Oct 1', 'Oct 8', 'Oct 15', 'Oct 22', 'Nov 1', 'Nov 8', 'Nov 15', 'Dec 1', 'Dec 8', 'Dec 16'],
+    progressTrendValues: [40, 46, 51, 56, 61, 66, 70, 73, 76, 78],
+    modules: [
+      { title: '1. Python & Statistics Foundations', pct: 100, done: true },
+      { title: '2. Exploratory Data Analysis', pct: 100, done: true },
+      { title: '3. Supervised Machine Learning', pct: 100, done: true },
+      { title: '4. Feature Engineering & Tuning', pct: 90, done: false }
+    ],
+    recentActivity: [
+      { type: 'assign', text: 'Submitted: XGBoost Hyperparameter Notebook', time: 'Dec 15, 11:00 AM' }
+    ],
+    highlights: [
+      '97% attendance across live classes',
+      '89% average score in ML assessments',
+      '100% project completion rate'
+    ]
+  },
+  {
+    order: 6,
+    name: 'Harsha V',
+    email: 'harsha.v@edurup.com',
+    avatarCode: 'HV',
+    avatarBg: '#E0F2FE',
+    avatarColor: '#0369A1',
+    course: 'Full Stack',
+    batch: 'FS-03',
+    joinedDate: 'Sep 01, 2026',
+    status: 'Active',
+    attendancePct: 92,
+    classesAttended: '17 / 18 Classes',
+    assessmentScore: 84,
+    assignmentsPct: 94,
+    assignmentsSubmitted: '17 / 18 Submitted',
+    projectsPct: 100,
+    projectsCompleted: '4 / 4 Completed',
+    courseProgressPct: 79,
+    modulesSummary: '7 / 9 Modules',
+    overallScore: 88,
+    progressTrendLabels: ['Oct 1', 'Oct 8', 'Oct 15', 'Oct 22', 'Nov 1', 'Nov 8', 'Nov 15', 'Dec 1', 'Dec 8', 'Dec 16'],
+    progressTrendValues: [42, 47, 52, 57, 62, 66, 70, 74, 77, 79],
+    modules: [
+      { title: '1. HTML5, CSS3 & Modern JS', pct: 100, done: true },
+      { title: '2. React & State Management', pct: 100, done: true },
+      { title: '3. Node.js & Express APIs', pct: 100, done: true },
+      { title: '4. MongoDB & Cloud Deploy', pct: 80, done: false }
+    ],
+    recentActivity: [
+      { type: 'proj', text: 'Deployed: Full Stack EdTech Portal API', time: 'Dec 14, 9:15 PM' }
+    ],
+    highlights: [
+      '92% attendance in FS-03',
+      'All 4 MERN stack projects deployed live'
+    ]
+  },
+  {
+    order: 7,
+    name: 'Kavya K',
+    email: 'kavya.k@edurup.com',
+    avatarCode: 'KK',
+    avatarBg: '#E0F2FE',
+    avatarColor: '#0284C7',
+    course: 'HR Management',
+    batch: 'HR-02',
+    joinedDate: 'Nov 01, 2026',
+    status: 'Active',
+    attendancePct: 96,
+    classesAttended: '12 / 12 Classes',
+    assessmentScore: 88,
+    assignmentsPct: 96,
+    assignmentsSubmitted: '14 / 15 Submitted',
+    projectsPct: 100,
+    projectsCompleted: '2 / 2 Completed',
+    courseProgressPct: 81,
+    modulesSummary: '6 / 8 Modules',
+    overallScore: 91,
+    progressTrendLabels: ['Oct 1', 'Oct 8', 'Oct 15', 'Oct 22', 'Nov 1', 'Nov 8', 'Nov 15', 'Dec 1', 'Dec 8', 'Dec 16'],
+    progressTrendValues: [20, 28, 36, 44, 52, 60, 67, 73, 77, 81],
+    modules: [
+      { title: '1. Talent Acquisition & Sourcing', pct: 100, done: true },
+      { title: '2. Payroll & HR Compliance', pct: 100, done: true },
+      { title: '3. HR Analytics & HRIS Tools', pct: 85, done: false }
+    ],
+    recentActivity: [
+      { type: 'quiz', text: 'Scored: 90% in Labour Law & Payroll Quiz', time: 'Dec 13, 3:00 PM' }
+    ],
+    highlights: [
+      '96% attendance in HR-02',
+      'High engagement in mock HR interviews'
+    ]
+  },
+  {
+    order: 8,
+    name: 'Manoj S',
+    email: 'manoj.s@edurup.com',
+    avatarCode: 'MS',
+    avatarBg: '#FEF3C7',
+    avatarColor: '#D97706',
+    course: 'Digital Marketing',
+    batch: 'DM-08',
+    joinedDate: 'Oct 15, 2026',
+    status: 'Active',
+    attendancePct: 89,
+    classesAttended: '13 / 14 Classes',
+    assessmentScore: 80,
+    assignmentsPct: 91,
+    assignmentsSubmitted: '15 / 16 Submitted',
+    projectsPct: 100,
+    projectsCompleted: '3 / 3 Completed',
+    courseProgressPct: 72,
+    modulesSummary: '5 / 7 Modules',
+    overallScore: 85,
+    progressTrendLabels: ['Oct 1', 'Oct 8', 'Oct 15', 'Oct 22', 'Nov 1', 'Nov 8', 'Nov 15', 'Dec 1', 'Dec 8', 'Dec 16'],
+    progressTrendValues: [25, 32, 38, 44, 50, 55, 61, 66, 69, 72],
+    modules: [
+      { title: '1. SEO & Content Strategy', pct: 100, done: true },
+      { title: '2. Google Search & Display Ads', pct: 100, done: true },
+      { title: '3. Meta Ads & Funnel Analytics', pct: 75, done: false }
+    ],
+    recentActivity: [
+      { type: 'proj', text: 'Completed: Live ROAS Optimization Campaign', time: 'Dec 12, 4:50 PM' }
+    ],
+    highlights: [
+      '89% attendance in DM-08',
+      'Completed all 3 live ad campaign projects'
+    ]
+  }
+];
+
+// @route   GET /api/admin/attendance/student-reports
+// @desc    Get individual student reports data
+router.get('/attendance/student-reports', async (req, res) => {
+  try {
+    const count = await StudentAttendanceReport.countDocuments();
+    if (count === 0) {
+      await StudentAttendanceReport.insertMany(DEFAULT_STUDENT_ATT_REPORTS);
+    }
+
+    const students = await StudentAttendanceReport.find().sort({ order: 1 });
+    const extra = Math.max(0, students.length - DEFAULT_STUDENT_ATT_REPORTS.length);
+    return res.json({
+      success: true,
+      totalCount: 48 + extra,
+      students
+    });
+  } catch (err) {
+    console.error('Get Student Attendance Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_STUDENT_ATT_REPORTS });
+  }
+});
+
+// @route   POST /api/admin/attendance/student-reports/seed
+// @desc    Reset and reseed default student attendance reports
+router.post('/attendance/student-reports/seed', async (req, res) => {
+  try {
+    await StudentAttendanceReport.deleteMany({});
+    const students = await StudentAttendanceReport.insertMany(DEFAULT_STUDENT_ATT_REPORTS);
+    return res.json({ success: true, message: 'Student attendance reports reseeded', students });
+  } catch (err) {
+    console.error('Seed Student Attendance Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== ATTENDANCE & REPORTS: COURSE REPORTS ====================
+
+const DEFAULT_COURSE_ATT_REPORTS = [
+  {
+    order: 1,
+    courseName: 'Data Analytics',
+    studentsCount: 48,
+    progressPct: 68,
+    completionPct: 64,
+    totalBatches: 2,
+    durationLabel: '4 Months',
+    activeBatchesLabel: 'DA-06, DA-07',
+    attendancePct: 94,
+    assessmentScore: 78,
+    completedCount: 31,
+    inProgressCount: 12,
+    notStartedCount: 5,
+    atRiskCount: 12,
+    iconClass: 'fa-chart-column',
+    iconBg: '#EFF6FF',
+    iconColor: '#2563EB',
+    trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+    trendValues: [30, 39, 46, 51, 56, 61, 65, 68],
+    batches: [
+      { batchCode: 'DA-06', studentsCount: 48, progressPct: 68 },
+      { batchCode: 'DA-07', studentsCount: 40, progressPct: 61 }
+    ],
+    modules: [
+      { num: 1, moduleTitle: 'Introduction to Data Analytics', completedLabel: '48 / 48', completionPct: 100 },
+      { num: 2, moduleTitle: 'Excel for Data Analysis', completedLabel: '46 / 48', completionPct: 96 },
+      { num: 3, moduleTitle: 'SQL for Data Analytics', completedLabel: '44 / 48', completionPct: 92 },
+      { num: 4, moduleTitle: 'Data Visualization (Tableau)', completedLabel: '33 / 48', completionPct: 69 },
+      { num: 5, moduleTitle: 'Python for Data Analytics', completedLabel: '28 / 48', completionPct: 58 },
+      { num: 6, moduleTitle: 'Statistics for Data Analytics', completedLabel: '27 / 48', completionPct: 56 },
+      { num: 7, moduleTitle: 'Business Reporting', completedLabel: '26 / 48', completionPct: 54 },
+      { num: 8, moduleTitle: 'Capstone Project', completedLabel: '31 / 48', completionPct: 64 }
+    ],
+    insights: [
+      'Attendance improved by 4% vs. previous period.',
+      '64% of students have completed the course.',
+      '96% assignment submission rate.',
+      'Average assessment score is 78%.',
+      'Capstone project completion is at 64%.',
+      '12 students are at risk (progress < 50%).'
+    ]
+  },
+  {
+    order: 2,
+    courseName: 'Data Science & AI',
+    studentsCount: 45,
+    progressPct: 62,
+    completionPct: 58,
+    totalBatches: 2,
+    durationLabel: '6 Months',
+    activeBatchesLabel: 'DS-04, DS-05',
+    attendancePct: 91,
+    assessmentScore: 81,
+    completedCount: 26,
+    inProgressCount: 14,
+    notStartedCount: 5,
+    atRiskCount: 8,
+    iconClass: 'fa-brain',
+    iconBg: '#F3E8FF',
+    iconColor: '#7C3AED',
+    trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+    trendValues: [24, 31, 38, 44, 49, 54, 58, 62],
+    batches: [
+      { batchCode: 'DS-04', studentsCount: 45, progressPct: 64 },
+      { batchCode: 'DS-05', studentsCount: 38, progressPct: 59 }
+    ],
+    modules: [
+      { num: 1, moduleTitle: 'Python & Math for ML', completedLabel: '45 / 45', completionPct: 100 },
+      { num: 2, moduleTitle: 'Exploratory Data Analysis', completedLabel: '42 / 45', completionPct: 93 },
+      { num: 3, moduleTitle: 'Supervised Learning', completedLabel: '36 / 45', completionPct: 80 },
+      { num: 4, moduleTitle: 'Unsupervised & Clustering', completedLabel: '29 / 45', completionPct: 64 },
+      { num: 5, moduleTitle: 'Deep Learning & NLP', completedLabel: '22 / 45', completionPct: 49 },
+      { num: 6, moduleTitle: 'MLOps & Model Deployment', completedLabel: '18 / 45', completionPct: 40 }
+    ],
+    insights: [
+      '91% average attendance across DS-04 and DS-05.',
+      '58% cohort completion with strong ML quiz scores (81%).',
+      '8 learners flagged for supervised ML revision.'
+    ]
+  },
+  {
+    order: 3,
+    courseName: 'Digital Marketing',
+    studentsCount: 52,
+    progressPct: 71,
+    completionPct: 69,
+    totalBatches: 2,
+    durationLabel: '3 Months',
+    activeBatchesLabel: 'DM-08, DM-09',
+    attendancePct: 89,
+    assessmentScore: 80,
+    completedCount: 36,
+    inProgressCount: 11,
+    notStartedCount: 5,
+    atRiskCount: 6,
+    iconClass: 'fa-bullhorn',
+    iconBg: '#FCE7F3',
+    iconColor: '#DB2777',
+    trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+    trendValues: [32, 40, 48, 54, 59, 64, 68, 71],
+    batches: [
+      { batchCode: 'DM-08', studentsCount: 52, progressPct: 71 },
+      { batchCode: 'DM-09', studentsCount: 44, progressPct: 67 }
+    ],
+    modules: [
+      { num: 1, moduleTitle: 'Marketing Fundamentals & Funnels', completedLabel: '52 / 52', completionPct: 100 },
+      { num: 2, moduleTitle: 'SEO & Content Strategy', completedLabel: '49 / 52', completionPct: 94 },
+      { num: 3, moduleTitle: 'Google Search & Display Ads', completedLabel: '42 / 52', completionPct: 81 },
+      { num: 4, moduleTitle: 'Meta Ads Manager', completedLabel: '37 / 52', completionPct: 71 },
+      { num: 5, moduleTitle: 'GA4 & Conversion Tracking', completedLabel: '31 / 52', completionPct: 60 }
+    ],
+    insights: [
+      '69% course completion with 92% live campaign submissions.',
+      'Meta & Google Ads workshops lifted assessment scores to 80%.',
+      '6 students under 50% progress scheduled for mentor check-in.'
+    ]
+  },
+  {
+    order: 4,
+    courseName: 'Full Stack Development',
+    studentsCount: 40,
+    progressPct: 66,
+    completionPct: 63,
+    totalBatches: 2,
+    durationLabel: '6 Months',
+    activeBatchesLabel: 'FS-03, FS-04',
+    attendancePct: 93,
+    assessmentScore: 84,
+    completedCount: 25,
+    inProgressCount: 11,
+    notStartedCount: 4,
+    atRiskCount: 5,
+    iconClass: 'fa-code',
+    iconBg: '#E0F2FE',
+    iconColor: '#0284C7',
+    trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+    trendValues: [28, 36, 44, 50, 55, 60, 63, 66],
+    batches: [
+      { batchCode: 'FS-03', studentsCount: 40, progressPct: 69 },
+      { batchCode: 'FS-04', studentsCount: 34, progressPct: 62 }
+    ],
+    modules: [
+      { num: 1, moduleTitle: 'HTML, CSS & Responsive UI', completedLabel: '40 / 40', completionPct: 100 },
+      { num: 2, moduleTitle: 'JavaScript ES6+ & Async', completedLabel: '38 / 40', completionPct: 95 },
+      { num: 3, moduleTitle: 'React & State Architecture', completedLabel: '32 / 40', completionPct: 80 },
+      { num: 4, moduleTitle: 'Node.js, Express & MongoDB', completedLabel: '26 / 40', completionPct: 65 },
+      { num: 5, moduleTitle: 'Cloud Deployment & CI/CD', completedLabel: '20 / 40', completionPct: 50 }
+    ],
+    insights: [
+      '84% average score in full-stack coding evaluations.',
+      '93% attendance rate in FS-03 & FS-04.',
+      '5 learners need extra support in MongoDB aggregation.'
+    ]
+  },
+  {
+    order: 5,
+    courseName: 'HR Management',
+    studentsCount: 36,
+    progressPct: 78,
+    completionPct: 75,
+    totalBatches: 1,
+    durationLabel: '3 Months',
+    activeBatchesLabel: 'HR-02',
+    attendancePct: 96,
+    assessmentScore: 86,
+    completedCount: 27,
+    inProgressCount: 7,
+    notStartedCount: 2,
+    atRiskCount: 2,
+    iconClass: 'fa-user-tie',
+    iconBg: '#FEF3C7',
+    iconColor: '#D97706',
+    trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+    trendValues: [35, 44, 52, 59, 65, 70, 75, 78],
+    batches: [
+      { batchCode: 'HR-02', studentsCount: 36, progressPct: 78 }
+    ],
+    modules: [
+      { num: 1, moduleTitle: 'Talent Acquisition & Sourcing', completedLabel: '36 / 36', completionPct: 100 },
+      { num: 2, moduleTitle: 'Payroll & Statutory Compliance', completedLabel: '34 / 36', completionPct: 94 },
+      { num: 3, moduleTitle: 'Performance & HR Analytics', completedLabel: '29 / 36', completionPct: 81 },
+      { num: 4, moduleTitle: 'HR Capstone Case Study', completedLabel: '27 / 36', completionPct: 75 }
+    ],
+    insights: [
+      'Highest attendance (96%) and completion (75%) across all programs.',
+      'Only 2 learners flagged below 50% progress.'
+    ]
+  },
+  {
+    order: 6,
+    courseName: 'Finance Analyst',
+    studentsCount: 28,
+    progressPct: 72,
+    completionPct: 68,
+    totalBatches: 1,
+    durationLabel: '4 Months',
+    activeBatchesLabel: 'FA-01',
+    attendancePct: 91,
+    assessmentScore: 79,
+    completedCount: 19,
+    inProgressCount: 7,
+    notStartedCount: 2,
+    atRiskCount: 3,
+    iconClass: 'fa-chart-line',
+    iconBg: '#DCFCE7',
+    iconColor: '#15803D',
+    trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+    trendValues: [30, 38, 46, 53, 59, 64, 69, 72],
+    batches: [
+      { batchCode: 'FA-01', studentsCount: 28, progressPct: 72 }
+    ],
+    modules: [
+      { num: 1, moduleTitle: 'Financial Statements & Ratios', completedLabel: '28 / 28', completionPct: 100 },
+      { num: 2, moduleTitle: 'Excel Financial Modeling', completedLabel: '25 / 28', completionPct: 89 },
+      { num: 3, moduleTitle: 'Valuation & DCF Analysis', completedLabel: '21 / 28', completionPct: 75 },
+      { num: 4, moduleTitle: 'FP&A Capstone Model', completedLabel: '19 / 28', completionPct: 68 }
+    ],
+    insights: [
+      '68% course completion with strong DCF modeling scores.',
+      '91% live session attendance in FA-01.'
+    ]
+  },
+  {
+    order: 7,
+    courseName: 'Performance Marketing',
+    studentsCount: 37,
+    progressPct: 69,
+    completionPct: 65,
+    totalBatches: 1,
+    durationLabel: '3 Months',
+    activeBatchesLabel: 'PM-02',
+    attendancePct: 90,
+    assessmentScore: 80,
+    completedCount: 24,
+    inProgressCount: 9,
+    notStartedCount: 4,
+    atRiskCount: 4,
+    iconClass: 'fa-rocket',
+    iconBg: '#FFEDD5',
+    iconColor: '#EA580C',
+    trendLabels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+    trendValues: [28, 36, 44, 51, 57, 62, 66, 69],
+    batches: [
+      { batchCode: 'PM-02', studentsCount: 37, progressPct: 69 }
+    ],
+    modules: [
+      { num: 1, moduleTitle: 'Paid Search & Bidding Strategy', completedLabel: '37 / 37', completionPct: 100 },
+      { num: 2, moduleTitle: 'Meta Pixel & Retargeting', completedLabel: '33 / 37', completionPct: 89 },
+      { num: 3, moduleTitle: 'ROAS & Attribution Analytics', completedLabel: '26 / 37', completionPct: 70 },
+      { num: 4, moduleTitle: 'Live Ad Account Audit', completedLabel: '24 / 37', completionPct: 65 }
+    ],
+    insights: [
+      '65% completion across PM-02 live ad campaign modules.',
+      '4 learners flagged for attribution workshop catch-up.'
+    ]
+  }
+];
+
+// @route   GET /api/admin/attendance/course-reports
+// @desc    Get course reports KPIs and per-course analytics
+router.get('/attendance/course-reports', async (req, res) => {
+  try {
+    const count = await CourseAttendanceReport.countDocuments();
+    if (count === 0) {
+      await CourseAttendanceReport.insertMany(DEFAULT_COURSE_ATT_REPORTS);
+    }
+
+    const courses = await CourseAttendanceReport.find().sort({ order: 1 });
+    return res.json({
+      success: true,
+      kpis: {
+        totalCourses: courses.length,
+        totalEnrollments: 286,
+        avgAttendance: '92%',
+        attendanceDelta: '+4%',
+        avgAssessment: '78%',
+        avgProgress: '68%',
+        courseCompletion: '64%'
+      },
+      courses
+    });
+  } catch (err) {
+    console.error('Get Course Attendance Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_COURSE_ATT_REPORTS });
+  }
+});
+
+// @route   POST /api/admin/attendance/course-reports/seed
+// @desc    Reset and reseed default course attendance reports
+router.post('/attendance/course-reports/seed', async (req, res) => {
+  try {
+    await CourseAttendanceReport.deleteMany({});
+    const courses = await CourseAttendanceReport.insertMany(DEFAULT_COURSE_ATT_REPORTS);
+    return res.json({ success: true, message: 'Course attendance reports reseeded', courses });
+  } catch (err) {
+    console.error('Seed Course Attendance Reports Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== REPORTS & ANALYTICS: PERFORMANCE ANALYTICS ====================
+
+const DEFAULT_PERFORMANCE_ANALYTICS = {
+  scopeKey: 'default',
+  kpis: {
+    totalStudents: 286,
+    avgPerformance: 82,
+    performanceDelta: '+5%',
+    avgAttendance: 92,
+    attendanceDelta: '+4%',
+    avgCourseProgress: 68,
+    progressDelta: '+7%',
+    avgAssessmentScore: 78,
+    assessmentDelta: '+6%',
+    courseCompletion: 64
+  },
+  trend: {
+    labels: ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14', 'Dec 15', 'Dec 16'],
+    assessmentScores: [70, 72, 74, 75, 73, 75, 74.5, 76, 75, 79, 78, 77.5, 78.2, 80.5, 81.2, 83],
+    courseProgress: [60, 61, 61.5, 60.5, 63, 62.5, 64, 64.5, 65, 66.5, 66, 66.2, 67.5, 68.5, 70, 71.5],
+    attendance: [87, 88, 88.5, 89, 87.5, 88, 89.2, 88.5, 90, 91, 90.2, 90.8, 91.5, 92, 93, 94]
+  },
+  overallBreakdown: [
+    { label: 'Attendance', pct: 92, color: '#22C55E' },
+    { label: 'Assessments', pct: 78, color: '#2563EB' },
+    { label: 'Assignments', pct: 86, color: '#8B5CF6' },
+    { label: 'Projects', pct: 80, color: '#F59E0B' },
+    { label: 'Course Progress', pct: 68, color: '#38BDF8' }
+  ],
+  distribution: [
+    { bucket: 'Excellent', sublabel: '(≥90%)', pct: 32, color: '#16A34A' },
+    { bucket: 'Good', sublabel: '(75–89%)', pct: 38, color: '#2563EB' },
+    { bucket: 'Average', sublabel: '(60–74%)', pct: 20, color: '#F59E0B' },
+    { bucket: 'Needs Support', sublabel: '(<60%)', pct: 10, color: '#EF4444' }
+  ],
+  coursePerformance: [
+    { course: 'Data Analytics', iconClass: 'fa-chart-column', iconBg: '#EDE9FE', iconColor: '#7C3AED', students: 48, avgScore: 84, progress: 68 },
+    { course: 'Data Science & AI', iconClass: 'fa-brain', iconBg: '#F3E8FF', iconColor: '#7C3AED', students: 45, avgScore: 81, progress: 62 },
+    { course: 'Digital Marketing', iconClass: 'fa-bullhorn', iconBg: '#FCE7F3', iconColor: '#DB2777', students: 52, avgScore: 79, progress: 71 },
+    { course: 'Full Stack Development', iconClass: 'fa-code', iconBg: '#DBEAFE', iconColor: '#2563EB', students: 40, avgScore: 83, progress: 66 },
+    { course: 'HR Management', iconClass: 'fa-user-tie', iconBg: '#FEF3C7', iconColor: '#D97706', students: 36, avgScore: 86, progress: 78 },
+    { course: 'Finance Analyst', iconClass: 'fa-chart-line', iconBg: '#DCFCE7', iconColor: '#15803D', students: 28, avgScore: 80, progress: 72 },
+    { course: 'Performance Marketing', iconClass: 'fa-rocket', iconBg: '#FFEDD5', iconColor: '#EA580C', students: 37, avgScore: 82, progress: 69 }
+  ],
+  topBatches: [
+    { rank: 1, batch: 'DA-06', course: 'Data Analytics', avgScore: 86, attendance: 94 },
+    { rank: 2, batch: 'HR-02', course: 'HR Management', avgScore: 85, attendance: 96 },
+    { rank: 3, batch: 'DM-08', course: 'Digital Marketing', avgScore: 83, attendance: 91 },
+    { rank: 4, batch: 'DS-04', course: 'Data Science & AI', avgScore: 81, attendance: 91 },
+    { rank: 5, batch: 'FS-03', course: 'Full Stack Dev.', avgScore: 80, attendance: 93 }
+  ],
+  insights: [
+    'Overall performance is 82% (↑ 5% vs. previous period).',
+    'Attendance improved to 92% (↑ 4%).',
+    'Course progress increased to 68% (↑ 7%).',
+    'Digital Marketing has the highest growth (+9%).',
+    '10% of students need additional support (<60%).'
+  ],
+  supportCount: 28
+};
+
+// @route   GET /api/admin/reports/performance-analytics
+// @desc    Get performance analytics overview, charts, and rankings
+router.get('/reports/performance-analytics', async (req, res) => {
+  try {
+    let doc = await PerformanceAnalyticsData.findOne({ scopeKey: 'default' });
+    if (!doc) {
+      doc = await PerformanceAnalyticsData.create(DEFAULT_PERFORMANCE_ANALYTICS);
+    }
+    return res.json({ success: true, data: doc });
+  } catch (err) {
+    console.error('Get Performance Analytics Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_PERFORMANCE_ANALYTICS });
+  }
+});
+
+// @route   POST /api/admin/reports/performance-analytics/seed
+// @desc    Reset and reseed default performance analytics
+router.post('/reports/performance-analytics/seed', async (req, res) => {
+  try {
+    await PerformanceAnalyticsData.deleteMany({});
+    const doc = await PerformanceAnalyticsData.create(DEFAULT_PERFORMANCE_ANALYTICS);
+    return res.json({ success: true, message: 'Performance analytics reseeded', data: doc });
+  } catch (err) {
+    console.error('Seed Performance Analytics Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMMUNICATIONS: OVERVIEW ====================
+
+const DEFAULT_COMM_OVERVIEW_ITEMS = [
+  { order: 1, kind: 'recent', title: 'Live Class Reminder – Data Analytics (DA-06)', channelType: 'Announcement', audience: 'DA-06', timestampLabel: 'Dec 16, 10:30 AM', status: 'Sent' },
+  { order: 2, kind: 'recent', title: 'Assignment Submission Update', channelType: 'Email', audience: 'All Batches', timestampLabel: 'Dec 15, 6:15 PM', status: 'Sent' },
+  { order: 3, kind: 'recent', title: 'Project Discussion – DA-06', channelType: 'Message', audience: 'DA-06', timestampLabel: 'Dec 15, 3:20 PM', status: 'Read' },
+  { order: 4, kind: 'recent', title: 'Quiz Tomorrow – Module 4', channelType: 'Notification', audience: 'Data Analytics', timestampLabel: 'Dec 14, 5:00 PM', status: 'Sent' },
+  { order: 5, kind: 'recent', title: 'Batch Timetable Change – DS-04', channelType: 'Announcement', audience: 'DS-04', timestampLabel: 'Dec 14, 11:10 AM', status: 'Sent' },
+  { order: 6, kind: 'scheduled', title: 'Live Class Reminder – DS-04', channelType: 'Notification', audience: 'DS-04', timestampLabel: '10:00 AM', monthShort: 'Dec', dayNum: '17', status: 'Scheduled' },
+  { order: 7, kind: 'scheduled', title: 'Assignment Deadline – DM-08', channelType: 'Announcement', audience: 'DM-08', timestampLabel: '9:00 AM', monthShort: 'Dec', dayNum: '18', status: 'Scheduled' },
+  { order: 8, kind: 'scheduled', title: 'Weekend Workshop – Full Stack', channelType: 'Email Campaign', audience: 'FS-03', timestampLabel: '11:00 AM', monthShort: 'Dec', dayNum: '20', status: 'Scheduled' }
+];
+
+// @route   GET /api/admin/communications/overview
+// @desc    Get communications overview KPIs, activity chart, type breakdown, and recent/scheduled items
+router.get('/communications/overview', async (req, res) => {
+  try {
+    const count = await CommunicationOverviewItem.countDocuments();
+    if (count === 0) {
+      await CommunicationOverviewItem.insertMany(DEFAULT_COMM_OVERVIEW_ITEMS);
+    }
+
+    const items = await CommunicationOverviewItem.find().sort({ order: 1, createdAt: -1 });
+    const recent = items.filter(i => i.kind === 'recent');
+    const scheduled = items.filter(i => i.kind === 'scheduled');
+
+    const extraMsg = Math.max(0, recent.filter(i => i.channelType === 'Message').length - 1);
+    const extraAnn = Math.max(0, recent.filter(i => i.channelType === 'Announcement').length - 2);
+    const extraEmail = Math.max(0, recent.filter(i => i.channelType === 'Email' || i.channelType === 'Email Campaign').length - 1);
+    const extraNotif = Math.max(0, recent.filter(i => i.channelType === 'Notification').length - 1);
+
+    const messages = 642 + extraMsg;
+    const announcements = 86 + extraAnn;
+    const emails = 420 + extraEmail;
+    const notifications = 100 + extraNotif;
+    const total = messages + announcements + emails + notifications;
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalCommunications: total,
+        totalDelta: '+12%',
+        messages,
+        messagesDelta: '+8%',
+        announcements,
+        announcementsDelta: '+15%',
+        emailsSent: emails,
+        emailsDelta: '+18%',
+        notifications,
+        notificationsDelta: '+6%',
+        totalReach: 286
+      },
+      activityTrend: {
+        labels: ['Dec 1', 'Dec 2', 'Dec 3', 'Dec 4', 'Dec 5', 'Dec 6', 'Dec 7', 'Dec 8', 'Dec 9', 'Dec 10', 'Dec 11', 'Dec 12', 'Dec 13', 'Dec 14', 'Dec 15'],
+        messages: [45, 58, 69, 64, 72, 78, 70, 79, 80, 84, 92, 86, 89, 93, 98],
+        emails: [30, 34, 39, 34, 41, 46, 44, 46, 44, 52, 58, 52, 56, 61, 66],
+        announcements: [15, 16, 18, 17, 20, 22, 21, 24, 23, 27, 32, 34, 36, 39, 41],
+        notifications: [8, 9, 10, 9, 11, 12, 11, 13, 12, 14, 15, 14, 16, 17, 18]
+      },
+      typeBreakdown: [
+        { label: 'Messages', count: messages, pct: Math.round((messages / total) * 100), color: '#2563EB' },
+        { label: 'Announcements', count: announcements, pct: Math.round((announcements / total) * 100), color: '#7C3AED' },
+        { label: 'Emails', count: emails, pct: Math.round((emails / total) * 100), color: '#22C55E' },
+        { label: 'Notifications', count: notifications, pct: Math.round((notifications / total) * 100), color: '#F59E0B' }
+      ],
+      insights: {
+        emailOpenRate: 78,
+        messageReadRate: 92,
+        announcementReach: 96
+      },
+      recent,
+      scheduled
+    });
+  } catch (err) {
+    console.error('Get Communications Overview Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/communications/overview/send
+// @desc    Send or schedule a new communication from Overview Quick Actions
+router.post('/communications/overview/send', async (req, res) => {
+  try {
+    const { title, channelType, audience, scheduleMode, body } = req.body;
+    const isScheduled = scheduleMode === 'scheduled';
+    const created = await CommunicationOverviewItem.create({
+      order: 0,
+      kind: isScheduled ? 'scheduled' : 'recent',
+      title: (title || 'New Communication').trim(),
+      channelType: channelType || 'Message',
+      audience: audience || 'All Students',
+      timestampLabel: isScheduled ? '11:00 AM' : 'Just now',
+      monthShort: 'Dec',
+      dayNum: '21',
+      status: isScheduled ? 'Scheduled' : 'Sent',
+      body: body || ''
+    });
+
+    const all = await CommunicationOverviewItem.find().sort({ order: 1, createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    return res.json({
+      success: true,
+      message: `${isScheduled ? 'Scheduled' : 'Sent'} ${created.channelType}: "${created.title}"`,
+      item: created
+    });
+  } catch (err) {
+    console.error('Send Communication Overview Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/communications/overview/seed
+// @desc    Reset and reseed default communications overview items
+router.post('/communications/overview/seed', async (req, res) => {
+  try {
+    await CommunicationOverviewItem.deleteMany({});
+    const items = await CommunicationOverviewItem.insertMany(DEFAULT_COMM_OVERVIEW_ITEMS);
+    return res.json({ success: true, message: 'Communications overview reseeded', items });
+  } catch (err) {
+    console.error('Seed Communications Overview Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ==================== COMPANIES & MENTORS: APPLICATIONS ====================
+
+const DEFAULT_CM_APPLICATIONS = [
+  {
+    order: 1,
+    name: 'TechNova Solutions',
+    email: 'hr@technova.com',
+    phone: '+91 80 4123 9988',
+    location: 'Bengaluru, Karnataka',
+    profileUrl: 'technova.com/careers',
+    type: 'Company',
+    industryOrExpertise: 'IT Services',
+    appliedOn: 'Dec 15, 2026',
+    status: 'Under Review',
+    avatarCode: 'TN',
+    avatarBg: '#DBEAFE',
+    avatarColor: '#1D4ED8',
+    designation: 'Campus Hiring Partner',
+    company: 'TechNova Solutions Pvt Ltd',
+    experience: '15+ Intern Roles / Quarter',
+    expertiseTags: ['Full Stack Dev', 'Data Analytics', 'Cloud & DevOps'],
+    availability: 'Q1 2027 Campus & Virtual Drive',
+    proposal: 'Looking to hire 15+ trained interns across Data Analytics and Full Stack tracks with pre-placement offers for top performers.',
+    documents: ['Company_Profile_TechNova.pdf', 'Internship_JD_Bundle.pdf'],
+    internalNotes: 'Pending MoU terms check with placement lead.'
+  },
+  {
+    order: 2,
+    name: 'Anik Dasgupta',
+    email: 'anik.dasgupta@gmail.com',
+    phone: '+91 98765 43210',
+    location: 'Bengaluru, Karnataka',
+    profileUrl: 'linkedin.com/in/anikdasgupta',
+    type: 'Mentor',
+    industryOrExpertise: 'Data Science, AI',
+    appliedOn: 'Dec 14, 2026',
+    status: 'Shortlisted',
+    avatarCode: 'AD',
+    avatarBg: '#F3E8FF',
+    avatarColor: '#7C3AED',
+    designation: 'Senior Data Scientist',
+    company: 'Flipkart',
+    experience: '4 Years',
+    expertiseTags: ['Data Science', 'Machine Learning', 'Generative AI', 'Python', 'Analytics'],
+    availability: 'Weekend (Sat – Sun), 2–4 Hours / Week',
+    proposal: 'I would like to mentor learners in Data Science and AI, share industry best practices and guide them through real-world projects.',
+    documents: ['Anik_Dasgupta_Resume.pdf', 'Flipkart_Work_Verification.pdf'],
+    internalNotes: 'Strong ML portfolio; shortlisted for DS-04 capstone mentorship.'
+  },
+  {
+    order: 3,
+    name: 'GrowthLoop Media',
+    email: 'contact@growthloop.in',
+    phone: '+91 98200 11223',
+    location: 'Mumbai, Maharashtra',
+    profileUrl: 'growthloop.in',
+    type: 'Company',
+    industryOrExpertise: 'Digital Marketing',
+    appliedOn: 'Dec 14, 2026',
+    status: 'Approved',
+    avatarCode: 'G',
+    avatarBg: '#DBEAFE',
+    avatarColor: '#2563EB',
+    designation: 'Performance Marketing Agency',
+    company: 'GrowthLoop Media LLP',
+    experience: '10 Internship Seats',
+    expertiseTags: ['Digital Marketing', 'Meta Ads', 'Google Ads', 'SEO'],
+    availability: 'Immediate Onboarding (Dec 2026)',
+    proposal: 'Partnering to offer live ad account internships and real brand case studies for Digital Marketing cohorts.',
+    documents: ['GrowthLoop_Signed_MoU.pdf', 'Agency_Deck.pdf'],
+    internalNotes: 'Approved and added to active hiring partners.'
+  },
+  {
+    order: 4,
+    name: 'Sirija Devi',
+    email: 'sirija.devi@gmail.com',
+    phone: '+91 99450 55443',
+    location: 'Hyderabad, Telangana',
+    profileUrl: 'linkedin.com/in/sirijadevi',
+    type: 'Mentor',
+    industryOrExpertise: 'Digital Marketing, SEO',
+    appliedOn: 'Dec 13, 2026',
+    status: 'Under Review',
+    avatarCode: 'SD',
+    avatarBg: '#FCE7F3',
+    avatarColor: '#BE185D',
+    designation: 'Growth Marketing Lead',
+    company: 'Zoho',
+    experience: '6 Years',
+    expertiseTags: ['SEO', 'Performance Marketing', 'GA4', 'Content Strategy'],
+    availability: 'Weekdays (7–9 PM IST)',
+    proposal: 'Excited to conduct portfolio audits, campaign critique workshops, and mock interviews for DM-08 learners.',
+    documents: ['Sirija_Devi_CV.pdf', 'Speaking_Portfolio.pdf'],
+    internalNotes: 'Scheduled 15-min demo session.'
+  },
+  {
+    order: 5,
+    name: 'CloudScale Technologies',
+    email: 'hr@cloudscale.com',
+    phone: '+91 44 2815 7744',
+    location: 'Chennai, Tamil Nadu',
+    profileUrl: 'cloudscale.com',
+    type: 'Company',
+    industryOrExpertise: 'Software Development',
+    appliedOn: 'Dec 13, 2026',
+    status: 'Approved',
+    avatarCode: 'CS',
+    avatarBg: '#E0F2FE',
+    avatarColor: '#0284C7',
+    designation: 'Engineering Hiring Partner',
+    company: 'CloudScale Technologies',
+    experience: '12 Full Stack Roles',
+    expertiseTags: ['React', 'Node.js', 'MongoDB', 'AWS'],
+    availability: 'Jan 2027 Hiring Drive',
+    proposal: 'Seeking MERN stack graduates for 6-month paid internships converting to full-time SDE-1 roles.',
+    documents: ['CloudScale_MoU.pdf', 'SDE_Intern_JD.pdf'],
+    internalNotes: 'Approved; drive scheduled for Jan 2027.'
+  },
+  {
+    order: 6,
+    name: 'Ravi Kumar',
+    email: 'ravi.kumar@gmail.com',
+    phone: '+91 97401 33221',
+    location: 'Bengaluru, Karnataka',
+    profileUrl: 'linkedin.com/in/ravikumar-bi',
+    type: 'Mentor',
+    industryOrExpertise: 'Data Analytics, SQL',
+    appliedOn: 'Dec 12, 2026',
+    status: 'Under Review',
+    avatarCode: 'RK',
+    avatarBg: '#DCFCE7',
+    avatarColor: '#15803D',
+    designation: 'Lead BI Analyst',
+    company: 'Swiggy',
+    experience: '5 Years',
+    expertiseTags: ['SQL', 'Power BI', 'Tableau', 'Data Modeling'],
+    availability: 'Saturdays, 3 Hours / Week',
+    proposal: 'Would love to guide Data Analytics students on real-world SQL optimization and executive Power BI dashboards.',
+    documents: ['Ravi_Kumar_Resume.pdf', 'Dashboard_Samples.pdf'],
+    internalNotes: 'Under academic review.'
+  },
+  {
+    order: 7,
+    name: 'NextGen Analytics',
+    email: 'hr@nextgenanalytics.com',
+    phone: '+91 20 6721 8800',
+    location: 'Pune, Maharashtra',
+    profileUrl: 'nextgenanalytics.com',
+    type: 'Company',
+    industryOrExpertise: 'Data Analytics',
+    appliedOn: 'Dec 11, 2026',
+    status: 'Shortlisted',
+    avatarCode: 'G',
+    avatarBg: '#DBEAFE',
+    avatarColor: '#1D4ED8',
+    designation: 'Analytics Consulting Partner',
+    company: 'NextGen Analytics Pvt Ltd',
+    experience: '8 Analyst Internships',
+    expertiseTags: ['Data Analytics', 'Python', 'Power BI'],
+    availability: 'Jan 2027 Cohort',
+    proposal: 'Interested in sponsoring capstone datasets and hiring top Data Analytics graduates.',
+    documents: ['NextGen_Partnership_Brief.pdf', 'Capstone_Scope.pdf'],
+    internalNotes: 'Shortlisted for final call.'
+  },
+  {
+    order: 8,
+    name: 'Meera Nair',
+    email: 'meera.nair@gmail.com',
+    phone: '+91 98450 99881',
+    location: 'Kochi, Kerala',
+    profileUrl: 'linkedin.com/in/meeranair-ml',
+    type: 'Mentor',
+    industryOrExpertise: 'AI, Machine Learning',
+    appliedOn: 'Dec 11, 2026',
+    status: 'Approved',
+    avatarCode: 'MN',
+    avatarBg: '#EDE9FE',
+    avatarColor: '#6D28D9',
+    designation: 'Principal AI Architect',
+    company: 'Accenture',
+    experience: '8 Years',
+    expertiseTags: ['Machine Learning', 'LLMs', 'MLOps', 'Python'],
+    availability: 'Sundays, 2–3 Hours / Week',
+    proposal: 'Passionate about mentoring final-year Data Science learners on end-to-end ML pipelines and interview readiness.',
+    documents: ['Meera_Nair_CV.pdf', 'AI_Talks.pdf'],
+    internalNotes: 'Approved & onboarded.'
+  }
+];
+
+// @route   GET /api/admin/company-mentor-applications
+// @desc    Get company & mentor applications, KPIs, and counts
+router.get('/company-mentor-applications', async (req, res) => {
+  try {
+    const count = await CompanyMentorApplication.countDocuments();
+    if (count === 0) {
+      await CompanyMentorApplication.insertMany(DEFAULT_CM_APPLICATIONS);
+    }
+
+    const applications = await CompanyMentorApplication.find().sort({ order: 1, createdAt: -1 });
+    const approvedDelta = applications.filter(a => a.status === 'Approved').length - 3;
+    const reviewDelta = applications.filter(a => a.status === 'Under Review').length - 3;
+    const shortlistDelta = applications.filter(a => a.status === 'Shortlisted').length - 2;
+    const rejectDelta = applications.filter(a => a.status === 'Rejected').length;
+
+    const compDelta = applications.filter(a => a.type === 'Company').length - 4;
+    const menDelta = applications.filter(a => a.type === 'Mentor').length - 4;
+
+    const companyCount = Math.max(0, 56 + compDelta);
+    const mentorCount = Math.max(0, 72 + menDelta);
+    const totalCount = companyCount + mentorCount;
+
+    return res.json({
+      success: true,
+      kpis: {
+        totalApplications: totalCount,
+        approved: Math.max(0, 46 + approvedDelta),
+        underReview: Math.max(0, 38 + reviewDelta),
+        shortlisted: Math.max(0, 18 + shortlistDelta),
+        rejected: Math.max(0, 14 + rejectDelta),
+        activePartnerships: Math.max(0, 22 + Math.max(0, approvedDelta)),
+        companyApplications: companyCount,
+        mentorApplications: mentorCount
+      },
+      applications
+    });
+  } catch (err) {
+    console.error('Get Company Mentor Applications Error:', err);
+    return res.status(500).json({ success: false, message: err.message, fallback: DEFAULT_CM_APPLICATIONS });
+  }
+});
+
+// @route   POST /api/admin/company-mentor-applications/create
+// @desc    Add a new company or mentor application
+router.post('/company-mentor-applications/create', async (req, res) => {
+  try {
+    const { name, email, phone, location, type, industryOrExpertise, designation, company, experience, availability, proposal } = req.body;
+    const cleanName = (name || 'New Applicant').trim();
+    const parts = cleanName.split(/\s+/);
+    const avatarCode = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : cleanName.slice(0, 2).toUpperCase();
+
+    const created = await CompanyMentorApplication.create({
+      order: 0,
+      name: cleanName,
+      email: email || 'contact@applicant.com',
+      phone: phone || '+91 98765 43210',
+      location: location || 'Bengaluru, Karnataka',
+      type: type || 'Mentor',
+      industryOrExpertise: industryOrExpertise || 'Data Science, AI',
+      appliedOn: 'Dec 16, 2026',
+      status: 'Under Review',
+      avatarCode,
+      designation: designation || (type === 'Company' ? 'Hiring Partner' : 'Senior Mentor'),
+      company: company || cleanName,
+      experience: experience || '4 Years',
+      expertiseTags: (industryOrExpertise || 'Data Science, AI').split(',').map(s => s.trim()).filter(Boolean),
+      availability: availability || 'Weekend (Sat – Sun)',
+      proposal: proposal || 'Application submitted via Edurup Admin Portal.',
+      documents: ['Application_Profile.pdf']
+    });
+
+    const all = await CompanyMentorApplication.find().sort({ order: 1, createdAt: -1 });
+    for (let i = 0; i < all.length; i++) {
+      all[i].order = i + 1;
+      await all[i].save();
+    }
+
+    return res.json({ success: true, message: `Added ${created.type} application for "${created.name}"`, application: created });
+  } catch (err) {
+    console.error('Create Company Mentor Application Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   PUT /api/admin/company-mentor-applications/:id
+// @desc    Update application status or internal notes
+router.put('/company-mentor-applications/:id', async (req, res) => {
+  try {
+    const appItem = await CompanyMentorApplication.findById(req.params.id);
+    if (!appItem) return res.status(404).json({ success: false, message: 'Application not found' });
+
+    const { status, internalNotes } = req.body;
+    if (status !== undefined) appItem.status = status;
+    if (internalNotes !== undefined) appItem.internalNotes = internalNotes;
+
+    await appItem.save();
+    return res.json({ success: true, message: `${appItem.name} marked as ${appItem.status}`, application: appItem });
+  } catch (err) {
+    console.error('Update Company Mentor Application Error:', err);
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/company-mentor-applications/seed
+// @desc    Reset and reseed default company & mentor applications
+router.post('/company-mentor-applications/seed', async (req, res) => {
+  try {
+    await CompanyMentorApplication.deleteMany({});
+    const applications = await CompanyMentorApplication.insertMany(DEFAULT_CM_APPLICATIONS);
+    return res.json({ success: true, message: 'Company & mentor applications reseeded', applications });
+  } catch (err) {
+    console.error('Seed Company Mentor Applications Error:', err);
     return res.status(500).json({ success: false, message: err.message });
   }
 });

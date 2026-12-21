@@ -1333,7 +1333,6 @@ HTML_CONTENT = """<!DOCTYPE html>
 
 for fname in [
     'admin-attendance.html',
-    'admin-attendance-reports.html',
     'attendance.html'
 ]:
     with open(fname, 'w', encoding='utf-8') as f:
